@@ -1,0 +1,637 @@
+{
+  "id": "oipa-agentic-kernel-2026q4",
+  "title": "Mission Control for OIPA",
+  "date": "2026-10-20",
+  "cta": {
+    "label": "Request an OIPA demo",
+    "href": "https://flanksource.com/contact"
+  },
+  "inventory": {
+    "total": 478,
+    "eligible": 443,
+    "families": 65,
+    "date": "2026-10-20",
+    "build": "v0.0.116-267-gead50e65a-dirty",
+    "commit": "ead50e65a6000c5e12d0240dbabc42c803986e6c",
+    "scope": "Tool-eligible operations in the inspected local build, after chat exclusions. This is an inventory, not a grant of access or a measured runtime tool count.",
+    "excluded": [
+      "serve",
+      "install",
+      "plugin",
+      "config",
+      "mock",
+      "settings",
+      "memory",
+      "help",
+      "completion"
+    ]
+  },
+  "landing": {
+    "title": "OIPA AI testing, debugging and performance",
+    "description": "Trace OIPA policy values, build repeatable UAT journeys and verify fixes with domain tests, SQL/JVM evidence and controlled agent workflows.",
+    "eyebrow": "MISSION CONTROL FOR ORACLE OIPA",
+    "headline": "AI for OIPA that can test, trace, and prove a fix.",
+    "intro": "Give agents the OIPA tools, domain context, and checks they need to move from a failed Activity to a verified change.",
+    "promise": "Understand the value. Test the journey. Prove the change."
+  },
+  "solution": {
+    "title": "An agentic kernel and IDE for OIPA",
+    "description": "A kernel and IDE for the agentic era: ABAC, typed OIPA tools, UIR, tracing, domain tests, AI review, distributed execution and Git sandbox communication.",
+    "eyebrow": "AN AGENTIC DEVELOPMENT PLATFORM",
+    "headline": "An IDE and kernel for the agentic era.",
+    "intro": "Mission Control for OIPA gives people and agents a shared place to understand the system, run permitted work, and check what changed.",
+    "kernel": "The kernel is the shared control layer. It connects identities, tools, domain models, sandboxes, and verifiers across the development cycle.",
+    "contrast": "An editor or CLI assistant starts in a workspace. Mission Control starts with governed access to the OIPA estate, a typed domain model, and evidence from real execution."
+  },
+  "foundations": [
+    {
+      "id": "abac",
+      "number": "01",
+      "title": "ABAC across the cycle",
+      "short": "Govern every action",
+      "description": "Attribute-based access control checks who is acting, the selected environment, the product scope, and the requested action. Give an agent the access its task needs.",
+      "example": "Allow a configurator to inspect one product in UAT. Keep a lab JVM patch separate from production access.",
+      "detail": "Authenticated service requests carry an environment-aware principal. OIPA groups, CEL rules and product scopes determine permissions. Direct local CLI use has a separate trust boundary; review the actual execution path before granting a workflow access.",
+      "evidence": [
+        "E10",
+        "E13",
+        "E17"
+      ],
+      "problems": [
+        "OIPA-09",
+        "OIPA-10"
+      ]
+    },
+    {
+      "id": "tools",
+      "number": "02",
+      "title": "Everything as a tool",
+      "short": "Operate through typed tools",
+      "description": "Turn OIPA operations into structured tools with named inputs and results. Agents can work with policies, Activities, schemes, SQL, JVM diagnostics, tests, and releases.",
+      "example": "Read a PolicyGUID, inspect its failed Activity, find the effective rule, and run the permitted regression case.",
+      "detail": "The CLI operation catalog projects into AI tools through Clicky and Captain. The inspected build has 443 eligible operations in 65 families, from 478 catalogued operations. Process/configuration families, help and completion are excluded. Actual exposure also depends on the deployed build and tool policy.",
+      "evidence": [
+        "E18"
+      ],
+      "problems": [
+        "OIPA-07",
+        "OIPA-09",
+        "OIPA-10"
+      ]
+    },
+    {
+      "id": "uir",
+      "number": "03",
+      "title": "Everything as UIR",
+      "short": "Understand the domain",
+      "description": "UIR is a typed model of the indexed system. Schemas, symbols, and references connect OIPA rules and fields to SQL tables, columns, and stored-procedure bodies.",
+      "example": "Ask what writes AsPolicy.StatusCode, which CopyBook supplies a MathVariable, or which plans use a changed rule.",
+      "detail": "Follow known readers, writers, callers, plan overrides and procedure calls with source links. The graph shows possible paths in indexed content. A matching trace is needed to explain what happened in one policy run; parser coverage and source freshness matter.",
+      "evidence": [
+        "E01",
+        "E02",
+        "E03",
+        "E11",
+        "E12"
+      ],
+      "problems": [
+        "OIPA-01",
+        "OIPA-02",
+        "OIPA-03"
+      ]
+    },
+    {
+      "id": "tracing",
+      "number": "04",
+      "title": "Trace the execution",
+      "short": "Follow the evidence",
+      "description": "Join Activity evidence with SQL statements, JVM calls, logs, and Mission Control metrics. Find the step that failed or the query that made Cycle late.",
+      "example": "Start with an ActivityGUID. Follow the slow query, procedure, or Java call, then share the evidence with its owner.",
+      "detail": "Use a common test window and environment when comparing SQL/JVM signals, workload metrics and outcomes. Captures can be bounded or lose events; inspect their scope and loss counters. A server alert alone is not a policy-level diagnosis.",
+      "evidence": [
+        "E07",
+        "E08",
+        "E13",
+        "E15"
+      ],
+      "problems": [
+        "OIPA-07",
+        "OIPA-08",
+        "OIPA-11"
+      ]
+    },
+    {
+      "id": "review",
+      "number": "05",
+      "title": "AI review with criteria",
+      "short": "Review the change",
+      "description": "Give a reviewer the diff, domain context, and an explicit checklist. Return findings to the agent so the next attempt addresses a concrete problem.",
+      "example": "Check whether a premium fix handles plan overrides, adds the regression case, and stays within its allowed files.",
+      "detail": "Captain supports prompt judges alongside executable verification hooks. AI review adds findings; it does not replace agreed expected premiums, deterministic test verdicts, required human decisions, or authorization.",
+      "evidence": [
+        "E16",
+        "E19"
+      ],
+      "problems": [
+        "OIPA-02",
+        "OIPA-05",
+        "OIPA-06"
+      ]
+    },
+    {
+      "id": "testing",
+      "number": "06",
+      "title": "Formalized OIPA testing",
+      "short": "Prove the business result",
+      "description": "Gherkin on steroids: define scheme and member setup, run Activities and Cycle, and check premiums, benefits, policy status, and database state.",
+      "example": "Create a Group Life member, change salary, run the premium Activity, and check the agreed premium and segment fields.",
+      "detail": "TestPlans use YAML and forms, with typed inputs, reusable Libraries, assertions and captured evidence. Expected business results come from the BA or agreed specification. Formalized domain tests are not a claim of mathematical proof or Gherkin feature-file support.",
+      "evidence": [
+        "E04",
+        "E05",
+        "E14",
+        "E15"
+      ],
+      "problems": [
+        "OIPA-04",
+        "OIPA-05",
+        "OIPA-11"
+      ]
+    },
+    {
+      "id": "distributed",
+      "number": "07",
+      "title": "Distributed work and injection",
+      "short": "Try a scoped change",
+      "description": "Dispatch work to isolated sandboxes. For supported runtime experiments, try a targeted code replacement where OIPA or Cycle runs and measure the result.",
+      "example": "Test an Activity query candidate in a lab JVM between unpatched baselines, with the same policy checks.",
+      "detail": "Sandbox source edits and JVM method replacement are distinct paths. jvm.redefine replaces an existing method body in a lab JVM; it needs the matching permissions, compiler support, a lease, patch confirmation, and verified restoration. A JVM patch affects that JVM's requests, not just one test.",
+      "evidence": [
+        "E15",
+        "E20",
+        "E21"
+      ],
+      "problems": [
+        "OIPA-03",
+        "OIPA-08",
+        "OIPA-11"
+      ]
+    },
+    {
+      "id": "git",
+      "number": "08",
+      "title": "Git is the communication channel",
+      "short": "Exchange work and verdicts",
+      "description": "Git carries a work snapshot and task controls to the sandbox. Changes and acceptance or rejection verdicts come back through a versioned protocol.",
+      "example": "An agent pushes a candidate. Receive-side checks reject it with findings or accept it for the next review step.",
+      "detail": "Captain's Git-agent protocol separates dispatch, control, result and verdict records. Sidecar and supervisor checks return feedback for another attempt. Evidence links connect the result to larger traces. Keep secrets out of Git; an accepted result is not an automatic production promotion.",
+      "evidence": [
+        "E19",
+        "E21"
+      ],
+      "problems": [
+        "OIPA-06",
+        "OIPA-07",
+        "OIPA-10"
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "wrong-premium",
+      "title": "A premium is wrong.",
+      "text": "Which input, MathVariable, CopyBook, Function, or procedure supplied the value?",
+      "outcome": "Follow known writers and compare them with the captured run.",
+      "ids": [
+        "OIPA-01",
+        "OIPA-02",
+        "OIPA-03"
+      ],
+      "persona": "configurator"
+    },
+    {
+      "id": "uat-data",
+      "title": "UAT is waiting for data.",
+      "text": "Can you repeat the same scheme, member policy, segment, and Activity state?",
+      "outcome": "Build a reusable policy journey with agreed business checks.",
+      "ids": [
+        "OIPA-04",
+        "OIPA-05"
+      ],
+      "persona": "business-analyst"
+    },
+    {
+      "id": "promotion",
+      "title": "The change is hard to sign off.",
+      "text": "Which rules changed, which plans use them, and what passed against that version?",
+      "outcome": "Connect environment differences, affected plans, and test evidence.",
+      "ids": [
+        "OIPA-06",
+        "OIPA-07"
+      ],
+      "persona": "delivery-leader"
+    },
+    {
+      "id": "late-cycle",
+      "title": "Cycle is late again.",
+      "text": "Is the cost in SQL, a JVM call, lock waits, or a growing Activity backlog?",
+      "outcome": "Trace the work and benchmark one allowed change with correctness checks.",
+      "ids": [
+        "OIPA-08",
+        "OIPA-09",
+        "OIPA-10",
+        "OIPA-11"
+      ],
+      "persona": "platform-engineer"
+    }
+  ],
+  "loops": [
+    {
+      "id": "write-tests",
+      "title": "Write the policy test",
+      "goal": "Turn an agreed policy journey into a repeatable TestPlan.",
+      "steps": [
+        "Read the product/plan schema and expected business result.",
+        "Draft the scheme, policy, segment and Activity setup.",
+        "Run validation and the real test runner; feed failures back."
+      ],
+      "done": "The journey runs and the agreed premium, benefit, status and field checks pass.",
+      "boundary": "For a defect case, first show the regression test fails on the known defect."
+    },
+    {
+      "id": "fix-issues",
+      "title": "Fix the cause",
+      "goal": "Explain a failed Activity, make an allowed change, and prove it.",
+      "steps": [
+        "Keep the original failing test as the verifier.",
+        "Follow the value through rules, references and captured traces.",
+        "Try the smallest permitted change and rerun the regression scope."
+      ],
+      "done": "The failing case and the agreed regression cases pass without weaker expectations.",
+      "boundary": "The stock --ai-fix path repairs TestPlans. Rule, code and SQL fixes require a configured workflow and edit permissions."
+    },
+    {
+      "id": "benchmark",
+      "title": "Benchmark the change",
+      "goal": "Make Cycle or intake faster with the same business result.",
+      "steps": [
+        "Run a fixed workload on the original baseline.",
+        "Try one allowed candidate, then restore and rerun the baseline.",
+        "Compare elapsed time, throughput, errors, SQL reads and waits."
+      ],
+      "done": "Correctness passes, the runs are comparable, and restore/state checks pass.",
+      "boundary": "Record member counts, starting state, backlog, competing work and trace loss. Repeat noisy measurements; fewer completed members is not an improvement."
+    }
+  ],
+  "diagrams": [
+    {
+      "id": "kernel",
+      "title": "A shared kernel for people and agents",
+      "caption": "A shared control layer connects governed service access, domain context, isolated work and independent checks.",
+      "nodes": [
+        { "id": "people", "title": "People + agents", "body": "Configurator · BA · platform team" },
+        { "id": "access", "title": "ABAC", "body": "Identity · environment · product · action" },
+        { "id": "tools", "title": "Typed OIPA tools", "body": "Named inputs and structured results" },
+        { "id": "context", "title": "UIR + tracing", "body": "Indexed references and captured execution" },
+        { "id": "work", "title": "Git + sandbox", "body": "Scoped task · separate worktree" },
+        { "id": "checks", "title": "Independent checks", "body": "Domain tests + AI review" },
+        { "id": "estate", "title": "The OIPA environment", "body": "OIPA · Cycle · database · queues" }
+      ],
+      "edges": [
+        { "from": "people", "to": "access", "kind": "primary", "label": "request" },
+        { "from": "access", "to": "tools", "kind": "primary", "label": "allow" },
+        { "from": "tools", "to": "work", "kind": "primary", "label": "operate" },
+        { "from": "context", "to": "work", "kind": "reference", "label": "context" },
+        { "from": "work", "to": "checks", "kind": "primary", "label": "verify" },
+        { "from": "work", "to": "estate", "kind": "primary", "label": "permitted work" }
+      ],
+      "operating": "Orchestration · AI gateway · monitoring · health checks · notifications",
+      "feedback": "ABAC applies on governed service paths. Direct local CLI use has a separate trust boundary."
+    },
+    {
+      "id": "cycle",
+      "title": "The new OIPA development cycle",
+      "caption": "Agree the result first. Repeat until verified or a limit is reached.",
+      "nodes": [
+        { "id": "agree", "title": "01 Agree the result", "body": "Expected value · domain context" },
+        { "id": "authorize", "title": "02 Authorize + send", "body": "ABAC scope · Git snapshot" },
+        { "id": "change", "title": "03 Change + run", "body": "Allowed edit · tests · traces" },
+        { "id": "verify", "title": "04 Review + verify", "body": "Business assertions · AI findings" },
+        { "id": "accept", "title": "05 Accept candidate", "body": "Retain evidence for the next review" },
+        { "id": "stop", "title": "Stop with findings", "body": "Iteration, time or spend limit reached" }
+      ],
+      "edges": [
+        { "from": "agree", "to": "authorize", "kind": "primary", "label": "scope" },
+        { "from": "authorize", "to": "change", "kind": "primary", "label": "dispatch" },
+        { "from": "change", "to": "verify", "kind": "primary", "label": "candidate" },
+        { "from": "verify", "to": "accept", "kind": "primary", "label": "checks pass" },
+        { "from": "verify", "to": "change", "kind": "return", "label": "findings → next attempt" },
+        { "from": "verify", "to": "stop", "kind": "alternate", "label": "limit reached" }
+      ],
+      "operating": "Write a policy test · investigate an allowed fix · benchmark a candidate",
+      "feedback": "Rejected checks return concrete findings to the next attempt."
+    },
+    {
+      "id": "lineage",
+      "title": "Where did this policy value come from?",
+      "caption": "Illustrative salary-to-premium relationships. A matching trace is needed to establish the path taken by one run.",
+      "nodes": [
+        { "id": "input", "title": "Policy input", "body": "Salary · effective date" },
+        { "id": "rule", "title": "Effective rule", "body": "Transaction · plan override · CopyBook" },
+        { "id": "math", "title": "MathVariable", "body": "Calculated premium" },
+        { "id": "table", "title": "Table / column", "body": "Physical database object" },
+        { "id": "procedure", "title": "SQL / procedure", "body": "Rate lookup · calls · assignments" },
+        { "id": "field", "title": "Policy field", "body": "Logical premium field" }
+      ],
+      "edges": [
+        { "from": "input", "to": "rule", "kind": "reference", "label": "read" },
+        { "from": "rule", "to": "math", "kind": "reference", "label": "set" },
+        { "from": "math", "to": "field", "kind": "reference", "label": "write" },
+        { "from": "rule", "to": "procedure", "kind": "reference", "label": "call" },
+        { "from": "procedure", "to": "table", "kind": "reference", "label": "read / write" }
+      ],
+      "operating": "Dashed lines: indexed relationships. Captured execution is a separate evidence source.",
+      "feedback": "Follow callers back to the transaction, plan override and source."
+    },
+    {
+      "id": "git",
+      "title": "Git connects the supervisor and sandbox",
+      "caption": "Git exchanges dispatch, control, result and verdict records. Each agent works in a separate sandbox worktree.",
+      "nodes": [
+        { "id": "scope", "title": "Scope task", "body": "Snapshot + policy", "lane": "supervisor", "column": 1 },
+        { "id": "dispatch", "title": "Dispatch", "body": "Task + controls", "lane": "git", "column": 2 },
+        { "id": "change", "title": "Work", "body": "Separate worktree", "lane": "sandbox", "column": 3 },
+        { "id": "result", "title": "Return result", "body": "Candidate + links", "lane": "git", "column": 4 },
+        { "id": "verify", "title": "Verify", "body": "Receive-side checks", "lane": "verifier", "column": 5 },
+        { "id": "verdict", "title": "Verdict", "body": "Accept / return", "lane": "supervisor", "column": 6 }
+      ],
+      "edges": [
+        { "from": "scope", "to": "dispatch", "kind": "primary", "label": "" },
+        { "from": "dispatch", "to": "change", "kind": "primary", "label": "" },
+        { "from": "change", "to": "result", "kind": "primary", "label": "" },
+        { "from": "result", "to": "verify", "kind": "primary", "label": "" },
+        { "from": "verify", "to": "verdict", "kind": "primary", "label": "" },
+        { "from": "verdict", "to": "change", "kind": "return", "label": "Findings for another attempt" }
+      ],
+      "operating": "Optional runtime replacement: isolated lab · lease · patch confirmation · verified restoration",
+      "feedback": "Sidecar and supervisor checks can return feedback for another attempt."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is this another chat box for OIPA?",
+      "answer": "Mission Control connects the conversation to OIPA operations, a typed domain model, tests, traces and scoped execution. An agent's completion message is not the final verdict; the configured verifier checks the result."
+    },
+    {
+      "question": "What does ABAC mean here?",
+      "answer": "Attribute-based access control uses identity, environment, product scope and action to decide access on governed service paths. Direct local CLI execution has a separate trust boundary. Check the deployed path and policy before giving an agent access."
+    },
+    {
+      "question": "Can it explain who writes a table or column?",
+      "answer": "The UIR symbol/reference graph follows known reads, writes and callers across indexed OIPA rules and SQL, including stored-procedure bodies. Use a matching trace to explain a particular run. Coverage depends on indexed sources and parsers."
+    },
+    {
+      "question": "Does it automatically change production rules?",
+      "answer": "No. The stock fixture repair edits TestPlans. Broader rule, code or SQL repair needs explicit scope and a verifier. Runtime JVM replacement belongs in an isolated lab, with patch and restoration checks."
+    },
+    {
+      "question": "What is a RALPH loop?",
+      "answer": "An agent reads context, makes a permitted edit and submits it to independent checks. Failures guide the next attempt. The loop stops on a verified pass or an iteration, time or spend limit."
+    },
+    {
+      "question": "What do we bring to a demo?",
+      "answer": "Bring a policy journey or recent failure, the relevant product/plan, and the expected result. For a performance case, agree a fixed workload and a non-production environment. Use test or masked data."
+    }
+  ],
+  "operating": {
+    "title": "The operating foundation is part of the IDE.",
+    "text": "The orchestration layer supplies the AI gateway, infrastructure monitoring, health checks, notifications, and permitted playbooks. Link the environment and rules version to each task, test and trace.",
+    "checks": [
+      "Choose the identity, product, environment and allowed operations.",
+      "Agree business expectations, regression scope and stop limits.",
+      "Use test or masked policyholder data and agree evidence access and retention.",
+      "Check runtime prerequisites, capture loss, restoration and final state."
+    ]
+  },
+  "downloads": [
+    {
+      "id": "governed-tools",
+      "type": "Datasheet",
+      "title": "Governed OIPA tools and ABAC",
+      "pages": 2,
+      "foundations": [
+        "abac",
+        "tools"
+      ],
+      "diagram": "kernel"
+    },
+    {
+      "id": "uir-tracing",
+      "type": "Datasheet",
+      "title": "UIR, value lineage and tracing",
+      "pages": 2,
+      "foundations": [
+        "uir",
+        "tracing"
+      ],
+      "diagram": "lineage"
+    },
+    {
+      "id": "testing-review",
+      "type": "Datasheet",
+      "title": "OIPA tests, RALPH and AI review",
+      "pages": 2,
+      "foundations": [
+        "testing",
+        "review"
+      ],
+      "diagram": "cycle"
+    },
+    {
+      "id": "distributed-git",
+      "type": "Datasheet",
+      "title": "Distributed work and Git sandboxes",
+      "pages": 2,
+      "foundations": [
+        "distributed",
+        "git"
+      ],
+      "diagram": "git"
+    },
+    {
+      "id": "platform-brochure",
+      "type": "Brochure",
+      "title": "A kernel and IDE for OIPA",
+      "pages": 4,
+      "foundations": [
+        "abac",
+        "tools",
+        "uir",
+        "tracing",
+        "review",
+        "testing",
+        "distributed",
+        "git"
+      ],
+      "diagram": "kernel"
+    },
+    {
+      "id": "technical-brochure",
+      "type": "Brochure",
+      "title": "From a wrong premium to a verified fix",
+      "pages": 4,
+      "foundations": [
+        "uir",
+        "tracing",
+        "testing",
+        "review",
+        "distributed",
+        "git"
+      ],
+      "diagram": "lineage"
+    },
+    {
+      "id": "development-cycle",
+      "type": "Document ad",
+      "title": "The new OIPA development cycle",
+      "pages": 6,
+      "foundations": [
+        "abac",
+        "tools",
+        "uir",
+        "tracing",
+        "review",
+        "testing",
+        "distributed",
+        "git"
+      ],
+      "diagram": "cycle"
+    }
+  ],
+  "ads": [
+    {
+      "id": "configurator-writers",
+      "persona": "configurator",
+      "headline": "What writes this OIPA policy value?",
+      "intro": "Follow fields, MathVariables and stored procedures. Then test the change.",
+      "art": "Find the writer.\nProve the fix.",
+      "problemIds": [
+        "OIPA-02",
+        "OIPA-03"
+      ],
+      "evidence": [
+        "E03",
+        "E11"
+      ],
+      "diagram": "lineage"
+    },
+    {
+      "id": "configurator-impact",
+      "persona": "configurator",
+      "headline": "Which plans use the rule you just changed?",
+      "intro": "Connect CopyBooks, callers and plan overrides to the regression scope.",
+      "art": "One shared rule.\nWhich plans change?",
+      "problemIds": [
+        "OIPA-01",
+        "OIPA-02"
+      ],
+      "evidence": [
+        "E01",
+        "E02"
+      ],
+      "diagram": "lineage"
+    },
+    {
+      "id": "ba-setup",
+      "persona": "business-analyst",
+      "headline": "Stop rebuilding OIPA UAT data by hand.",
+      "intro": "Repeat scheme and member setup, run the Activity, and check the result.",
+      "art": "The right policy.\nThe same test.",
+      "problemIds": [
+        "OIPA-04"
+      ],
+      "evidence": [
+        "E04"
+      ],
+      "diagram": "cycle"
+    },
+    {
+      "id": "ba-checks",
+      "persona": "business-analyst",
+      "headline": "A green run still needs the right premium.",
+      "intro": "Keep agreed premium, benefit and status checks in every repair loop.",
+      "art": "Agree the result.\nThen let agents test.",
+      "problemIds": [
+        "OIPA-05"
+      ],
+      "evidence": [
+        "E04",
+        "E05",
+        "E14"
+      ],
+      "diagram": "cycle"
+    },
+    {
+      "id": "leader-promotion",
+      "persona": "delivery-leader",
+      "headline": "Know what is ready to promote in OIPA.",
+      "intro": "Review the rules difference, affected plans, and tests for that version.",
+      "art": "What changed?\nWhat passed?",
+      "problemIds": [
+        "OIPA-06"
+      ],
+      "evidence": [
+        "E02",
+        "E06"
+      ],
+      "diagram": "git"
+    },
+    {
+      "id": "leader-handoff",
+      "persona": "delivery-leader",
+      "headline": "Give the next OIPA expert the whole case.",
+      "intro": "Keep the policy, Activity, rules and captured evidence linked to the work.",
+      "art": "Keep the evidence.\nMove the work.",
+      "problemIds": [
+        "OIPA-07",
+        "OIPA-10"
+      ],
+      "evidence": [
+        "E07",
+        "E19"
+      ],
+      "diagram": "git"
+    },
+    {
+      "id": "engineer-cycle",
+      "persona": "platform-engineer",
+      "headline": "Why is OIPA Cycle late?",
+      "intro": "Follow Activity evidence through SQL, JVM calls, logs and metrics.",
+      "art": "Find the slow call.\nExplain the late Cycle.",
+      "problemIds": [
+        "OIPA-08",
+        "OIPA-09"
+      ],
+      "evidence": [
+        "E08",
+        "E13"
+      ],
+      "diagram": "kernel"
+    },
+    {
+      "id": "engineer-benchmark",
+      "persona": "platform-engineer",
+      "headline": "A faster Cycle. The same business results.",
+      "intro": "Benchmark a fixed workload before, with, and after restoring a change.",
+      "art": "Baseline. Change.\nRestore. Compare.",
+      "problemIds": [
+        "OIPA-11"
+      ],
+      "evidence": [
+        "E15",
+        "E20"
+      ],
+      "diagram": "cycle"
+    }
+  ]
+}
