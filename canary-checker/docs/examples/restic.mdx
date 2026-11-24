@@ -1,0 +1,178 @@
+---
+title: Restic
+sidebar_custom_props:
+  icon: restic
+---
+
+# <Icon name="restic" /> Restic
+
+The Canary Checker image does not include [restic](https://restic.net/), and Canary Checker no longer has a `restic` check type. Use the [`exec`](../reference/exec) check to run the `restic` CLI instead. This page replaces the removed `restic` check with two `exec` checks:
+
+- A freshness check that fails when the newest snapshot is older than a threshold.
+- An integrity check that runs `restic check` and fails when restic reports errors.
+
+## Install restic
+
+restic publishes each release as a single compressed `.bz2` file, not an archive. `deps install restic/restic` downloads the file but cannot unpack it, so the scripts on this page download a pinned release with `curl`, unpack it with `bunzip2`, and keep the binary in `/tmp/bin`. The Canary Checker image includes `curl`, `bzip2`, and `jq`. The script skips the download when `/tmp/bin/restic` exists, so later runs in the same pod reuse the binary.
+
+To avoid the download after a pod restart, build a custom image and remove the install lines from the scripts. Create a file named `Dockerfile` and add the following content:
+
+```dockerfile title="Dockerfile"
+FROM flanksource/canary-checker:<tag>
+ARG RESTIC_VERSION=0.18.1
+RUN curl -fsSL "https://github.com/restic/restic/releases/download/v${RESTIC_VERSION}/restic_${RESTIC_VERSION}_linux_$(dpkg --print-architecture).bz2" | bunzip2 > /usr/bin/restic \
+ && chmod +x /usr/bin/restic
+```
+
+Replace `<tag>` with the Canary Checker version you run. Verify the download against the `SHA256SUMS` file on the restic release page before you use a release in production.
+
+## Check backup freshness
+
+The freshness check reads the repository location and the credentials from a Kubernetes Secret through `env` with `valueFrom`. The script prints the time and age of the oldest of the latest snapshots, one per backup set, as JSON, and `test.expr` compares the age to a threshold.
+
+Create a Secret that holds the restic repository password and the S3 credentials. Replace the values with your own:
+
+```bash title="Create the secret"
+kubectl create secret generic restic-credentials \
+  --from-literal=password='<restic-repository-password>' \
+  --from-literal=access-key-id='<access-key-id>' \
+  --from-literal=secret-access-key='<secret-access-key>'
+```
+
+Create a file named `restic-freshness.yaml` and add the following Canary:
+
+```yaml title="restic-freshness.yaml"
+apiVersion: canaries.flanksource.com/v1
+kind: Canary
+metadata:
+  name: restic-freshness
+spec:
+  schedule: "@every 1h"
+  exec:
+    - name: restic-snapshot-age
+      description: Fail when the newest restic snapshot is older than 25 hours
+      env:
+        - name: RESTIC_REPOSITORY
+          value: s3:s3.amazonaws.com/acme-backups/prod
+        - name: RESTIC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: restic-credentials
+              key: password
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: restic-credentials
+              key: access-key-id
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: restic-credentials
+              key: secret-access-key
+      script: |
+        set -euo pipefail
+        RESTIC_VERSION=0.18.1
+        BIN=/tmp/bin
+        export PATH="$BIN:$PATH"
+        if [ ! -x "$BIN/restic" ]; then
+          mkdir -p "$BIN"
+          curl -fsSL "https://github.com/restic/restic/releases/download/v${RESTIC_VERSION}/restic_${RESTIC_VERSION}_linux_$(dpkg --print-architecture).bz2" | bunzip2 > "$BIN/restic.tmp"
+          chmod +x "$BIN/restic.tmp"
+          mv "$BIN/restic.tmp" "$BIN/restic"
+        fi
+
+        latest=$(restic snapshots --latest 1 --json | jq -r 'map(.time) | min // empty')
+        if [ -z "$latest" ]; then
+          echo "no snapshots found in $RESTIC_REPOSITORY" >&2
+          exit 1
+        fi
+        age=$(( $(date +%s) - $(date -d "$latest" +%s) ))
+        jq -cn --arg latest "$latest" --argjson age "$age" '{latest: $latest, ageSeconds: $age}'
+      test:
+        expr: int(results.stdout.JSON().ageSeconds) < 90000
+      display:
+        expr: |
+          'Latest snapshot ' + results.stdout.JSON().latest + ', ' +
+          string(int(results.stdout.JSON().ageSeconds) / 3600) + ' hours ago'
+```
+
+This example:
+
+1. Uses `env` with `valueFrom.secretKeyRef` to pass `RESTIC_REPOSITORY`, `RESTIC_PASSWORD`, and the S3 credentials to the script. The `restic` CLI reads these variables, so the script never contains the password. Change the repository URL and the variables for other backends, such as `rest:https://backup.example.com:8000/` for a REST server.
+2. Downloads and unpacks the pinned restic release into `/tmp/bin` when it is missing.
+3. Runs `restic snapshots --latest 1 --json`, which returns the newest snapshot of each host and path combination, and uses `jq` to select the oldest of those timestamps. The check fails when any backup set is stale.
+4. Exits with code `1` and writes a message to standard error when the repository has no snapshots. The check then fails with that message.
+5. Prints a JSON object with `latest` and `ageSeconds`, which the check exposes as `results.stdout`.
+6. Compares `ageSeconds` to `90000` seconds (25 hours) in `test.expr`, which allows an hour of slack for a daily backup, and formats the result in `display.expr`.
+
+## Check repository integrity
+
+`restic check` verifies the repository structure and, with `--read-data-subset`, reads a sample of the data blobs, which tests that restic can restore data. Reading data downloads it from the backend, so run this check less often than the freshness check and keep the sample small.
+
+Create a file named `restic-integrity.yaml` and add the following Canary:
+
+```yaml title="restic-integrity.yaml"
+apiVersion: canaries.flanksource.com/v1
+kind: Canary
+metadata:
+  name: restic-integrity
+spec:
+  schedule: "@every 24h"
+  exec:
+    - name: restic-check
+      description: Verify the restic repository structure and a 5% sample of the data
+      env:
+        - name: RESTIC_REPOSITORY
+          value: s3:s3.amazonaws.com/acme-backups/prod
+        - name: RESTIC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: restic-credentials
+              key: password
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: restic-credentials
+              key: access-key-id
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: restic-credentials
+              key: secret-access-key
+      script: |
+        set -euo pipefail
+        RESTIC_VERSION=0.18.1
+        BIN=/tmp/bin
+        export PATH="$BIN:$PATH"
+        if [ ! -x "$BIN/restic" ]; then
+          mkdir -p "$BIN"
+          curl -fsSL "https://github.com/restic/restic/releases/download/v${RESTIC_VERSION}/restic_${RESTIC_VERSION}_linux_$(dpkg --print-architecture).bz2" | bunzip2 > "$BIN/restic.tmp"
+          chmod +x "$BIN/restic.tmp"
+          mv "$BIN/restic.tmp" "$BIN/restic"
+        fi
+
+        restic check --read-data-subset=5%
+      test:
+        expr: results.exitCode == 0 && results.stdout.contains('no errors were found')
+      display:
+        expr: results.stdout.contains('no errors were found') ? 'No errors found' : results.stdout
+```
+
+This example:
+
+1. Reuses the same `env` and install steps as the freshness check.
+2. Runs `restic check --read-data-subset=5%`, which exits with a non-zero code when it finds errors.
+3. Passes in `test.expr` only when the exit code is `0` and the output contains `no errors were found`.
+4. Shows a short message in `display.expr` on success and the full `restic check` output on failure.
+
+## Migrate from the restic check
+
+| Removed `restic` field | Replacement |
+| ---------------------- | ----------- |
+| `repository` | `RESTIC_REPOSITORY` in `env` |
+| `password` | `RESTIC_PASSWORD` in `env`, with `valueFrom` for a Secret or ConfigMap |
+| `accessKey`, `secretKey` | `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in `env` |
+| `maxAge` | A threshold on `ageSeconds` in `test.expr` |
+| `checkIntegrity` | The integrity check on this page |
+| `caCert` | `RESTIC_CACERT` in `env` |
+| `connection`, `awsConnectionName` | Not supported by `exec`. Move the values to a Secret and reference them with `env` |
