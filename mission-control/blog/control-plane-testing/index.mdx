@@ -41,8 +41,6 @@ The [`kubernetesResource`](/docs/guide/canary-checker/reference/kubernetes-resou
 
 ## Lifecycle
 
-<p>
-
 * **Apply Static Resources**
     Applies all `staticResources` that are required for all tests to pass e.g. namespaces, secrets, etc..
 * **Apply Resources**
@@ -50,8 +48,6 @@ The [`kubernetesResource`](/docs/guide/canary-checker/reference/kubernetes-resou
 * **Wait** - Using the parameters defined in `waitFor`, wait for the resources to be ready using [is-healthy](https://github.com/flanksource/is-healthy)
 * **Run Checks** - Run all the `checks` against the workloads
 * **Cleanup** - Delete all the `resources` that were created during the test.
-
-</p>
 
 ## Tutorial
 
@@ -96,6 +92,7 @@ To follow this tutorial, you need:
     <p/>
 
 1. Run the test locally using `canary-checker run basic-canary.yaml`
+
     <p/>
     <TerminalOutput command="canary-checker run basic-canary.yaml" >
         [2m18:01:52.745[0m [92mINF[0m (k8s) Using kubeconfig /Users/moshe/.kube/config

@@ -112,7 +112,7 @@ const sidebars = {
             },
             {
               type: 'html',
-              value: '<div class="bg-slate-200 w-full mt-2" style="height: 1px"/>'
+              value: '<div class="bg-slate-200 w-full mt-2" style="height: 1px"></div>'
             },
             {
               type: 'doc',
@@ -166,7 +166,7 @@ const sidebars = {
             },
             {
               type: 'html',
-              value: '<div class="bg-slate-200 w-full mt-2" style="height: 1px"/>'
+              value: '<div class="bg-slate-200 w-full mt-2" style="height: 1px"></div>'
             },
             {
               type: 'doc',

@@ -52,11 +52,14 @@ To install and run Mission Control you need the following:
 
 
 1. Choose a routable `DOMAIN` for Mission Control
+
     <p/>
     > See [Ingress](/docs/reference/helm/mission-control#ingress) for more options on configuring the ingress including generating certs with cert-manager
-    > <p>See [Local Testing](/docs/installation/local-testing) for testing using a kind or minikube without a routable domain</p>
+    >
+    > See [Local Testing](/docs/installation/local-testing) for testing using a kind or minikube without a routable domain
 
 1. Install Mission Control
+
     <p/>
     :::tip
     If you are installing on EKS and plan to scrape AWS resources use the method described in [EKS](/docs/installation/self-hosted/eks) instead
@@ -65,6 +68,7 @@ To install and run Mission Control you need the following:
     <Helm values={{
       "global.ui.host": "DOMAIN"
     }} />
+
     <p/>
 
 2. Login @ https://DOMAIN/

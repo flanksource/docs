@@ -18,7 +18,7 @@ Canary Checker defines and runs periodic health checks against services, infrast
 1. **Synthetic** checks test services and applications by generating requests using HTTP, SQL, MongoDB, Redis, LDAP, and other protocols.
 1. **Passive** checks consolidate alerts from monitoring systems like Prometheus, Datadog, Dynatrace, CloudWatch, and Elasticsearch.
 1. **Infrastructure** checks verify Kubernetes resources, object storage, databases, and cloud APIs.
-1. **Integration** checks run automated test suites using tools like Playwright, JUnit, Newman, and k6 to validate end-to-end functionality across services and infrastructure.
+1. **Integration** checks run automated test suites using tools like Playwright, JUnit, and Newman, or any command-line tool through the `exec` check, to validate end-to-end functionality across services and infrastructure.
 
 :::info
 Under the hood health checks are implemented using the open-source [flanksource/canary-checker](https://github.com/flanksource/canary-checker) project
