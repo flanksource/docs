@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import { mailto, sendEnquiry, topicFrom, TOPICS } from './enquiry.mjs';
+import { guideRequest, mailto, sendEnquiry, topicFrom, TOPICS } from './enquiry.mjs';
 
 const enquiry = { name: 'Ada', message: 'Hello & welcome' };
 
 it('reads the topic from the address and treats an unknown one as general', () => {
-  expect(['?topic=sap', '?topic=constructor', '?topic=other', ''].map(topicFrom)).toEqual(['sap', 'general', 'general', 'general']);
+  expect(['?topic=sap', '?topic=constructor', '?topic=other', '', '?guide=uir-tracing'].map(topicFrom)).toEqual(['sap', 'general', 'general', 'general', 'oipa']);
 });
 
 it('knows every topic the site links to', () => {
@@ -13,6 +13,11 @@ it('knows every topic the site links to', () => {
   const linked = files.flatMap(file => [...readFileSync(new URL(file, import.meta.url), 'utf8').matchAll(/contact\?topic=([\w-]+)/g)].map(([, topic]) => topic));
   expect(linked).toContain('sap');
   expect(linked.filter(topic => !TOPICS[topic])).toEqual([]);
+});
+
+it('names the requested guide and ignores unknown ones', () => {
+  const guides = [{ id: 'uir-tracing', title: 'UIR and tracing' }];
+  expect(['?topic=oipa&guide=uir-tracing', '?guide=other', ''].map(search => guideRequest(search, guides))).toEqual(['Please send me the guide "UIR and tracing".', '', '']);
 });
 
 it('succeeds only on an OK reply', async () => {

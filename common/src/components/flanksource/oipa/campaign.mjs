@@ -1,10 +1,11 @@
 const attributionKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
 const blockedFamilies = new Set(['serve', 'install', 'plugin', 'config', 'mock', 'settings', 'memory', 'help', 'completion']);
 
-export function contactHref({ page, search = '' }) {
+export function contactHref({ page, search = '', guide }) {
   if (!['landing', 'developers', 'executives', 'home'].includes(page)) throw new Error(`Unknown OIPA page: ${page}`);
   const source = new URLSearchParams(search);
   const result = new URLSearchParams({ topic: 'oipa', page });
+  if (guide) result.set('guide', guide);
   for (const key of attributionKeys) {
     const value = source.get(key);
     if (value) result.set(key, value);
