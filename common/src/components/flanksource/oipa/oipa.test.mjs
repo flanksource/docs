@@ -30,6 +30,10 @@ describe('contactHref', () => {
     expect(contactHref({ page, search: '?utm_source=linkedin&other=1' })).toBe(`/contact?topic=oipa&page=${page}&utm_source=linkedin`);
   });
 
+  it('names the requested guide', () => {
+    expect(contactHref({ page: 'home', guide: 'platform-brochure' })).toBe('/contact?topic=oipa&page=home&guide=platform-brochure');
+  });
+
   it('rejects a retired page', () => {
     expect(() => contactHref({ page: 'ide' })).toThrow('Unknown OIPA page: ide');
   });

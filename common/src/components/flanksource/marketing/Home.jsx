@@ -109,6 +109,7 @@ function IdpBand() {
 }
 
 function Closing({ demoHref }) {
+  const brochureHref = useOipaContact('home', 'platform-brochure');
   return <Section grid innerClassName="flex flex-col items-center gap-7 text-center">
     <div className="flex flex-wrap items-center justify-center gap-5 text-sm text-ink-400">
       <span className="font-fira text-xs text-ink-500">BUILT WITH OUR OWN TOOLS</span>
@@ -122,7 +123,7 @@ function Closing({ demoHref }) {
     <div className="flex flex-wrap justify-center gap-3">
       <ButtonLink href="/contact">Discuss your platform</ButtonLink>
       <ButtonLink href={demoHref} variant="secondary" onClick={() => trackOipa('oipa_demo_click', 'home', 'demo')}>Request an OIPA demo</ButtonLink>
-      <ButtonLink href="/resources/oipa/platform-brochure.pdf" variant="secondary" onClick={() => trackOipa('oipa_asset_download', 'home', 'platform-brochure')}>Download the OIPA brochure</ButtonLink>
+      <ButtonLink href={brochureHref} variant="secondary" onClick={() => trackOipa('oipa_asset_request', 'home', 'platform-brochure')}>Request the OIPA brochure</ButtonLink>
     </div>
   </Section>;
 }

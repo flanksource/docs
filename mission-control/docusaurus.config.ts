@@ -89,6 +89,12 @@ export default async function createConfigAsync() {
               to: '/docs/comparison/overview',
               from: '/docs/comparison/crossplane',
             },
+            // OIPA guides are sent on request, so links to the old files open the request form.
+            // Redirect pages escape "&", so the address can have only one parameter.
+            ...['governed-tools', 'uir-tracing', 'testing-review', 'distributed-git', 'platform-brochure', 'technical-brochure', 'development-cycle'].map((guide) => ({
+              to: `/contact/?guide=${guide}`,
+              from: `/resources/oipa/${guide}.pdf`,
+            })),
             // The services page was removed
             {
               to: '/contact/',

@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from '@docusaurus/router';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import useIsBrowser from '@docusaurus/useIsBrowser';
 import SiteLink from './SiteLink';
 import { Heading } from './marketing/ui';
-import { EMAIL, mailto, sendEnquiry, topicFrom, TOPICS } from './enquiry.mjs';
+import { EMAIL, guideRequest, mailto, sendEnquiry, topicFrom, TOPICS } from './enquiry.mjs';
+import oipa from './oipa/content.json';
 
 const PHONES = [
   { country: 'United States', number: '+1 559 206 3928' },
@@ -57,7 +59,7 @@ function ContactForm({ endpoint, siteKey }) {
   const [token, setToken] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState({ status: 'editing' });
-  useEffect(() => setEnquiry(current => ({ ...current, topic: topicFrom(search) })), [search]);
+  useEffect(() => setEnquiry(current => ({ ...current, topic: topicFrom(search), message: guideRequest(search, oipa.downloads) || current.message })), [search]);
   const change = ({ target }) => setEnquiry(current => ({ ...current, [target.name]: target.value }));
   const sending = state.status === 'sending';
 
@@ -107,12 +109,15 @@ function ContactForm({ endpoint, siteKey }) {
 
 export default function Contact() {
   const { endpoint, turnstileSiteKey } = useDocusaurusContext().siteConfig.customFields.contact;
+  const { search } = useLocation();
+  const isBrowser = useIsBrowser();
+  const request = isBrowser ? guideRequest(search, oipa.downloads) : '';
   const link = 'text-ink-100 no-underline hover:text-white hover:underline';
   return <section className="mx-auto grid max-w-[1240px] gap-12 px-6 py-16 md:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
     <div className="flex flex-col gap-8">
-      <Heading as="h1">Get in touch</Heading>
-      <p className="m-0 text-lg leading-relaxed text-ink-300">Ask about a product, a demo or pricing. You can also email us or call.</p>
-      <dl className="m-0 grid gap-x-6 gap-y-3 sm:grid-cols-[max-content_1fr]">
+      <Heading as="h1">{request ? 'Request a guide' : 'Get in touch'}</Heading>
+      <p className="m-0 text-lg leading-relaxed text-ink-300">{request ? "Tell us who you are, and we'll send the PDF by email." : 'Ask about a product, a demo or pricing. You can also email us or call.'}</p>
+      <dl className={`m-0 gap-x-6 gap-y-3 sm:grid-cols-[max-content_1fr] ${request ? 'hidden lg:grid' : 'grid'}`}>
         <dt className="text-ink-400">Email</dt><dd className="m-0"><a href={`mailto:${EMAIL}`} className={link}>{EMAIL}</a></dd>
         <dt className="text-ink-400">Slack</dt><dd className="m-0"><SiteLink href="https://flanksource.slack.com" className={link}>flanksource.slack.com</SiteLink></dd>
         {PHONES.map(({ country, number }) => <React.Fragment key={country}>
@@ -124,6 +129,6 @@ export default function Contact() {
     {/* Without its Turnstile key the form can't send, so the page offers email alone. */}
     {turnstileSiteKey
       ? <ContactForm endpoint={endpoint} siteKey={turnstileSiteKey} />
-      : <p className="m-0 self-start rounded-2xl border border-solid border-ink-700 bg-ink-900 p-8 text-lg text-ink-300">Email <a href={`mailto:${EMAIL}`} className="text-ink-100 underline">{EMAIL}</a> and we'll reply there.</p>}
+      : <p className="m-0 self-start rounded-2xl border border-solid border-ink-700 bg-ink-900 p-8 text-lg text-ink-300">Email <a href={request ? mailto({ topic: topicFrom(search), message: request }) : `mailto:${EMAIL}`} className="text-ink-100 underline">{EMAIL}</a> and we'll reply there.</p>}
   </section>;
 }
