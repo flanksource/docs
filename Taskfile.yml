@@ -124,7 +124,7 @@ tasks:
             TOTAL_REFS=$((TOTAL_REFS + 1))
 
             # Extract the file path from the match
-            filepath=$(echo "$match" | grep -o 'file=<rootDir>/[^ ]*' | sed 's/file=<rootDir>//' | sed 's/[{}].*$//')
+            filepath=$(echo "$match" | grep -o 'file=<rootDir>/[^ ]*' | sed 's/file=<rootDir>//' | sed 's/[{}#].*$//')
 
             # Check if file exists (relative to repository root)
             if [ -f "{{.ROOT_DIR}}$filepath" ]; then
