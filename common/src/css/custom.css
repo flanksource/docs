@@ -1157,6 +1157,16 @@ ol.fs-steps > li > * {
   }
 }
 
+/* Diagrams use small text on wide screens. Stacked on a phone, they have room for readable text. */
+.fs-stacked {
+  --fs-diagram-text: 11px;
+}
+
+.fs-stacked :is([class~='text-[8px]'], [class~='text-[9px]'], [class~='text-[10px]'], [class~='text-[11px]']) {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
 .markdown iframe {
   max-width: 100%;
 }

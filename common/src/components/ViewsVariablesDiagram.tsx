@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
-import ScrollFrame from './diagrams/ScrollFrame';
+import ResponsiveFrame, { Column, DownArrow } from './diagrams/ResponsiveFrame';
 import {
   Prometheus,
   Postgres,
@@ -32,16 +32,25 @@ function IconGrid({ items }: IconGridProps) {
   );
 }
 
+function VariableLabel() {
+  return (
+    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border"
+      style={{ color: COLORS.primary, backgroundColor: COLORS.background, borderColor: COLORS.primary }}>
+      $(var.key)
+    </span>
+  );
+}
+
 interface ViewsVariablesDiagramProps {
   className?: string;
 }
 
-function ViewsVariablesDiagramInner({ className }: ViewsVariablesDiagramProps) {
+function ViewsVariablesDiagramInner({ className, stacked }: ViewsVariablesDiagramProps & { stacked: boolean }) {
   const prefix = useId();
   const id = (name: string) => `${prefix}-${name}`;
 
   return (
-    <div className={`${className || ''} relative flex flex-row items-stretch justify-center gap-8 py-8`}>
+    <div className={stacked ? 'fs-stacked relative mx-auto flex w-full max-w-[420px] flex-col items-center gap-11 py-6' : `${className || ''} relative flex flex-row items-stretch justify-center gap-8 py-8`}>
 
       {/* Col 1: Data Sources */}
       <div className="flex flex-col justify-center">
@@ -101,7 +110,7 @@ function ViewsVariablesDiagramInner({ className }: ViewsVariablesDiagramProps) {
       </div>
 
       {/* Col 6: Outputs */}
-      <div className="flex flex-col justify-center gap-4">
+      <Column id={id('outputs')} stacked={stacked}>
         <div id={id('panels')}>
           <BoxNode title="UI / Panels" headerColor={COLORS.outputBorder} bodyColor={COLORS.background} borderColor={COLORS.outputBorder}>
             <NodePill>visualizations</NodePill>
@@ -131,8 +140,15 @@ function ViewsVariablesDiagramInner({ className }: ViewsVariablesDiagramProps) {
             </div>
           </BoxNode>
         </div>
-      </div>
+      </Column>
 
+      {stacked ? <>
+        <DownArrow start={id('sources')} end={id('queries')} {...primaryArrowProps} labels={{ middle: <VariableLabel /> }} />
+        <DownArrow start={id('queries')} end={id('sqlite')} {...primaryArrowProps} />
+        <DownArrow start={id('sqlite')} end={id('postgres')} {...primaryArrowProps} />
+        <DownArrow start={id('postgres')} end={id('api')} {...primaryArrowProps} />
+        <DownArrow start={id('api')} end={id('outputs')} {...outputArrowProps} />
+      </> : <>
       {/* Arrow: Sources → Queries with $(var.key) label */}
       <Xarrow
         start={id('sources')}
@@ -142,14 +158,7 @@ function ViewsVariablesDiagramInner({ className }: ViewsVariablesDiagramProps) {
         startAnchor="right"
         endAnchor="left"
         labels={{
-          middle: (
-            <span
-              className="text-[10px] font-mono px-1.5 py-0.5 rounded border"
-              style={{ color: COLORS.primary, backgroundColor: COLORS.background, borderColor: COLORS.primary }}
-            >
-              $(var.key)
-            </span>
-          ),
+          middle: <VariableLabel />,
         }}
       />
 
@@ -168,6 +177,7 @@ function ViewsVariablesDiagramInner({ className }: ViewsVariablesDiagramProps) {
         startAnchor="right" endAnchor="left" />
       <Xarrow start={id('api')} end={id('report')} {...outputArrowProps} path="smooth"
         startAnchor="right" endAnchor={{ position: 'left', offset: { y: 20 } }} />
+      </>}
     </div>
   );
 }
@@ -175,7 +185,7 @@ function ViewsVariablesDiagramInner({ className }: ViewsVariablesDiagramProps) {
 export default function ViewsVariablesDiagram(props: ViewsVariablesDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full min-h-[400px]" />}>
-      {() => <ScrollFrame label="How view variables filter queries"><ViewsVariablesDiagramInner {...props} /></ScrollFrame>}
+      {() => <ResponsiveFrame label="How view variables filter queries">{stacked => <ViewsVariablesDiagramInner {...props} stacked={stacked} />}</ResponsiveFrame>}
     </BrowserOnly>
   );
 }

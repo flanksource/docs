@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
 import BoxNode from './diagrams/BoxNode';
+import ResponsiveFrame, { DownArrow, Group, Stack } from './diagrams/ResponsiveFrame';
 import {
   ConfigDbWhite,
   MissionControlWhite,
@@ -45,7 +46,7 @@ function ProtocolBox({ id, title, icons }: { id: string; title: string; icons: A
 
 function DataSourcesColumn({ idFile, idHttp, idSql }: { idFile: string; idHttp: string; idSql: string }) {
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-4 [.fs-stacked_&]:contents">
       <ProtocolBox id={idFile} title="File / Exec" icons={[
         { Icon: FaFileCode, label: 'File' },
         { Icon: FaTerminal, label: 'Exec' },
@@ -157,7 +158,7 @@ function MissionControlBox({ id }: { id: string }) {
 function TransformPipeline({ id }: { id: string }) {
   const steps = ['Exclude', 'Mask', 'Relationships', 'Changes'];
   return (
-    <div id={id} className="flex items-center gap-1">
+    <div id={id} className="flex items-center gap-1 [.fs-stacked_&]:flex-wrap [.fs-stacked_&]:justify-center">
       {steps.map((step, i) => (
         <React.Fragment key={step}>
           <div
@@ -177,12 +178,27 @@ interface CustomScraperDiagramProps {
   className?: string;
 }
 
-function CustomScraperDiagramInner({ className }: CustomScraperDiagramProps) {
+function CustomScraperDiagramInner({ className, stacked }: CustomScraperDiagramProps & { stacked: boolean }) {
   const prefix = useId();
   const id = (name: string) => `${prefix}-${name}`;
 
+  if (stacked) return (
+    <Stack>
+      <Group id={id('sources')}><DataSourcesColumn idFile={id('file')} idHttp={id('http')} idSql={id('sql')} /></Group>
+      <div id={id('scrape')} className="flex flex-col items-center gap-3">
+        <ScraperBox id={id('scraper')} />
+        <TransformPipeline id={id('transform')} />
+      </div>
+      <JsonOutputBox id={id('json')} />
+      <MissionControlBox id={id('mc')} />
+      <DownArrow start={id('sources')} end={id('scrape')} {...primaryArrowProps} />
+      <DownArrow start={id('scrape')} end={id('json')} {...primaryArrowProps} />
+      <DownArrow start={id('json')} end={id('mc')} {...primaryArrowProps} />
+    </Stack>
+  );
+
   return (
-    <div className={`${className || ''} relative flex items-center justify-center gap-10 py-6`}>
+    <div className={`${className || ''} relative flex items-center justify-center gap-8 py-6`}>
       <DataSourcesColumn idFile={id('file')} idHttp={id('http')} idSql={id('sql')} />
 
       <div className="flex flex-col items-center gap-3">
@@ -205,7 +221,7 @@ function CustomScraperDiagramInner({ className }: CustomScraperDiagramProps) {
 export default function CustomScraperDiagram(props: CustomScraperDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <CustomScraperDiagramInner {...props} />}
+      {() => <ResponsiveFrame label="How a custom scraper fills the catalog">{stacked => <CustomScraperDiagramInner {...props} stacked={stacked} />}</ResponsiveFrame>}
     </BrowserOnly>
   );
 }

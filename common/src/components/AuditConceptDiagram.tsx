@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
-import ScrollFrame from './diagrams/ScrollFrame';
+import ResponsiveFrame, { DownArrow, Stack } from './diagrams/ResponsiveFrame';
 import BoxNode from './diagrams/BoxNode';
 import {
   AzureAd,
@@ -25,11 +25,12 @@ const arrowProps = {
   path: 'straight' as const,
 };
 
-function ConceptBox({ id, title, items, accent = COLORS.primary }: {
+function ConceptBox({ id, title, items, accent = COLORS.primary, minWidth = '140px' }: {
   id: string;
   title: string;
   items: string[];
   accent?: string;
+  minWidth?: string;
 }) {
   return (
     <div id={id}>
@@ -39,7 +40,7 @@ function ConceptBox({ id, title, items, accent = COLORS.primary }: {
         bodyColor={COLORS.background}
         borderColor={accent}
         compact
-        minWidth="140px"
+        minWidth={minWidth}
       >
         <div className="flex flex-col gap-1">
           {items.map((item) => (
@@ -95,9 +96,32 @@ interface AuditConceptDiagramProps {
   className?: string;
 }
 
-function AuditConceptDiagramInner({ className }: AuditConceptDiagramProps) {
+function AuditConceptDiagramInner({ className, stacked }: AuditConceptDiagramProps & { stacked: boolean }) {
   const prefix = useId();
   const id = (name: string) => `${prefix}-${name}`;
+
+  if (stacked) return (
+    <Stack>
+      <SourcesBox id={id('sources')} />
+      <div id={id('who')} className="grid w-full grid-cols-3 items-start gap-2">
+        <ConceptBox id={id('users')} title="Users" minWidth="0" items={['Belong to groups']} />
+        <ConceptBox id={id('groups')} title="Groups" minWidth="0" items={['Teams, departments']} />
+        <ConceptBox id={id('roles')} title="Roles" minWidth="0" items={['Such as Admin or Reader']} />
+      </div>
+      <div className="grid w-full grid-cols-2 items-start gap-6">
+        <ConceptBox id={id('permissions')} title="Permissions" accent={COLORS.green} minWidth="0" items={['Link a user, group or role to a resource']} />
+        <ConceptBox id={id('events')} title="Access Events" accent={COLORS.green} minWidth="0" items={['Who accessed what, when, and MFA status']} />
+      </div>
+      <ConceptBox id={id('resources')} title="Resources" accent={COLORS.accent} items={['Config items in catalog', 'AWS, Azure, K8s, DB...']} />
+      <ConceptBox id={id('app')} title="Application" accent={COLORS.accent} items={['Groups everything into', 'a single auditable unit']} />
+      <DownArrow start={id('sources')} end={id('who')} {...arrowProps} labels={{ middle: <RelLabel text="scraped into" /> }} />
+      <Xarrow start={id('permissions')} end={id('who')} {...arrowProps} color={COLORS.green} startAnchor="top" endAnchor={{ position: 'bottom', offset: { x: -80 } }} labels={{ middle: <RelLabel text="grant access to" /> }} />
+      <Xarrow start={id('events')} end={id('who')} {...arrowProps} color={COLORS.green} startAnchor="top" endAnchor={{ position: 'bottom', offset: { x: 80 } }} labels={{ middle: <RelLabel text="by" /> }} />
+      <Xarrow start={id('permissions')} end={id('resources')} {...arrowProps} color={COLORS.green} startAnchor="bottom" endAnchor={{ position: 'top', offset: { x: -40 } }} labels={{ middle: <RelLabel text="on" /> }} />
+      <Xarrow start={id('events')} end={id('resources')} {...arrowProps} color={COLORS.green} startAnchor="bottom" endAnchor={{ position: 'top', offset: { x: 40 } }} labels={{ middle: <RelLabel text="on" /> }} />
+      <Xarrow start={id('app')} end={id('resources')} {...arrowProps} color={COLORS.accent} startAnchor="top" endAnchor="bottom" labels={{ middle: <RelLabel text="ties together" /> }} />
+    </Stack>
+  );
 
   return (
     <div className={`${className || ''} relative py-6`} style={{ minWidth: '650px' }}>
@@ -186,7 +210,7 @@ function AuditConceptDiagramInner({ className }: AuditConceptDiagramProps) {
 export default function AuditConceptDiagram(props: AuditConceptDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <ScrollFrame label="How audit concepts relate"><AuditConceptDiagramInner {...props} /></ScrollFrame>}
+      {() => <ResponsiveFrame label="How audit concepts relate">{stacked => <AuditConceptDiagramInner {...props} stacked={stacked} />}</ResponsiveFrame>}
     </BrowserOnly>
   );
 }

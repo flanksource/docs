@@ -170,13 +170,20 @@ const secondaryArrowProps = {
 
 ### Required wrapper
 
+`stacked` is true when the diagram has less than 640 px of room. Return a vertical layout for it, built from `Stack`, `Group`, and `DownArrow` in `diagrams/ResponsiveFrame`.
+
 ```tsx
 import BrowserOnly from '@docusaurus/BrowserOnly';
+import ResponsiveFrame from './diagrams/ResponsiveFrame';
 
 export default function MyDiagram(props) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <MyDiagramInner {...props} />}
+      {() => (
+        <ResponsiveFrame label="What the diagram shows">
+          {(stacked) => <MyDiagramInner {...props} stacked={stacked} />}
+        </ResponsiveFrame>
+      )}
     </BrowserOnly>
   );
 }

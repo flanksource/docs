@@ -1,6 +1,7 @@
 import React from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
+import ResponsiveFrame, { DownArrow, Stack } from './diagrams/ResponsiveFrame';
 import {
   Github,
   AzureDevops,
@@ -152,7 +153,19 @@ interface CatalogDiagramProps {
   className?: string;
 }
 
-function CatalogDiagramInner({ className }: CatalogDiagramProps) {
+function CatalogDiagramInner({ className, stacked }: CatalogDiagramProps & { stacked: boolean }) {
+  const arrow = { color: '#93c5fd', strokeWidth: 3, headSize: 4, dashness: { strokeLen: 8, nonStrokeLen: 4, animation: 1 } } as const;
+
+  if (stacked) return (
+    <Stack>
+      <div id="infrastructureSources" className="flex w-full flex-col items-center gap-3"><GitCicdBox /><CloudK8sBox /></div>
+      <UnifiedCatalogBox />
+      <div id="dataSources" className="flex w-full flex-col items-center gap-3"><DatabasesBox /><InsightsBox /></div>
+      <DownArrow start="infrastructureSources" end="catalog" {...arrow} />
+      <Xarrow start="dataSources" end="catalog" {...arrow} path="straight" startAnchor="top" endAnchor="bottom" />
+    </Stack>
+  );
+
   return (
     <div className={`${className || ''} relative flex flex-col items-center gap-8 py-4`}>
       {/* Top row: Git/CI-CD and Cloud/K8s */}
@@ -218,7 +231,7 @@ function CatalogDiagramInner({ className }: CatalogDiagramProps) {
 export default function CatalogDiagram(props: CatalogDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <CatalogDiagramInner {...props} />}
+      {() => <ResponsiveFrame label="What feeds the unified catalog">{stacked => <CatalogDiagramInner {...props} stacked={stacked} />}</ResponsiveFrame>}
     </BrowserOnly>
   );
 }

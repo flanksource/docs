@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
-import ScrollFrame from './diagrams/ScrollFrame';
+import ResponsiveFrame, { Column, DownArrow } from './diagrams/ResponsiveFrame';
 import {
   Prometheus,
   Postgres,
@@ -37,15 +37,15 @@ interface ViewsDiagramProps {
   className?: string;
 }
 
-function ViewsDiagramInner({ className }: ViewsDiagramProps) {
+function ViewsDiagramInner({ className, stacked }: ViewsDiagramProps & { stacked: boolean }) {
   const prefix = useId();
   const id = (name: string) => `${prefix}-${name}`;
 
   return (
-    <div className={`${className || ''} relative flex flex-row items-stretch justify-center gap-8 py-8`}>
+    <div className={stacked ? 'fs-stacked relative mx-auto flex w-full max-w-[420px] flex-col items-center gap-11 py-6' : `${className || ''} relative flex flex-row items-stretch justify-center gap-8 py-8`}>
 
       {/* Col 1: Sources */}
-      <div className="flex flex-col justify-center gap-4">
+      <Column id={id('sources')} stacked={stacked}>
         <div id={id('configs')}>
           <BoxNode title="Configs" headerColor={COLORS.primary} bodyColor={COLORS.background} borderColor={COLORS.primary}>
             <IconRow items={[
@@ -73,7 +73,7 @@ function ViewsDiagramInner({ className }: ViewsDiagramProps) {
             <NodePill>viewTableSelector</NodePill>
           </BoxNode>
         </div>
-      </div>
+      </Column>
 
       {/* Col 2: Queries */}
       <div className="flex flex-col justify-center">
@@ -100,7 +100,7 @@ function ViewsDiagramInner({ className }: ViewsDiagramProps) {
       </div>
 
       {/* Col 4: Outputs */}
-      <div className="flex flex-col justify-center gap-4">
+      <Column id={id('outputs')} stacked={stacked}>
         <div id={id('panels')}>
           <BoxNode title="Panels" headerColor={COLORS.outputBorder} bodyColor={COLORS.background} borderColor={COLORS.outputBorder}>
             <NodePill>pie · gauge · number</NodePill>
@@ -130,8 +130,13 @@ function ViewsDiagramInner({ className }: ViewsDiagramProps) {
             </div>
           </BoxNode>
         </div>
-      </div>
+      </Column>
 
+      {stacked ? <>
+        <DownArrow start={id('sources')} end={id('queries')} {...primaryArrowProps} />
+        <DownArrow start={id('queries')} end={id('sqlite')} {...primaryArrowProps} />
+        <DownArrow start={id('sqlite')} end={id('outputs')} {...outputArrowProps} />
+      </> : <>
       {/* Arrows: Sources → Queries (fan-in) */}
       <Xarrow start={id('configs')} end={id('queries')} {...primaryArrowProps} path="smooth"
         startAnchor="right" endAnchor={{ position: 'left', offset: { y: -30 } }} />
@@ -153,6 +158,7 @@ function ViewsDiagramInner({ className }: ViewsDiagramProps) {
         startAnchor="right" endAnchor="left" />
       <Xarrow start={id('sqlite')} end={id('report')} {...outputArrowProps} path="smooth"
         startAnchor="right" endAnchor={{ position: 'left', offset: { y: 20 } }} />
+      </>}
     </div>
   );
 }
@@ -160,7 +166,7 @@ function ViewsDiagramInner({ className }: ViewsDiagramProps) {
 export default function ViewsDiagram(props: ViewsDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full min-h-[400px]" />}>
-      {() => <ScrollFrame label="How views turn queries into panels, tables and reports"><ViewsDiagramInner {...props} /></ScrollFrame>}
+      {() => <ResponsiveFrame label="How views turn queries into panels, tables and reports">{stacked => <ViewsDiagramInner {...props} stacked={stacked} />}</ResponsiveFrame>}
     </BrowserOnly>
   );
 }

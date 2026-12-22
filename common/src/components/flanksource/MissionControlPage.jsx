@@ -180,9 +180,8 @@ function Architecture() {
         </button>)}
       </div>
     </div>
-    <div key={view} className="min-w-0 overflow-x-auto rounded-2xl border border-solid border-ink-700 bg-ink-925" role="region" aria-label={view + ' diagram'} tabIndex={0}>
-      <p className="sticky left-0 m-0 px-5 pt-4 text-xs text-ink-400 sm:hidden">Scroll horizontally to explore the diagram.</p>
-      <Diagram className="mx-auto w-max min-w-full px-6" />
+    <div key={view} className="min-w-0 overflow-x-auto rounded-2xl border border-solid border-ink-700 bg-ink-925 px-2 text-slate-900 sm:px-0" role="region" aria-label={view + ' diagram'} tabIndex={0}>
+      <Diagram className="mx-auto px-2 sm:w-max sm:min-w-full sm:px-6" />
     </div>
   </Section>;
 }

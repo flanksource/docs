@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
-import ScrollFrame from './diagrams/ScrollFrame';
+import ResponsiveFrame from './diagrams/ResponsiveFrame';
 
 const COLORS = {
   primary: '#2d7de4',
@@ -32,7 +32,12 @@ interface EntityBoxProps {
   accent?: string;
 }
 
-function EntityBox({ id, title, fields, accent = COLORS.primary }: EntityBoxProps) {
+// Stacked boxes have no arrows, so each foreign key names the entity it points to.
+const REFERENCES: Record<string, string> = {
+  application_id: 'Application', config_id: 'ConfigItem', external_group_id: 'Group', external_role_id: 'Role', external_user_id: 'User',
+};
+
+function EntityBox({ id, title, fields, accent = COLORS.primary, showReferences = false }: EntityBoxProps & { showReferences?: boolean }) {
   return (
     <div
       id={id}
@@ -53,7 +58,7 @@ function EntityBox({ id, title, fields, accent = COLORS.primary }: EntityBoxProp
             )}
             {!f.pk && !f.fk && <span className="w-[18px]" />}
             <span className="text-[10px] font-semibold" style={{ color: COLORS.accent }}>{f.name}</span>
-            <span className="text-[9px] ml-auto" style={{ color: COLORS.muted }}>{f.type}</span>
+            <span className="text-[9px] ml-auto" style={{ color: COLORS.muted }}>{showReferences && REFERENCES[f.name] ? `→ ${REFERENCES[f.name]}` : f.type}</span>
           </div>
         ))}
       </div>
@@ -167,9 +172,22 @@ interface EntityModelDiagramProps {
   className?: string;
 }
 
-function EntityModelDiagramInner({ className }: EntityModelDiagramProps) {
+function EntityModelDiagramInner({ className, stacked }: EntityModelDiagramProps & { stacked: boolean }) {
   const prefix = useId();
   const id = (name: string) => `${prefix}-${name}`;
+
+  if (stacked) return (
+    <div className="fs-stacked mx-auto grid max-w-[420px] gap-4 py-6">
+      <EntityBox id={id('configAccess-box')} accent={COLORS.fk} showReferences {...entities.configAccess} />
+      <EntityBox id={id('configAccessLog-box')} accent={COLORS.fk} showReferences {...entities.configAccessLog} />
+      <EntityBox id={id('configItem-box')} accent={COLORS.accent} {...entities.configItem} />
+      <EntityBox id={id('application-box')} accent={COLORS.accent} {...entities.application} />
+      <EntityBox id={id('externalUser-box')} {...entities.externalUser} />
+      <EntityBox id={id('externalGroup-box')} {...entities.externalGroup} />
+      <EntityBox id={id('externalUserGroup-box')} accent={COLORS.muted} showReferences {...entities.externalUserGroup} />
+      <EntityBox id={id('externalRole-box')} showReferences {...entities.externalRole} />
+    </div>
+  );
 
   return (
     <div className={`${className || ''} relative py-6`} style={{ minWidth: '1000px' }}>
@@ -269,7 +287,7 @@ function EntityModelDiagramInner({ className }: EntityModelDiagramProps) {
 export default function EntityModelDiagram(props: EntityModelDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <ScrollFrame label="Access entities and their relationships"><EntityModelDiagramInner {...props} /></ScrollFrame>}
+      {() => <ResponsiveFrame label="Access entities and their relationships">{stacked => <EntityModelDiagramInner {...props} stacked={stacked} />}</ResponsiveFrame>}
     </BrowserOnly>
   );
 }
