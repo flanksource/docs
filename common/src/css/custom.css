@@ -1156,3 +1156,7 @@ ol.fs-steps > li > * {
     transition: none;
   }
 }
+
+.markdown iframe {
+  max-width: 100%;
+}

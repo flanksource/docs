@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
+import ScrollFrame from './diagrams/ScrollFrame';
 import {
   AzureAd,
   AzureLogAnalytics,
@@ -130,7 +131,7 @@ function HttpDiagramInner({ className }: { className?: string }) {
 export function HttpScraperDiagram({ className }: { className?: string }) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <HttpDiagramInner className={className} />}
+      {() => <ScrollFrame label="Sign-in logs through the HTTP scraper"><HttpDiagramInner className={className} /></ScrollFrame>}
     </BrowserOnly>
   );
 }
@@ -169,7 +170,7 @@ function LogsDiagramInner({ className }: { className?: string }) {
 export function LogsScraperDiagram({ className }: { className?: string }) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <LogsDiagramInner className={className} />}
+      {() => <ScrollFrame label="Sign-in logs through the logs scraper"><LogsDiagramInner className={className} /></ScrollFrame>}
     </BrowserOnly>
   );
 }
@@ -208,7 +209,7 @@ function EventHubDiagramInner({ className }: { className?: string }) {
 export function EventHubDiagram({ className }: { className?: string }) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <EventHubDiagramInner className={className} />}
+      {() => <ScrollFrame label="Sign-in logs through Event Hub"><EventHubDiagramInner className={className} /></ScrollFrame>}
     </BrowserOnly>
   );
 }

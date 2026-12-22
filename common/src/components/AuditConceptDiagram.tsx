@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
+import ScrollFrame from './diagrams/ScrollFrame';
 import BoxNode from './diagrams/BoxNode';
 import {
   AzureAd,
@@ -185,7 +186,7 @@ function AuditConceptDiagramInner({ className }: AuditConceptDiagramProps) {
 export default function AuditConceptDiagram(props: AuditConceptDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <AuditConceptDiagramInner {...props} />}
+      {() => <ScrollFrame label="How audit concepts relate"><AuditConceptDiagramInner {...props} /></ScrollFrame>}
     </BrowserOnly>
   );
 }

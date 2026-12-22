@@ -1,5 +1,5 @@
 module.exports = {
-  content: ["./src/**/*.{js,jsx,ts,tsx}", "./docs/**.{md,mdx}"],
+  content: ['./src/**/*.{js,jsx,ts,tsx}', '../common/src/**/*.{js,jsx,ts,tsx}', './docs/**/*.{md,mdx}', '../common/snippets/**/*.{md,mdx}'],
   theme: {
     extend: {
       maxWidth: {
@@ -8,24 +8,6 @@ module.exports = {
     },
   },
   plugins: [],
-  safelist: [
-    {
-      pattern: /bg-zinc/,
-    },
-    {
-      pattern: /bg-gray/,
-    },
-    {
-      pattern: /bg-blue/,
-    },
-    {
-      pattern: /bg-red/,
-    },
-    {
-      pattern: /text-gray/,
-    },
-    {
-      pattern: /text-zinc/,
-    },
-  ],
+  // The diagrams derive a node's border from its background colour.
+  safelist: [{ pattern: /^border-[a-z]+-\d+$/ }],
 };

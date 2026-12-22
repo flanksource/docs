@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
+import ScrollFrame from './diagrams/ScrollFrame';
 
 const COLORS = {
   primary: '#2d7de4',
@@ -268,7 +269,7 @@ function EntityModelDiagramInner({ className }: EntityModelDiagramProps) {
 export default function EntityModelDiagram(props: EntityModelDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <EntityModelDiagramInner {...props} />}
+      {() => <ScrollFrame label="Access entities and their relationships"><EntityModelDiagramInner {...props} /></ScrollFrame>}
     </BrowserOnly>
   );
 }

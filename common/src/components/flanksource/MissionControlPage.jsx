@@ -116,7 +116,7 @@ function Demo() {
       <Heading>See Mission Control in action.</Heading>
       <p className="m-0 text-lg leading-relaxed text-ink-400">Explore the catalog and see how health checks, configuration history and alerts fit together.</p>
     </div>
-    <iframe src="https://www.youtube.com/embed/TK5sqwfUyps" title="Flanksource Mission Control Demo"
+    <iframe src="https://www.youtube-nocookie.com/embed/TK5sqwfUyps" title="Flanksource Mission Control Demo"
       loading="lazy" className="aspect-video w-full rounded-2xl border border-solid border-ink-700 bg-ink-900"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       allowFullScreen />

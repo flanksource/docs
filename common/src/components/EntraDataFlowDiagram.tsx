@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
+import ScrollFrame from './diagrams/ScrollFrame';
 import {
   AzureAd,
   AzureLogAnalytics,
@@ -191,7 +192,7 @@ function EntraDataFlowDiagramInner({ className }: EntraDataFlowDiagramProps) {
 export default function EntraDataFlowDiagram(props: EntraDataFlowDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <EntraDataFlowDiagramInner {...props} />}
+      {() => <ScrollFrame label="How Entra ID data reaches Mission Control"><EntraDataFlowDiagramInner {...props} /></ScrollFrame>}
     </BrowserOnly>
   );
 }

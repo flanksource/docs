@@ -1,6 +1,7 @@
 import React from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
+import ScrollFrame from './diagrams/ScrollFrame';
 import {
   Aws,
   K8S,
@@ -368,7 +369,7 @@ function HowItWorksDiagramInner({ className }: HowItWorksDiagramProps) {
 export default function HowItWorksDiagram(props: HowItWorksDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <HowItWorksDiagramInner {...props} />}
+      {() => <ScrollFrame label="How Mission Control works"><HowItWorksDiagramInner {...props} /></ScrollFrame>}
     </BrowserOnly>
   );
 }

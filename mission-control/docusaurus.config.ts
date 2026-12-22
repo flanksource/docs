@@ -73,6 +73,11 @@ export default async function createConfigAsync() {
               to: '/contact/',
               from: '/services',
             },
+            // This page only ever held empty headings
+            {
+              to: '/docs/reference/helm/mission-control',
+              from: '/docs/installation/helm',
+            },
             // Notification connections moved from Notifications/ to connections/
             {
               to: '/docs/reference/connections/slack',
@@ -379,7 +384,12 @@ export default async function createConfigAsync() {
             sidebarPath: './sidebars.js',
             // Please change this to your repo.
             // Remove this to remove the "edit this page" links.
-            editUrl: 'https://github.com/flanksource/docs/tree/main/',
+            // Two folders link to Canary Checker's docs, and GitHub can't open files through a link.
+            editUrl: ({ docPath }) => {
+              const path = docPath === 'reference/env-var.mdx' ? 'canary-checker/docs/concepts/secret-management.md'
+                : `mission-control/docs/${docPath}`.replace(/^mission-control\/docs\/(?:guide\/canary-checker|reference(?=\/scripting))\//, 'canary-checker/docs/');
+              return `https://github.com/flanksource/docs/edit/main/${path}`;
+            },
             remarkPlugins: [codeImport],
 
             // rehypePlugins: [rehypeExpressiveCode],

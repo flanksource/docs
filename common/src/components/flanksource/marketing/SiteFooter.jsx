@@ -6,7 +6,7 @@ import { isExternal, product } from './ui';
 const COLUMNS = [
   { title: 'Software Factory', links: [{ label: 'How it works', href: '/#workflow' }, { label: 'Mission Control for OIPA', href: '/oipa' }, { label: 'OIPA for developers', href: '/oipa/for-developers' }, { label: 'OIPA for executives', href: '/oipa/for-executives' }, { label: 'SAP · planned', href: '/contact?topic=sap' }] },
   { title: 'Agentic delivery', products: ['gavel', 'gavel-proxy', 'gavel-cache', 'captain'] },
-  { title: 'Mission Control IDP', links: [{ label: 'Overview', href: '/mission-control' }, { label: 'Docs', href: '/docs' }, { label: 'Pricing', href: '/pricing' }] },
+  { title: 'Mission Control IDP', links: [{ label: 'Overview', href: '/mission-control' }, { label: 'Canary Checker', href: '/canary-checker' }, { label: 'Docs', href: '/docs' }, { label: 'Pricing', href: '/pricing' }] },
   { title: 'Built with', products: ['clicky', 'uir', 'facet', 'sqlglot-go', 'telltale'] },
   { title: 'Company', links: [{ label: 'About', href: '/about' }, { label: 'Careers', href: '/careers' }, { label: 'Blog', href: '/blog' }, { label: 'Contact', href: '/contact' }] },
 ];

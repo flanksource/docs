@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
+import ScrollFrame from './diagrams/ScrollFrame';
 import {
   Prometheus,
   Postgres,
@@ -159,7 +160,7 @@ function ViewsDiagramInner({ className }: ViewsDiagramProps) {
 export default function ViewsDiagram(props: ViewsDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full min-h-[400px]" />}>
-      {() => <ViewsDiagramInner {...props} />}
+      {() => <ScrollFrame label="How views turn queries into panels, tables and reports"><ViewsDiagramInner {...props} /></ScrollFrame>}
     </BrowserOnly>
   );
 }

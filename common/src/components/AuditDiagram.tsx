@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
+import ScrollFrame from './diagrams/ScrollFrame';
 import {
   Aws,
   Azure,
@@ -303,7 +304,7 @@ function AuditDiagramInner({ className }: AuditDiagramProps) {
 export default function AuditDiagram(props: AuditDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <AuditDiagramInner {...props} />}
+      {() => <ScrollFrame label="How audit data is collected and reported"><AuditDiagramInner {...props} /></ScrollFrame>}
     </BrowserOnly>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
+import ScrollFrame from './diagrams/ScrollFrame';
 import {
   Prometheus,
   Postgres,
@@ -174,7 +175,7 @@ function ViewsVariablesDiagramInner({ className }: ViewsVariablesDiagramProps) {
 export default function ViewsVariablesDiagram(props: ViewsVariablesDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full min-h-[400px]" />}>
-      {() => <ViewsVariablesDiagramInner {...props} />}
+      {() => <ScrollFrame label="How view variables filter queries"><ViewsVariablesDiagramInner {...props} /></ScrollFrame>}
     </BrowserOnly>
   );
 }
