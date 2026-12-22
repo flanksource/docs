@@ -1,3 +1,13 @@
+# Checks internal links on the built site. The dev server returns an empty React
+# shell, so the crawler finds no links there. From mission-control/, run:
+#   make build
+#   node_modules/.bin/docusaurus serve --port 3000 --no-open
+# Then, from the repository root:
+#   env -u DB_URL canary-checker run canary.yaml
+# To see which page holds a broken link, add -vvvv and search for "Visiting <path> from".
+#
+# `docusaurus serve` returns 404 for page names that contain a dot, so
+# /blog/canary-checker-v1.1.0 and /blog/canary-checker-v1.2 are always reported.
 apiVersion: canaries.flanksource.com/v1
 kind: Canary
 metadata:
@@ -5,20 +15,23 @@ metadata:
 spec:
   schedule: "@daily"
   http:
-    - name: docs
+    - name: site
       url: http://localhost:3000/
-      crawl:
+      display:
+        expr: '"Visited: " + string(visited) + ", Missing: " + string(size(missing)) + "\n" + missing.join("\n")'
+      crawl: &crawl
         parallelism: 10
         delay: 1ms
         randomDelay: 1ms
         depth: 10
-        disallowedURLFilters:
-          - http://localhost:8080
+        allowedURLFilters:
+          - ^http://localhost:3000(/|$)
 
-    # - name: canary-checker
-    #   url: https://canarychecker.io
-    #   crawl:
-    #     parallelism: 10
-    #     delay: 1ms
-    #     randomDelay: 1ms
-    #     depth: 10
+    # Only the Products menu links here, and it renders when opened, so the site crawl can't reach it.
+    - name: canary-checker
+      url: http://localhost:3000/canary-checker
+      display:
+        expr: '"Visited: " + string(visited) + ", Missing: " + string(size(missing)) + "\n" + missing.join("\n")'
+      crawl:
+        <<: *crawl
+        depth: 2

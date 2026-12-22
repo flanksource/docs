@@ -22,6 +22,12 @@ export default async function createConfigAsync() {
     url: 'https://flanksource.com',
     // Site hosted at root - documentation at /docs/, marketing pages at /
     baseUrl: '/',
+    clientModules: [require.resolve('./src/components/flanksource/instantPageScroll.js')],
+    future: {
+      faster: true,
+      // Faster renders pages in worker threads, which needs this v4 behaviour.
+      v4: { removeLegacyPostBuildHeadAttribute: true },
+    },
     organizationName: 'flanksource', // Usually your GitHub org/user name.
     projectName: 'docs', // Usually your repo name.
     favicon: 'img/flanksource-icon.png',
@@ -51,6 +57,16 @@ export default async function createConfigAsync() {
           fromExtensions: ['html', 'htm'], // /myPage.html -> /myPage
           toExtensions: ['exe', 'zip'], // /myAsset -> /myAsset.zip (if latter exists)
           redirects: [
+            // The OIPA pages are now one overview with a page for each reader
+            {
+              to: '/oipa/',
+              from: ['/enterprise-ide', '/solutions/oipa'],
+            },
+            // The services page was removed
+            {
+              to: '/contact/',
+              from: '/services',
+            },
             // Notification connections moved from Notifications/ to connections/
             {
               to: '/docs/reference/connections/slack',
@@ -196,7 +212,7 @@ export default async function createConfigAsync() {
       async function nodePolyfillPlugin(context, options) {
         return {
           name: 'node-polyfill-plugin',
-          configureWebpack(config, isServer) {
+          configureWebpack(config, isServer, { currentBundler }) {
             const webpackConfig = {
               resolve: {
                 fallback: {
@@ -210,11 +226,6 @@ export default async function createConfigAsync() {
               },
               module: {
                 rules: [
-                  {
-                    test: /\.html$/,
-                    exclude: /node_modules/,
-                    type: 'asset/source',
-                  },
                   {
                     test: /\.(ts|tsx)$/,
                     include: [
@@ -235,7 +246,7 @@ export default async function createConfigAsync() {
                 ],
               },
               plugins: [
-                new (require('webpack').ProvidePlugin)({
+                new currentBundler.instance.ProvidePlugin({
                   process: ['process'],
                   Buffer: ['buffer', 'Buffer'],
                 }),
@@ -246,17 +257,39 @@ export default async function createConfigAsync() {
           },
         };
       },
-      async function resolveSymlinkPlgugin(context, options) {
+      function siteModuleResolutionPlugin({ generatedFilesDir }) {
+        const presetDir = dirname(require.resolve('@docusaurus/preset-classic'));
+        const themeDir = dirname(require.resolve('@docusaurus/theme-classic', { paths: [presetDir] }));
+        const coreDir = dirname(require.resolve('@docusaurus/core/package.json'));
+
         return {
-          name: 'resolve-symlinks',
-          configureWebpack(config, isServer, utils) {
+          name: 'site-module-resolution',
+          configureWebpack() {
             return {
+              module: {
+                rules: [{
+                  include: join(generatedFilesDir, 'registry.js'),
+                  // Docusaurus keys MDX metadata by the path in the route registry.
+                  resolve: { symlinks: false },
+                }],
+              },
               resolve: {
-                symlinks: false
-              }
-            }
-          }
-        }
+                // Share Docusaurus's context providers and theme dependencies with the overrides in common/.
+                alias: {
+                  ...Object.fromEntries([
+                    '@docusaurus/plugin-content-docs/client',
+                    '@docusaurus/plugin-content-blog/client',
+                    '@docusaurus/theme-common',
+                    '@docusaurus/theme-common/internal',
+                    '@docusaurus/theme-common/Details',
+                  ].map((name) => [`${name}$`, require.resolve(name, { paths: [presetDir] })])),
+                  '@docusaurus/utils-common$': require.resolve('@docusaurus/utils-common', { paths: [coreDir] }),
+                  prismjs: dirname(require.resolve('prismjs/package.json', { paths: [themeDir] })),
+                },
+              },
+            };
+          },
+        };
       }
     ],
 
@@ -409,7 +442,7 @@ export default async function createConfigAsync() {
             },
             {
               href: "https://accounts.flanksource.com/sign-up",
-              html: '<a href="https://accounts.flanksource.com/sign-up" class="btn btn-primary hover:text-white" >Sign up</a>',
+              html: '<span class="btn btn-primary hover:text-white">Sign up</span>',
               position: 'right',
             },
 
@@ -428,8 +461,8 @@ export default async function createConfigAsync() {
           // The application ID provided by Algolia
           appId: '22S6MCHC33',
 
-          // Public API key: it is safe to commit it
-          apiKey: 'f430db27345fc6bcf9fd40d8f5e97160',
+          // Public key, sent to every browser: it can search and read index settings, not change them.
+          apiKey: 'f430db27345fc6bcf9fd40d8f5e97160', // betterleaks:allow
 
           indexName: 'flanksource'
         },
