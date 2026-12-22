@@ -1,5 +1,6 @@
 ---
 title: Playbook
+description: Fields of a Playbook resource, including parameters, actions, approvals and triggers.
 sidebar_position: 70
 sidebar_custom_props:
   icon: playbook

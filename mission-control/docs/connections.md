@@ -1,5 +1,6 @@
 ---
 title: Authentication
+description: Pass usernames, passwords and keys to Mission Control as static values or from Kubernetes Secrets, ConfigMaps and other sources.
 ---
 
 Mission Control uses the Kubernetes ValuesFrom pattern to retrieve sensitive values like usernames, password and access keys.

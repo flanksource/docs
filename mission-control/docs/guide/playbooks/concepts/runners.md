@@ -1,5 +1,6 @@
 ---
 title: Runners
+description: Choose whether playbook actions run on the main instance or on an agent.
 sidebar_custom_props:
   icon: arcticons:bluelineconsole
 ---

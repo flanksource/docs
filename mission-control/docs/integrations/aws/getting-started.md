@@ -1,5 +1,6 @@
 ---
 title: Getting Started
+description: Scrape AWS resources, CloudTrail changes and cost data into the Mission Control catalog.
 sidebar_position: 0
 sidebar_custom_props:
   icon: getting-started

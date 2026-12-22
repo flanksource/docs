@@ -1,5 +1,6 @@
 ---
 title: Webhook Triggers
+description: Start a playbook from an external system by calling its webhook endpoint.
 sidebar_position: 4
 sidebar_custom_props:
   icon: material-symbols-light:webhook

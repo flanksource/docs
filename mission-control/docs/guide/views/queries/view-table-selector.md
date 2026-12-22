@@ -1,5 +1,6 @@
 ---
 title: View Table Selector Queries
+description: Reuse cached data from other views to build dashboards, summaries and detail pages.
 sidebar_custom_props:
   icon: view-details
 ---

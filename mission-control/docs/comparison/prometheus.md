@@ -1,4 +1,6 @@
 ---
+title: Mission Control compared with Prometheus
+sidebar_label: Prometheus
 description: An overview of Prometheus, the open-source monitoring tool, including its focus, components, and limitations.
 ---
 

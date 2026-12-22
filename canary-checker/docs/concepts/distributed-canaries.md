@@ -1,5 +1,6 @@
 ---
 title: Distributed Canaries
+description: Define a health check once and run it on many agents to monitor services from different locations, clusters and network segments.
 sidebar_custom_props:
   icon: network
 sidebar_position: 6

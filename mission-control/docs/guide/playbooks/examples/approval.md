@@ -1,5 +1,6 @@
 ---
 title: Playbook Approval
+description: Example playbook that scales a Kubernetes deployment after an admin or a member of the DevOps team approves it.
 ---
 
 # Introduction

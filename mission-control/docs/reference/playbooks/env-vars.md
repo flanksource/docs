@@ -1,5 +1,6 @@
 ---
 title: Env Vars
+description: Use values from Kubernetes Secrets and other sources as variables in playbook actions.
 ---
 
 ```yaml title="call-secret-endpoint.yaml" file=<rootDir>/modules/mission-control/fixtures/playbooks/env-secrets.yaml

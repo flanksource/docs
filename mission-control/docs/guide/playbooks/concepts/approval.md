@@ -1,5 +1,6 @@
 ---
 title: Approvals
+description: Require approval from specific people or teams before a playbook runs.
 sidebar_custom_props:
   icon: material-symbols-light:approval-delegation-outline
 ---

@@ -1,5 +1,6 @@
 ---
 title: Actions
+description: The actions a playbook can run. Actions run in order, and the playbook stops when one fails.
 sidebar_custom_props:
   icon: vaadin:start-cog
 sidebar_position: 3

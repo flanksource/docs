@@ -1,3 +1,9 @@
+---
+title: Mission Control compared with CI pipelines
+sidebar_label: CI pipelines
+description: How Mission Control playbooks compare with GitHub, Jenkins and other CI pipelines for day-to-day operations.
+---
+
 Many automation or playbook journeys begin with GitHub, Jenkins, or similar pipelines that are triggered manually or by an event. This approach works for most scenarios but has some limitations.
 
 # Git vs Config Focus

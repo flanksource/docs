@@ -1,5 +1,6 @@
 ---
 title: Health
+description: Show healthy, warning and unhealthy states in a table column with colored indicators.
 sidebar_custom_props:
   icon: health
 ---

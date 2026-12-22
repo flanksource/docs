@@ -1,5 +1,6 @@
 ---
 title: 🎉 Canary Checker v1.1.0 Released
+description: Canary Checker v1.1.0 adds a Kubernetes resource check for continuous testing of Crossplane, Helm, Flux and other Kubernetes resources.
 slug: canary-checker-v1.1.0
 authors: [moshe]
 tags: [release, canary-checker]

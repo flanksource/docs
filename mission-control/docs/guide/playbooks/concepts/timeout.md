@@ -1,5 +1,6 @@
 ---
 title: Timeouts
+description: Cancel a playbook automatically when it runs longer than the time you set.
 sidebar_custom_props:
   icon: timer
 ---

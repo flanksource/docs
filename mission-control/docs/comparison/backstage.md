@@ -1,6 +1,10 @@
-# Comparison of Mission Control to Backstage
+---
+title: Mission Control compared with Backstage
+sidebar_label: Backstage
+description: Compare Mission Control and Backstage on setup time, required skills, configuration and intended users.
+---
 
-https://www.markepear.com/blog/dev-tool-comparison-page
+# Comparison of Mission Control to Backstage
 
 |                          | Mission Control                                                                                           | Backstage                                                            |
 | ------------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |

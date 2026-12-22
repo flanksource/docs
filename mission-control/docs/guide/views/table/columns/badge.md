@@ -1,5 +1,6 @@
 ---
 title: Badge
+description: Show the values of a table column, such as categories, labels and statuses, as colored badges.
 sidebar_custom_props:
   icon: mdi:label
 ---

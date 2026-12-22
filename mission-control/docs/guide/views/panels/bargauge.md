@@ -1,5 +1,6 @@
 ---
 title: Bar Gauge
+description: Compare related values, such as CPU usage, requests and limits, as horizontal bars with thresholds.
 sidebar_custom_props:
   icon: mdi:chart-bar
 ---

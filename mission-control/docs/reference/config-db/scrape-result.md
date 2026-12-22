@@ -1,6 +1,6 @@
 ---
 title: Scrape Result
-description: Fields available during scrape transform
+description: Fields of a scrape result that you can use when you transform scraped data.
 sidebar_position: 7
 ---
 

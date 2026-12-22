@@ -1,5 +1,6 @@
 ---
 title: SQL Queries
+description: Query PostgreSQL, MySQL and SQL Server databases and use the results in a view.
 sidebar_custom_props:
   icon: mdi:database
 ---

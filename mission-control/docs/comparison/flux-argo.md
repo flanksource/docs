@@ -1,4 +1,6 @@
 ---
+title: Mission Control compared with Flux and Argo
+sidebar_label: Flux and Argo
 description: How Mission Control compares with Flux and Argo on reconciliation, updates, health checks, and drift detection.
 ---
 

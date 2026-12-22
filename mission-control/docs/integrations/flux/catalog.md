@@ -1,5 +1,6 @@
 ---
 title: Getting Started
+description: See how Flux resources relate to each other, check their health and view their dependency graph.
 sidebar_position: 0
 sidebar_custom_props:
   icon: getting-started

@@ -1,5 +1,6 @@
 ---
 title: Cache Control
+description: Control how long a view caches its data, to balance fresh results against load on your data sources.
 sidebar_custom_props:
   icon: mdi:cached
 ---

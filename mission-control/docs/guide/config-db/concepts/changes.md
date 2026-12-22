@@ -1,5 +1,6 @@
 ---
 title: Changes
+description: How the catalog tracks changes, from outside events and from comparing the old and new versions of a config item.
 sidebar_custom_props:
   icon: octicon:diff-16
 ---

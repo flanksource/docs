@@ -1,5 +1,6 @@
 ---
 title: Variables
+description: Add variables to a view so that people can choose which data its queries fetch.
 sidebar_custom_props:
   icon: mdi:variable
 ---

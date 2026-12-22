@@ -1,5 +1,6 @@
 ---
 title: Playbooks
+description: Run Flux operations from Mission Control, with a graph of Flux resources and a library of playbooks.
 sidebar_custom_props:
   icon: playbook
 ---
