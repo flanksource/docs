@@ -36,6 +36,7 @@ See [Changes](/docs/guide/config-db/concepts/changes) for background on how Miss
       "change_type": "config_change",
       "summary": "Increased max_connections from 100 to 200",
       "created_at": "2025-01-07T14:30:00Z",
+      "external_change_id": "CR-2025-0107",
       "details": {
         "parameter": "max_connections",
         "old_value": "100",
@@ -107,8 +108,9 @@ The scraper stores only the `config` object and records each change event on the
   },
   {
     field: "external_change_id",
-    description: "ID of the change in the external system (e.g. a ticket or CR number)",
-    scheme: "string"
+    description: "ID of the change in the external system (e.g. a ticket or CR number). The scraper skips changes that don't have one",
+    scheme: "string",
+    required: true
   },
   {
     field: "external_id",

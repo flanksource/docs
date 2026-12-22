@@ -25,31 +25,9 @@ Slack connections enable sending notifications, alerts, and messages to Slack ch
     description: "The channel to send messages to, in `Cxxxxxxxxxx` format",
     required: true
   },
-  {
-    field: "botName",
-    description: "Bot name displayed in messages",
-    aliases: ["username"],
-  },
-  {
-    field: "color",
-    description: "Message left-hand border color",
-    anyOf: ["good", "warning", "danger", "hex color code"],
-  },
-  {
-    field: "icon",
-    scheme: "emoji or URL",
-    description: "Bot icon as emoji or image URL",
-    aliases: ["icon_emoji", "icon_url"],
-  },
-  {
-    field: "threadTS",
-    description: "Parent message timestamp to send as thread reply",
-  },
-  {
-    field: "title",
-    description: "Prepended text above the message",
-  },
 ]}/>
+
+The resource also accepts `botName`, `color`, `icon`, `thread_ts`, and `title`, but Mission Control ignores them when it sends a message through a Slack connection.
 
 ## Example
 
@@ -66,8 +44,6 @@ spec:
           name: slack-credentials
           key: BOT_TOKEN
     channel: C0123456789
-    botName: Mission Control
-    icon: ":robot_face:"
 ```
 
 ## Next Steps

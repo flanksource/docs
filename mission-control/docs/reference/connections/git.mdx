@@ -13,16 +13,15 @@ Git connections enable integration with Git repositories for GitOps workflows, c
 - [GitOps Action](/docs/guide/playbooks/actions/gitops) - Create commits and pull requests
 - [Playbook Actions](/docs/guide/playbooks/actions) - Execute Git-related automation
 
-<Fields oneOf={["connection", "url"]} rows={[
-  {field: "connection", description: "Connection name to use for credentials", scheme: "string"},
-  {field: "url", description: "Git repository URL", scheme: "string", required: true},
-  {field: "username", description: "Username for authentication", scheme: "EnvVar"},
-  {field: "password", description: "Password or access token for authentication", scheme: "EnvVar"},
-  {field: "certificate", description: "SSH private key for authentication", scheme: "EnvVar"},
-  {field: "type", description: "Type of Git service", scheme: "`github` | `gitlab` | `azure_devops` | `git`"},
-  {field: "branch", description: "Branch to clone (defaults to repository default branch)", scheme: "string"},
-  {field: "destination", description: "Local directory path for cloning (auto-generated if empty)", scheme: "string"}
-]} />
+A `Connection` resource accepts these fields under `spec.git`:
+
+<Fields rows={[
+  {field: "url", scheme: "string", required: true, description: "Git repository URL"},
+  {field: "ref", scheme: "string", required: true, description: "Branch that Mission Control uses to test the connection. To choose the branch to clone, set `branch` on the check or action that uses the connection"},
+  {field: "username", scheme: "EnvVar", description: "Username for HTTPS authentication"},
+  {field: "password", scheme: "EnvVar", description: "Password or access token. For SSH, the passphrase of the private key"},
+  {field: "certificate", scheme: "EnvVar", description: "SSH private key"},
+]}/>
 
 ## Authentication Methods
 
@@ -36,16 +35,19 @@ metadata:
 spec:
   git:
     url: https://github.com/organization/repository.git
-    username: github-user
+    username:
+      value: github-user
     password:
       valueFrom:
         secretKeyRef:
           name: git-credentials
           key: token
-    branch: main
+    ref: main
 ```
 
 ### SSH with Private Key
+
+For SSH authentication, the URL must start with `ssh://`.
 
 ```yaml title="ssh-connection.yaml"
 apiVersion: mission-control.flanksource.com/v1
@@ -54,21 +56,21 @@ metadata:
   name: gitlab-repo
 spec:
   git:
-    url: git@gitlab.com:organization/repository.git
+    url: ssh://git@gitlab.com/organization/repository.git
     certificate:
       valueFrom:
         secretKeyRef:
           name: git-ssh-key
           key: private-key
-    branch: main
+    ref: main
 ```
 
 ## Supported Git Services
 
-| Service | Type | URL Format |
-|---------|------|------------|
-| GitHub | `github` | `https://github.com/owner/repo.git` |
-| GitLab | `gitlab` | `https://gitlab.com/owner/repo.git` |
-| Azure DevOps | `azure_devops` | `https://dev.azure.com/org/project/_git/repo` |
-| Bitbucket | `git` | `https://bitbucket.org/owner/repo.git` |
-| Generic Git | `git` | `https://git.example.com/repo.git` |
+| Service | URL Format |
+|---------|------------|
+| GitHub | `https://github.com/owner/repo.git` |
+| GitLab | `https://gitlab.com/owner/repo.git` |
+| Azure DevOps | `https://dev.azure.com/org/project/_git/repo` |
+| Bitbucket | `https://bitbucket.org/owner/repo.git` |
+| Generic Git | `https://git.example.com/repo.git` |

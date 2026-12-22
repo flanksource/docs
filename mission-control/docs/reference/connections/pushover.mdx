@@ -13,34 +13,11 @@ Pushover connections enable sending push notifications to iOS and Android device
 - [Notification Action](/docs/guide/playbooks/actions/notification) - Send notifications from playbooks
 
 <Fields rows={[
-  {
-    field: "token",
-    description: "API Token/Key",
-    scheme: "EnvVar",
-    required: true
-  },
-  {
-    field: "user",
-    description: "User Key",
-    scheme: "EnvVar",
-    required: true
-  },
-  {
-    field: "devices",
-    description: "Target devices",
-    scheme: "string"
-  },
-  {
-    field: "priority",
-    description: "Message priority (default: 0)",
-    scheme: "int between -1 and 1"
-  },
-  {
-    field: "title",
-    description: "Message title",
-    scheme: "string"
-  }
+  {field: "token", scheme: "EnvVar", required: true, description: "Application API token"},
+  {field: "user", scheme: "string", required: true, description: "User key. To read it from a Kubernetes secret, use `secret://<secret-name>/<key>`"},
 ]}/>
+
+To set `devices`, `priority`, or `title`, add them to the `properties` of the notification that uses the connection.
 
 ## Example
 
@@ -56,11 +33,7 @@ spec:
         secretKeyRef:
           name: pushover-credentials
           key: API_TOKEN
-    user:
-      valueFrom:
-        secretKeyRef:
-          name: pushover-credentials
-          key: USER_KEY
+    user: secret://pushover-credentials/USER_KEY
 ```
 
 ## Next Steps

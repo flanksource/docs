@@ -43,16 +43,16 @@ spec:
       class: 'VirtualMachine'
       id: $.ip
       name: $.name
-      // highlight-start
+      # highlight-start
       createFields:
         - $.installed_on
         - $.deployed_at
       timestampFormat: '2006-01-02 15:04:05'
-      // highlight-end
+      # highlight-end
       paths:
         - /tmp/vms/*
 ```
 
 The `createFields` in the above scrape config instructs config-db to first look at the `installed_on` field to get the creation date of the config and then try the `deployed_at` field if it's empty. Specifying the timestampFormat is important because the timestamps in the VM configuration are not in the expected default format.
 
-![](/img/tutorial-vm-scraper-creation-date.png)
+![Catalog page for the api-server virtual machine showing its creation timestamp](/img/tutorial-vm-scraper-creation-date.png)

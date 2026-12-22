@@ -19,7 +19,7 @@ Mission Control integrates with GitLab for GitOps workflows and repository opera
 
 **Use cases:**
 - Clone repositories and push changes from playbooks
-- Create merge requests with reviewers and assignees
+- Create merge requests from playbooks
 - Commit configuration changes back to Git repositories
 - Integrate with GitLab CI/CD pipelines through GitOps
 - Support both GitLab.com and self-hosted GitLab instances
@@ -39,8 +39,7 @@ spec:
       gitops:
         repo:
           url: https://gitlab.com/org/config-repo.git
-          service: gitlab
-          accessToken:
+          password:
             valueFrom:
               secretKeyRef:
                 name: gitlab-credentials
@@ -74,8 +73,7 @@ spec:
       gitops:
         repo:
           url: https://gitlab.com/org/infrastructure.git
-          service: gitlab
-          accessToken:
+          password:
             valueFrom:
               secretKeyRef:
                 name: gitlab-credentials
@@ -86,21 +84,17 @@ spec:
           author: Mission Control
           email: automation@example.com
           message: "{{.params.change_description}}"
-        pullRequest:
+        pr:
           title: "Automated Change: {{.params.change_description}}"
-          body: |
-            This merge request was created automatically by Mission Control.
-
-            **Change:** {{.params.change_description}}
-            **Triggered by:** {{.user.name}}
-          reviewers:
-            - platform-team
-          assignees:
-            - infrastructure-lead
+        files:
+          - path: changes/{{.run.id}}.md
+            content: "{{.params.change_description}}"
 ```
 </details>
 
 <details summary="Self-Hosted GitLab">
+
+For a GitLab host other than `gitlab.com`, set `connection` to a GitLab connection so that Mission Control treats the repository as GitLab.
 
 ```yaml title="gitlab-selfhosted-playbook.yaml"
 apiVersion: mission-control.flanksource.com/v1
@@ -113,49 +107,15 @@ spec:
       gitops:
         repo:
           url: https://gitlab.internal.example.com/team/repo.git
-          service: gitlab
-          accessToken:
-            valueFrom:
-              secretKeyRef:
-                name: gitlab-internal-credentials
-                key: token
+          connection: connection://default/gitlab-internal
           branch: main
         commit:
           author: Automation
           email: automation@example.com
           message: "Automated update"
-```
-</details>
-
-<details summary="SSH Authentication">
-
-```yaml title="gitlab-ssh-playbook.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Playbook
-metadata:
-  name: gitlab-ssh
-spec:
-  actions:
-    - name: push-via-ssh
-      gitops:
-        repo:
-          url: git@gitlab.com:org/repo.git
-          service: gitlab
-          sshPrivateKey:
-            valueFrom:
-              secretKeyRef:
-                name: gitlab-ssh
-                key: private-key
-          sshPrivateKeyPassword:
-            valueFrom:
-              secretKeyRef:
-                name: gitlab-ssh
-                key: passphrase
-          branch: main
-        commit:
-          author: Mission Control
-          email: automation@example.com
-          message: "Update via SSH"
+        files:
+          - path: last-update.txt
+            content: "Updated by playbook run {{.run.id}}"
 ```
 </details>
 
@@ -165,13 +125,13 @@ spec:
 
 | Field | Description |
 |-------|-------------|
-| `url` | Repository URL (HTTPS or SSH) |
-| `service` | Git service type: `gitlab`, `github`, or `azure` |
-| `accessToken` | GitLab personal access token |
-| `sshPrivateKey` | SSH private key for authentication |
-| `sshPrivateKeyPassword` | Passphrase for encrypted SSH key |
-| `base` | Base branch for merge requests |
-| `branch` | Target branch for commits |
+| `url` | Repository URL (HTTPS) |
+| `connection` | GitLab connection that holds the access token |
+| `password` | GitLab access token, if you don't use a connection |
+| `base` | Branch to clone, and the target of merge requests. Defaults to `main`. |
+| `branch` | Branch to push to. Defaults to `base`. |
+
+Each `gitops` action needs at least one entry in `files` or `patches`.
 
 ### Commit Configuration
 
@@ -183,13 +143,12 @@ spec:
 
 ### Merge Request Configuration
 
+Set `pr` to open a merge request. `branch` must be different from `base`.
+
 | Field | Description |
 |-------|-------------|
-| `title` | Merge request title |
-| `body` | Merge request description |
-| `reviewers` | List of reviewer usernames |
-| `assignees` | List of assignee usernames |
-| `tags` | Labels to apply |
+| `title` | Merge request title. Not used with `autoMerge.enabled`, where GitLab creates the merge request from the push. |
+| `autoMerge.enabled` | Create the merge request with auto-merge turned on |
 
 ## GitLab Access Token Scopes
 

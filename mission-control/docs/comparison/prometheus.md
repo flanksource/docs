@@ -1,3 +1,7 @@
+---
+description: An overview of Prometheus, the open-source monitoring tool, including its focus, components, and limitations.
+---
+
 What is Prometheus?
 Prometheus is an open-source tool for monitoring systems and services. This project differentiates itself from similar alternatives by giving devs ample flexibility as it collects metric data at customizable intervals.
 

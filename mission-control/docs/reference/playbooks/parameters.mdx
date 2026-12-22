@@ -20,7 +20,7 @@ Playbook parameter defines a parameter that a playbook needs to run.
     description: "Default value of the parameter.",
     scheme: "gotemplate",
     templateEnv: [
-      {"name": "Context", "url": "//docs/guide/playbooks/reference/context"},
+      {"name": "Context", "url": "/docs/reference/playbooks/context"},
     ]
   },
   {
@@ -35,7 +35,7 @@ Playbook parameter defines a parameter that a playbook needs to run.
   },
   {
     field: "icon",
-    description: "Icon for the playbook.",
+    description: "Icon for the parameter.",
     scheme: "Icon",
   },
   {
@@ -51,7 +51,7 @@ Playbook parameter defines a parameter that a playbook needs to run.
   {
     field: "properties",
     description: "Properties of parameter. _Varies based on the type_",
-    scheme: "`map[string]string`",
+    scheme: "`object`",
   },
   {
     field: "dependsOn",
@@ -76,7 +76,7 @@ spec:
 
 When running the playbook on a `Deployment` named `mysql` the following is pre-populated:
 
-<Screenshot img="/img/parameter-defaulting.png" size="700px" />
+<Screenshot img="/img/parameter-defaulting.png" size="700px" alt="Commit Message parameter pre-filled with chore: update Deployment/mysql" />
 
 ## Types
 
@@ -87,8 +87,8 @@ When running the playbook on a `Deployment` named `mysql` the following is pre-p
 | `code`       | Text area                                | Code Editor  | `string`  | [`Code`](#code)           |
 | `component`  | Limits the value to a component.         | Dropdown     | `string`  | [`Component`](#component) |
 | `config`     | Limits the value to a config item.       | Dropdown     | `string`  | [`Config`](#config)       |
-| `configs`    | Limits the value to several config items. | Dropdown     | `[]string` | [`Config`](#config)      |
-| `duration`   | A duration e.g. `30m`, `7d`              | Text Input   | `string`  | -                         |
+| `configs`    | Limits the value to several config items. | Dropdown     | `[]ConfigItem` | [`Config`](#config)  |
+| `duration`   | A duration e.g. `30m`, `7d`              | Text Input   | `string`  | [`Duration`](#duration)   |
 | `list`       | Specify a custom list of values          | Dropdown     | `string`  | [`List`](#list)           |
 | `people`     | Limits the value to people.              | Dropdown     | `string`  | [`People`](#people)       |
 | `team`       | Limits the value to teams.               | Dropdown     | `string`  | -                         |
@@ -125,11 +125,19 @@ When running the playbook on a `Deployment` named `mysql` the following is pre-p
 | ---------- | --------------------------------- | -------- |
 | `language` | e.g. `yaml`, `json`, `toml`, etc. | `string` |
 
+### duration
+
+| Field     | Description                  | Schema     |
+| --------- | ---------------------------- | ---------- |
+| `min`     | Shortest duration allowed    | `duration` |
+| `max`     | Longest duration allowed     | `duration` |
+| `options` | Suggested durations          | `[]string` |
+
 ### people
 
 | Field  | Description                        | Schema  |
 | ------ | ---------------------------------- | ------- |
-| `role` | Limit the people to the given role | `string |
+| `role` | Limit the people to the given role | `string` |
 
 ### text
 

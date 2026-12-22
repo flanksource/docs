@@ -18,7 +18,7 @@ View table selectors reuse cached data from other views instead of hitting the o
 | Property        | Type   | Description                                                                |
 | --------------- | ------ | -------------------------------------------------------------------------- |
 | `name`          | string | Name of the view to query                                                  |
-| `namespace`     | string | Namespace of the view (default: `default`)                                 |
+| `namespace`     | string | Namespace of the view. When omitted, matches any namespace                 |
 | `labelSelector` | string | Optional label selector to match multiple views (for composition by label) |
 
 The selector returns **all rows** from the matched view tables. Shape or filter the data in your `merge` SQL or panel queries.

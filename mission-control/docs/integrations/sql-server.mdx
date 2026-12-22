@@ -58,7 +58,7 @@ spec:
         FROM sys.dm_exec_requests
         WHERE blocking_session_id <> 0
       test:
-        expr: results[0].blocked_count == 0
+        expr: results.rows[0].blocked_count == 0
 ```
 </details>
 
@@ -80,7 +80,7 @@ spec:
           SUM(FILEPROPERTY(name, 'SpaceUsed') * 8 / 1024) as used_mb
         FROM sys.database_files
       test:
-        expr: results[0].used_mb / results[0].size_mb < 0.9  # Less than 90% full
+        expr: results.rows[0].used_mb * 10 < results.rows[0].size_mb * 9  # Less than 90% full
 ```
 </details>
 
@@ -109,10 +109,9 @@ spec:
                state_desc as state
         FROM sys.databases
         WHERE database_id > 4
-      items:
-        - type: SQLServer::Database
-          id: .name
-          name: .name
+      type: SQLServer::Database
+      id: $.name
+      name: $.name
 ```
 
 ## Next Steps

@@ -20,13 +20,13 @@ SQL Server connections use the `sqlserver` driver:
 ```yaml
 # Direct connection string
 connection: sqlserver://user:password@host:1433?database=master
-
+---
 # Connection reference
 connection: connection://sqlserver/production
-
+---
 # With Windows Authentication (when running on Windows)
 connection: sqlserver://host:1433?database=master&trusted_connection=true
-
+---
 # With authentication parameters
 connection: sqlserver://host:1433?database=master
 auth:
@@ -105,41 +105,32 @@ spec:
       type: MSSQL::Instance
       id: instance_iam
       transform:
-        full: true
-        script:
-          javascript: |+
-            var data = JSON.parse(config.data);
-            var result = {
-              id: data.server_name,
-              name: data.server_name,
-              config: {
-                version: data.version,
-                edition: data.edition
-              },
-              users: data.logins.map(function(l) {
-                return {
-                  name: l.name,
-                  account_id: l.principal_id,
-                  user_type: l.type_desc.toLowerCase().replace(' ', '_'),
-                  aliases: [l.sid]
-                };
-              }),
-              roles: data.server_roles.map(function(r) {
-                return {
-                  name: r.name,
-                  account_id: r.principal_id,
-                  role_type: 'server_role',
-                  description: r.is_fixed_role ? 'Fixed server role' : 'User-defined server role'
-                };
-              }),
-              user_groups: data.role_members.map(function(m) {
-                return {
-                  user: m.member_principal_id,
-                  group: m.role_principal_id
-                };
-              })
-            };
-            JSON.stringify([result])
+        javascript: |+
+          var data = config;
+          var result = {
+            id: data.server_name,
+            name: data.server_name,
+            config: {
+              version: data.version,
+              edition: data.edition
+            },
+            users: data.logins.map(function(l) {
+              return {
+                name: l.name,
+                user_type: l.type_desc.toLowerCase().replace(' ', '_'),
+                aliases: [l.name, l.sid]
+              };
+            }),
+            roles: data.server_roles.map(function(r) {
+              return {
+                name: r.name,
+                role_type: 'server_role',
+                description: r.is_fixed_role ? 'Fixed server role' : 'User-defined server role',
+                aliases: [r.name]
+              };
+            })
+          };
+          JSON.stringify([result])
       query: |
         SELECT (
           SELECT
@@ -168,14 +159,7 @@ spec:
               FROM sys.server_principals
               WHERE type = 'R'  -- Server Role
               FOR JSON PATH
-            ) as server_roles,
-            (
-              SELECT
-                rm.role_principal_id,
-                rm.member_principal_id
-              FROM sys.server_role_members rm
-              FOR JSON PATH
-            ) as role_members
+            ) as server_roles
           FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
         ) as data
 ```
@@ -239,33 +223,32 @@ kind: ScrapeConfig
 metadata:
   name: mssql-role-mapping
 spec:
+  full: true
   sql:
     - connection: connection://sqlserver/production
       type: MSSQL::Database
       id: $.name
       transform:
-        full: true
-        script:
-          javascript: |+
-            var dbs = {}
-            for (var i = 0; i < config.rows.length; i++) {
-              var db = config.rows[i]
-              var name = db.DB
-              if (dbs[db.DB] == null) {
-                dbs[db.DB] = {
-                  id: name,
-                  name: name,
-                  config: {
-                    roles: {}
-                  }
+        javascript: |+
+          var dbs = {}
+          for (var i = 0; i < config.rows.length; i++) {
+            var db = config.rows[i]
+            var name = db.DB
+            if (dbs[db.DB] == null) {
+              dbs[db.DB] = {
+                id: name,
+                name: name,
+                config: {
+                  roles: {}
                 }
               }
-              if (!dbs[name].config.roles[db.role]) {
-                dbs[name].config.roles[db.role] = []
-              }
-              dbs[name].config.roles[db.role].push(db.user_name)
             }
-            JSON.stringify(_.values(dbs))
+            if (!dbs[name].config.roles[db.role]) {
+              dbs[name].config.roles[db.role] = []
+            }
+            dbs[name].config.roles[db.role].push(db.user_name)
+          }
+          JSON.stringify(_.values(dbs))
       query: |
         DECLARE @results TABLE (
           [DB] NVARCHAR(128),
@@ -288,7 +271,8 @@ spec:
         INSERT INTO @results
         EXEC sp_MSforeachdb @sql
 
-        SELECT * FROM @results
+        -- Return all rows as one JSON column, so that the script receives them together
+        SELECT (SELECT * FROM @results FOR JSON PATH, ROOT('rows')) as data
 ```
 
 ## Schema Objects
@@ -391,13 +375,30 @@ spec:
       id: $.job_id
       name: $.name
       status: $.last_run_status
-      health: |
-        {{- if eq .enabled 0 }}unknown
-        {{- else if eq .last_run_outcome 1 }}healthy
-        {{- else if eq .last_run_outcome 0 }}unhealthy
-        {{- else }}warning{{- end }}
+      health: $.health
       query: |
         SELECT
+          CASE
+            WHEN j.enabled = 0 THEN 'unknown'
+            ELSE CASE (SELECT TOP 1 run_status FROM msdb.dbo.sysjobhistory h
+                       WHERE h.job_id = j.job_id AND h.step_id = 0
+                       ORDER BY h.instance_id DESC)
+              WHEN 1 THEN 'healthy'
+              WHEN 0 THEN 'unhealthy'
+              ELSE 'warning'
+            END
+          END as health,
+          (SELECT TOP 1
+             CASE run_status
+               WHEN 0 THEN 'Failed'
+               WHEN 1 THEN 'Succeeded'
+               WHEN 2 THEN 'Retry'
+               WHEN 3 THEN 'Canceled'
+               WHEN 4 THEN 'In Progress'
+             END
+           FROM msdb.dbo.sysjobhistory h
+           WHERE h.job_id = j.job_id AND h.step_id = 0
+           ORDER BY h.instance_id DESC) as last_run_status,
           j.job_id,
           j.name,
           j.enabled,
@@ -422,6 +423,7 @@ spec:
             FROM msdb.dbo.sysjobhistory h
             WHERE h.job_id = j.job_id AND h.step_id = 0
             ORDER BY h.instance_id DESC
+            FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
           ) as last_run_outcome,
           CASE
             WHEN ja.last_executed_step_id IS NOT NULL THEN 'Running'
@@ -476,53 +478,51 @@ spec:
       type: MSSQL::Instance
       id: audit_instance
       transform:
-        full: true
-        script:
-          javascript: |+
-            var events = config.audit_events || [];
-            var result = {
-              id: 'mssql_audit',
-              name: config.server_name,
-              config: { server: config.server_name },
-              changes: events.filter(function(e) {
-                return ['SCHEMA_OBJECT_CHANGE_GROUP', 'DATABASE_OBJECT_CHANGE_GROUP'].indexOf(e.action_id) >= 0;
-              }).map(function(e) {
-                return {
-                  external_change_id: e.event_time + '_' + e.action_id,
-                  change_type: e.action_id,
-                  summary: e.statement,
-                  created_by: e.server_principal_name,
-                  created_at: e.event_time,
-                  details: {
-                    database: e.database_name,
-                    object: e.object_name,
-                    schema: e.schema_name
-                  }
-                };
-              }),
-              access_logs: events.filter(function(e) {
-                return ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'EXECUTE'].indexOf(e.action_id) >= 0;
-              }).map(function(e) {
-                return {
-                  user: e.server_principal_name,
-                  created_at: e.event_time,
-                  properties: {
-                    action: e.action_id,
-                    database: e.database_name,
-                    object: e.object_name,
-                    client_ip: e.client_ip,
-                    application: e.application_name
-                  }
-                };
-              })
-            };
-            JSON.stringify([result])
+        javascript: |+
+          var events = JSON.parse(config.audit_events || '[]');
+          var result = {
+            id: 'mssql_audit',
+            name: config.server_name,
+            config: { server: config.server_name },
+            changes: events.filter(function(e) {
+              return ['SCHEMA_OBJECT_CHANGE_GROUP', 'DATABASE_OBJECT_CHANGE_GROUP'].indexOf(e.action_id) >= 0;
+            }).map(function(e) {
+              return {
+                external_change_id: e.event_time + '_' + e.action_id,
+                change_type: e.action_id,
+                summary: e.statement,
+                created_by: e.server_principal_name,
+                created_at: e.event_time,
+                details: {
+                  database: e.database_name,
+                  object: e.object_name,
+                  schema: e.schema_name
+                }
+              };
+            }),
+            access_logs: events.filter(function(e) {
+              return ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'EXECUTE'].indexOf(e.action_id) >= 0;
+            }).map(function(e) {
+              return {
+                user: e.server_principal_name,
+                created_at: e.event_time,
+                properties: {
+                  action: e.action_id,
+                  database: e.database_name,
+                  object: e.object_name,
+                  client_ip: e.client_ip,
+                  application: e.application_name
+                }
+              };
+            })
+          };
+          JSON.stringify([result])
       query: |
         SELECT
           @@SERVERNAME as server_name,
           (
             SELECT TOP 1000
-              event_time,
+              CONVERT(varchar(33), event_time, 127) + 'Z' as event_time,
               action_id,
               succeeded,
               server_principal_name,
@@ -555,12 +555,14 @@ spec:
       id: $.group_id
       name: $.name
       status: $.synchronization_health_desc
-      health: |
-        {{- if eq .synchronization_health 2 }}healthy
-        {{- else if eq .synchronization_health 1 }}warning
-        {{- else }}unhealthy{{- end }}
+      health: $.health
       query: |
         SELECT
+          CASE ags.synchronization_health
+            WHEN 2 THEN 'healthy'
+            WHEN 1 THEN 'warning'
+            ELSE 'unhealthy'
+          END as health,
           ag.group_id,
           ag.name,
           ag.automated_backup_preference_desc,

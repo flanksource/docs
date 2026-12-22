@@ -14,7 +14,7 @@ spec:
   on:
     canary:
       - event: failed
-        filter: check_summary.failed > 10
+        filter: check_summary.uptime.failed > 10
         labels:
           alertname: KubePodCrashLoopingcontainer
   actions:

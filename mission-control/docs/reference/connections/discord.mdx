@@ -22,7 +22,7 @@ Discord connections enable sending notifications and alerts to Discord channels 
   {
     field: 'token',
     scheme: 'string',
-    description: 'Discord webhook token',
+    description: 'Discord webhook token. To read it from a Kubernetes secret, use `secret://<secret-name>/<key>`',
     required: true
   },
 ]}/>
@@ -37,11 +37,7 @@ metadata:
 spec:
   discord:
     webhookID: "1234567890123456789"
-    token:
-      valueFrom:
-        secretKeyRef:
-          name: discord-credentials
-          key: WEBHOOK_TOKEN
+    token: secret://discord-credentials/WEBHOOK_TOKEN
 ```
 
 ## Next Steps

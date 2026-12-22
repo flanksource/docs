@@ -1,7 +1,7 @@
 ---
 title: Installation
 slug: /installation
-hide_title: true
+description: Compare the SaaS with agent, self-hosted, and SaaS-only deployment models, and the ways to ingest data.
 sidebar_position: 1
 ---
 
@@ -10,7 +10,7 @@ sidebar_position: 1
 
 <Step step={1} name="SaaS + Agent (Hybrid)"  anchor="agent">
 
-<Screenshot img="/img/deployment-model-agent.svg" size="600px" shadow={false}/>
+<Screenshot img="/img/deployment-model-agent.svg" size="600px" shadow={false} alt="A local agent in the customer account sends data to Mission Control"/>
 
 **Pros**
 - Keeps cloud credentials and secrets within the infrastructure
@@ -30,7 +30,7 @@ See [Getting Started](/docs/installation/saas/getting-started)
 
 Mission Control is designed to be self-hosted first, i.e the functionality available when self-hosting will always have feature parity with the SaaS (And in some cases there is functionality available self-hosted that is not available on the SaaS)
 
-<Screenshot img="/img/deployment-model-self-hosted.svg" size="400px" shadow={false}/>
+<Screenshot img="/img/deployment-model-self-hosted.svg" size="400px" shadow={false} alt="Mission Control runs inside the customer account"/>
 
 **Pros**
 - Hosted on your infrastructure (On-Premise, AWS, Google, Azure, etc..)
@@ -53,7 +53,7 @@ See [Self-Hosted](/docs/installation/self-hosted)
 
 The fully hosted deployment model does not require any changes to your infrastructure, but will require connections to be setup and configured on Mission Control to connect to your existing infrastructure and is therefore not recommended for production.
 
-<Screenshot img="/img/deployment-model-hosted.svg" size="600px" shadow={false}/>
+<Screenshot img="/img/deployment-model-hosted.svg" size="600px" shadow={false} alt="Hosted Mission Control connects into the customer account"/>
 **Pros**
 - Fastest to set up
 
@@ -77,7 +77,7 @@ All deployment models can support different way of ingesting data, this is relev
 With the hub and spoke model, your primary instance (whether that is an agent or SaaS) connects to multiple accounts and clusters
 
 
-<Screenshot img="/img/hub-and-spoke.svg" size="550px" shadow={false}/>
+<Screenshot img="/img/hub-and-spoke.svg" size="550px" shadow={false} alt="Hub and spoke: one Mission Control instance connects to AWS and two Kubernetes clusters"/>
 
 **Pros**
 - Lower overhead during setup, especially if secrets containing the `kubeconfig` or other access credentials are already available.
@@ -93,7 +93,7 @@ With the hub and spoke model, your primary instance (whether that is an agent or
 
 In the multi-agent setup an agent is installed in each cluster, and 1 agent per account/region is designated for scraping cloud resources:
 
-<Screenshot img="/img/multi-agent.svg" size="550px" shadow={false}/>
+<Screenshot img="/img/multi-agent.svg" size="550px" shadow={false} alt="Multi-agent: agents in two clusters report to Mission Control, which also connects to AWS"/>
 
 **Pros**
 - High security, agents do not need to have inbound network access, and the use of local RBAC limits their privilege.

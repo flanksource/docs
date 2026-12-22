@@ -13,11 +13,13 @@ Kubernetes connections enable integration with Kubernetes clusters for health ch
 - [Pod Exec Action](/docs/guide/playbooks/actions/exec) - Execute commands in pods
 - [Playbook Actions](/docs/guide/playbooks/actions) - Execute Kubernetes automation
 
-<Fields connection="kubernetes" />
+A `Connection` resource stores a kubeconfig. It accepts this field under `spec.kubernetes`:
 
-:::note
-One of the connection types must be provided: kubeconfig, EKS, GKE, or CNRM.
-:::
+<Fields rows={[
+  {field: "certificate", scheme: "EnvVar", required: true, description: "Contents of the kubeconfig file"},
+]}/>
+
+EKS, GKE, and CNRM clusters aren't part of the `Connection` resource. Set them inline where a Kubernetes connection is accepted, such as a Kubernetes scraper or an exec action.
 
 ## Connection Types
 
@@ -32,7 +34,7 @@ metadata:
   name: remote-cluster
 spec:
   kubernetes:
-    kubeconfig:
+    certificate:
       valueFrom:
         secretKeyRef:
           name: cluster-credentials
@@ -41,103 +43,28 @@ spec:
 
 ### EKS Connection
 
-Connect to Amazon EKS clusters:
+To connect to an Amazon EKS cluster, set `eks` inline. It accepts `cluster` and the AWS connection fields.
 
 <Fields connection="aws" rows={[
-  {
-    field: "cluster",
-    description: "Name of the EKS cluster",
-    scheme: "string",
-    required: true,
-  }
-]}
-/>
-
-```yaml title="eks-connection.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Connection
-metadata:
-  name: eks-production
-spec:
-  kubernetes:
-    eks:
-      cluster: my-eks-cluster
-      region: us-east-1
-      accessKey:
-        valueFrom:
-          secretKeyRef:
-            name: aws-credentials
-            key: AWS_ACCESS_KEY_ID
-      secretKey:
-        valueFrom:
-          secretKeyRef:
-            name: aws-credentials
-            key: AWS_SECRET_ACCESS_KEY
-```
+  {field: "cluster", description: "Name of the EKS cluster", scheme: "string", required: true},
+]}/>
 
 ### GKE Connection
 
-Connect to Google Kubernetes Engine clusters:
+To connect to a Google Kubernetes Engine cluster, set `gke` inline. It accepts the cluster fields and the GCP connection fields.
 
 <Fields connection="gcp" rows={[
-  {
-    field: "project",
-    description: "GCP project ID",
-    scheme: "string",
-    required: true,
-  },
-  {
-    field: "zone",
-    description: "GCP zone where the cluster is located",
-    scheme: "string",
-    required: true,
-  },
-  {
-    field: "cluster",
-    description: "Name of the GKE cluster",
-    scheme: "string",
-    required: true,
-  }
-]}
-/>
-
-```yaml title="gke-connection.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Connection
-metadata:
-  name: gke-production
-spec:
-  kubernetes:
-    gke:
-      project: my-gcp-project
-      zone: us-central1-a
-      cluster: my-gke-cluster
-      credentials:
-        valueFrom:
-          secretKeyRef:
-            name: gcp-credentials
-            key: service-account.json
-```
+  {field: "projectID", description: "GCP project ID", scheme: "string", required: true},
+  {field: "zone", description: "Zone or region of the cluster", scheme: "string", required: true},
+  {field: "cluster", description: "Name of the GKE cluster", scheme: "string", required: true},
+]}/>
 
 ### CNRM Connection
 
-Connect via Config Connector for GCP-managed clusters:
+To connect to a cluster that Config Connector manages, set `cnrm` inline.
 
-<Fields connection="cnrm" rows={[
-  {
-    field: "gke",
-    description: "GKE connection details",
-    scheme: "[GKE](#gke-connection)",
-  },
-  {
-    field: "clusterResource",
-    description: "Name of the cluster resource in Config Connector",
-    scheme: "string",
-  },
-  {
-    field: "clusterResourceNamespace",
-    description: "Namespace of the cluster resource",
-    scheme: "string",
-  }
-]}
-/>
+<Fields rows={[
+  {field: "gke", scheme: "[GKE](#gke-connection)", required: true, description: "GKE cluster that runs Config Connector"},
+  {field: "clusterResource", scheme: "string", required: true, description: "Name of the cluster resource in Config Connector"},
+  {field: "clusterResourceNamespace", scheme: "string", required: true, description: "Namespace of the cluster resource"},
+]}/>

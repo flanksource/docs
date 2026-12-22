@@ -52,4 +52,4 @@ We are happy to announce the latest release of canary-checker, the highlight of 
 
 Big thanks to our contributors: [@nalshamaajc](https://github.com/nalshamaajc), [@bosunski](https://github.com/bosunski), [@DanielCastronovo](https://github.com/DanielCastronovo), [@dmorrowjc](https://github.com/dmorrowjc), [@RaymiiOrg](https://github.com/RaymiiOrg), [@fullykubed](https://github.com/fullykubed), [@krohrsb](https://github.com/krohrsb), [@sosheskaz](https://github.com/sosheskaz), [@PrestonCS](https://github.com/PrestonCS), [@miry](https://github.com/miry), [@oc-christopher-billett](https://github.com/oc-christopher-billett), [@LarsFronius](https://github.com/LarsFronius), [@christianshub](https://github.com/christianshub), [@EugeneBad](https://github.com/EugeneBad)
 
-    <img src="https://contrib.rocks/image?repo=flanksource/canary-checker" className="pt-10" />
+    <img src="https://contrib.rocks/image?repo=flanksource/canary-checker" className="pt-10" alt="Avatars of the Canary Checker contributors" />

@@ -10,7 +10,7 @@ sidebar_custom_props:
 
 <!-- Source: modules/config-db/api/v1/terraform.go#Terraform -->
 
-The Terraform scraper reads Terraform state files and creates configuration items from the resources defined in the state. This enables you to track your infrastructure as code resources and monitor changes to your Terraform-managed infrastructure.
+The Terraform scraper reads Terraform state files and creates one `Terraform::Module` configuration item for each state file. The item holds the full state, and the scraper relates it to the AWS resources in the state by their ARNs. This enables you to track your infrastructure as code resources and monitor changes to your Terraform-managed infrastructure.
 
 
 ## Use Cases
@@ -35,7 +35,7 @@ The Terraform scraper reads Terraform state files and creates configuration item
 <Fields rows={[
   {
     field: "name",
-    description: "Template for naming the configuration items created from Terraform resources",
+    description: "Template for naming the configuration item created from each state file. `.path` is the name of the file",
     scheme: "[GoTemplate](/docs/reference/scripting/gotemplate)",
     required: true
   },
@@ -60,12 +60,6 @@ The Terraform scraper reads Terraform state files and creates configuration item
     field: "s3",
     description: "S3 backend configuration for accessing state files stored in AWS S3",
     scheme: "[S3Connection](#s3connection)",
-    required: false
-  },
-  {
-    field: "gcs",
-    description: "Google Cloud Storage backend configuration for accessing state files",
-    scheme: "[GCSConnection](#gcsconnection)",
     required: false
   },
   {
@@ -117,30 +111,6 @@ The Terraform scraper reads Terraform state files and creates configuration item
   }
 ]} />
 
-### GCSConnection
-
-<Fields rows={[
-  {
-    field: "bucket",
-    description: "GCS bucket name containing the state files",
-    scheme: "string",
-    required: true
-  },
-  {
-    field: "objectPath",
-    description: "Path pattern to state files in the bucket",
-    scheme: "string",
-    required: true
-  },
-  {
-    field: "credentials",
-    description: "GCP service account credentials JSON",
-    scheme: "[EnvVar](/docs/reference/env-var)",
-    required: false
-  }
-]} />
-
-
 
 ## Configuration Examples
 
@@ -191,27 +161,6 @@ spec:
           objectPath: 'dev/**/*.tfstate'
 ```
 
-### GCS Backend
-
-```yaml
-apiVersion: configs.flanksource.com/v1
-kind: ScrapeConfig
-metadata:
-  name: terraform-gcs-states
-spec:
-  terraform:
-    - name: 'gcp-{{ filepath.Base .path }}'
-      state:
-        gcs:
-          bucket: terraform-state-gcs
-          objectPath: 'projects/**/*.tfstate'
-          credentials:
-            valueFrom:
-              secretKeyRef:
-                name: gcp-credentials
-                key: service-account.json
-```
-
 ### Local State Files
 
 ```yaml
@@ -254,23 +203,15 @@ Terraform state files store all resource attributes in plain text JSON, includin
 
 ### Default Masking Behavior
 
-:::info
-The Terraform scraper **automatically masks** common sensitive patterns by default. You don't need to configure anything for basic secret protection.
+The Terraform scraper replaces the attributes that the state file lists in `sensitive_attributes` with a SHA-256 hash. It doesn't mask other attributes, whatever their names.
+
+:::warning
+An attribute that holds a secret but isn't marked as sensitive in the state is stored in plain text. Add a mask or exclusion rule for it.
 :::
-
-The following patterns are automatically masked:
-
-| Pattern | Fields Masked | Example |
-|---------|--------------|---------|
-| Passwords | `*password*`, `*passwd*`, `*pwd*` | `master_password`, `db_password`, `user_pwd` |
-| Keys | `*private_key*`, `*secret_key*`, `*api_key*`, `*access_key*` | `aws_secret_access_key`, `private_key_pem` |
-| Tokens | `*token*`, `*auth*` | `github_token`, `auth_token`, `bearer_token` |
-| Secrets | `*secret*` | `client_secret`, `webhook_secret` |
-| Connection Strings | Fields containing connection URIs | `connection_string`, `database_url` |
 
 ### Custom Masking Examples
 
-For additional masking beyond the defaults, you can add custom rules. Note that Mission Control uses specific resource type formats (e.g., `AWS::RDS::DBInstance`, `AWS::IAM::User`):
+For additional masking, you can add custom rules. The configuration item is the whole state file, so select on `config_type` and use a JSONPath that reaches into `resources`:
 
 ```yaml
 apiVersion: configs.flanksource.com/v1
@@ -287,43 +228,30 @@ spec:
           objectPath: '**/*.tfstate'
       transform:
         mask:
-          # Mask RDS and Aurora passwords with hash for change detection
-          - selector: |
-              config.type == 'AWS::RDS::DBInstance' ||
-              config.type == 'AWS::RDS::DBCluster' ||
-              config.type == 'AWS::RDS::DBProxy'
-            jsonpath: $.config.master_password
-            value: md5sum
-
-          # Mask DocumentDB passwords
-          - selector: config.type == 'AWS::DocDB::DBCluster'
-            jsonpath: $.config.master_password
-            value: md5sum
-
-          # Mask ElastiCache auth tokens
-          - selector: config.type == 'AWS::ElastiCache::CacheCluster'
-            jsonpath: $.config.auth_token
+          # Mask RDS passwords
+          - selector: config_type == 'Terraform::Module'
+            jsonpath: $.resources[*].instances[*].attributes.master_password
             value: '***REDACTED***'
 
-          # Mask IAM user access keys
-          - selector: config.type == 'AWS::IAM::User'
-            jsonpath: $.config.access_key_id
-            value: '***ACCESS_KEY***'
+          # Mask ElastiCache auth tokens
+          - selector: config_type == 'Terraform::Module'
+            jsonpath: $.resources[*].instances[*].attributes.auth_token
+            value: '***REDACTED***'
 
-          # Mask Lambda environment variables
-          - selector: config.type == 'AWS::Lambda::Function'
-            jsonpath: $.config.environment.variables[?(@.key =~ /.*secret.*|.*password.*|.*key.*/i)]
-            value: md5sum
+          # Mask IAM access key secrets
+          - selector: config_type == 'Terraform::Module'
+            jsonpath: $.resources[*].instances[*].attributes.secret
+            value: '***REDACTED***'
 
-          # Mask custom application secrets in EC2 user data
-          - selector: config.type == 'AWS::EC2::Instance'
-            jsonpath: $.config.user_data
+          # Mask EC2 user data
+          - selector: config_type == 'Terraform::Module'
+            jsonpath: $.resources[*].instances[*].attributes.user_data
             value: '***USER_DATA_REDACTED***'
 ```
 
-### Excluding Sensitive Resources
+### Excluding Sensitive Fields
 
-For highly sensitive resources that shouldn't be tracked at all:
+To remove sensitive fields instead of masking them:
 
 ```yaml
 apiVersion: configs.flanksource.com/v1
@@ -340,17 +268,6 @@ spec:
           objectPath: '**/*.tfstate'
       transform:
         exclude:
-          # Exclude all AWS Secrets Manager resources
-          - types:
-              - 'AWS::SecretsManager::Secret'
-              - 'AWS::SecretsManager::SecretVersion'
-            jsonpath: '$'
-
-          # Exclude IAM access keys
-          - types:
-              - 'AWS::IAM::AccessKey'
-            jsonpath: '$'
-
           # Exclude specific sensitive fields from all resources
           - jsonpath: '$..master_password'
           - jsonpath: '$..auth_token'
@@ -360,7 +277,7 @@ spec:
 
 ## Best Practices
 
-- **Leverage Default Masking**: The scraper automatically masks common sensitive patterns - verify these meet your needs before adding custom rules
+- **Mark secrets as sensitive**: The scraper only masks attributes that the state file marks as sensitive. Add rules for any other secret
 - **State File Protection**: Always encrypt state files at rest and in transit, use remote backends with proper access controls
 - **Use AWS Secrets Manager**: For RDS instances, use `manage_master_user_password = true` to avoid storing passwords in state
 - **Regular Rotation**: Rotate credentials regularly and update masking rules accordingly

@@ -16,6 +16,7 @@ Configs emit events when their health changes or when they are created, modified
 - `config.healthy`
 - `config.unhealthy`
 - `config.warning`
+- `config.degraded`
 - `config.unknown`
 
 ```yaml title="ec2-health-notification.yaml"
@@ -33,7 +34,7 @@ spec:
     email: alerts@acme.com
 ```
 
-![](./slack-notification-catalog-unhealthy.png)
+![Slack notification that a Kubernetes pod is unhealthy, with its type, status, and labels](./slack-notification-catalog-unhealthy.png)
 
 
 ### Default Template
@@ -72,7 +73,7 @@ spec:
     email: alerts@acme.com
 ```
 
-![](./slack-notification-catalog-updated.png)
+![Slack notification that a Git repository was updated, with its type, status, and labels](./slack-notification-catalog-updated.png)
 
 ### Default Template
 

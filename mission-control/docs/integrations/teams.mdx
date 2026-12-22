@@ -24,7 +24,7 @@ Mission Control integrates with Microsoft Teams to send notifications to channel
 - Customize message titles and theme colors
 - Keep teams informed of incidents and infrastructure changes
 
-Send notifications to Microsoft Teams channels using incoming webhooks.
+Send notifications to Microsoft Teams channels using incoming webhooks. Set `spec.to.url` to a Teams URL built from the webhook, or set `spec.to.connection` to a connection that stores that URL.
 
 ### Basic Channel Notification
 
@@ -38,8 +38,7 @@ spec:
     - check.failed
     - check.passed
   to:
-    teams:
-      webhook: https://outlook.office.com/webhook/...
+    url: teams://<group-id>@<tenant-id>/<alt-id>/<group-owner-id>?host=<organization>.webhook.office.com
 ```
 
 <details summary="Custom Title and Color">
@@ -52,12 +51,12 @@ metadata:
 spec:
   events:
     - incident.created
-    - incident.resolved
+    - incident.status.resolved
   to:
-    teams:
-      webhook: https://outlook.office.com/webhook/...
-      title: "Infrastructure Alert"
-      color: "{{if eq .event \"incident.created\"}}FF0000{{else}}00FF00{{end}}"
+    url: teams://<group-id>@<tenant-id>/<alt-id>/<group-owner-id>?host=<organization>.webhook.office.com
+    properties:
+      color: '{{if eq .incident.status "resolved"}}00FF00{{else}}FF0000{{end}}'
+  title: "Infrastructure Alert"
 ```
 </details>
 
@@ -74,10 +73,10 @@ spec:
   to:
     connection: connection://teams/engineering
   title: "Config Change Detected"
-  body: |
+  template: |
     **Resource:** {{.config.name}}
     **Type:** {{.config.type}}
-    **Change:** {{.change.change_type}}
+    **Change:** {{.new_state}}
 ```
 </details>
 
@@ -93,12 +92,7 @@ spec:
     - check.failed
   filter: check.severity == "critical"
   to:
-    teams:
-      webhook:
-        valueFrom:
-          secretKeyRef:
-            name: teams-webhooks
-            key: critical-channel
+    connection: connection://default/teams-critical
   title: "CRITICAL: {{.check.name}}"
 ---
 apiVersion: mission-control.flanksource.com/v1
@@ -110,12 +104,7 @@ spec:
     - check.failed
   filter: check.severity == "warning"
   to:
-    teams:
-      webhook:
-        valueFrom:
-          secretKeyRef:
-            name: teams-webhooks
-            key: warnings-channel
+    connection: connection://default/teams-warnings
 ```
 </details>
 
@@ -123,18 +112,27 @@ spec:
 
 1. In Microsoft Teams, go to the channel where you want notifications
 2. Click the three dots (...) next to the channel name
-3. Select **Connectors** (or **Workflows** for newer Teams)
+3. Select **Connectors**
 4. Find **Incoming Webhook** and click **Configure**
 5. Name the webhook and optionally upload an icon
 6. Copy the webhook URL
+
+The webhook URL has this form:
+
+`https://<organization>.webhook.office.com/webhookb2/<group-id>@<tenant-id>/IncomingWebhook/<alt-id>/<group-owner-id>`
+
+Put the same parts in a Teams URL:
+
+`teams://<group-id>@<tenant-id>/<alt-id>/<group-owner-id>?host=<organization>.webhook.office.com`
 
 ## Configuration Options
 
 | Field | Description |
 |-------|-------------|
-| `webhook` | Teams incoming webhook URL |
-| `title` | Message card title (supports templates) |
-| `color` | Theme color as hex code (e.g., `FF0000` for red) |
+| `spec.to.url` | Teams URL, as shown in [Setting Up a Webhook](#setting-up-a-webhook) |
+| `spec.to.connection` | Connection that stores the Teams URL |
+| `spec.title` | Message card title (supports templates) |
+| `spec.to.properties.color` | Theme color as hex code (for example, `FF0000` for red) |
 
 ## Next Steps
 

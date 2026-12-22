@@ -86,10 +86,12 @@ The request is available to the transformation function with these fields:
     scheme: "`map[string]string`"
   },  {
     field: 'results.content',
-    description: 'For other content types, Canary Checker stores up to the first 10 KiB of the request body in `results.content`. See <CommonLink to="cel" anchor="yaml">YAML</CommonLink> and See <CommonLink to="cel" anchor="csv">CSV</CommonLink> for handling other file formats',
+    description: 'For other content types, Canary Checker stores up to the first 10 KiB of the request body in `results.content`.',
 
   }
 ]}/>
+
+To handle other formats, see <CommonLink to="cel" anchor="yaml">YAML</CommonLink> and <CommonLink to="cel" anchor="csv">CSV</CommonLink>.
 
 ## Output
 

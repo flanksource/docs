@@ -24,10 +24,10 @@ metadata:
 spec:
   schedule: '@every 30s'
   file:
-    // highlight-start
+    # highlight-start
     - type: Currency
       id: currency-api
-    // highlight-end
+      # highlight-end
       name: currency-api
       url: https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json
 ```
@@ -45,17 +45,17 @@ This scraper will scraper our file the api endpoint every 30 seconds and track i
 
 Save the scraper and wait for it to run. You should see the job status go green.
 
-![](/img/tutorial-config-scrapers.png)
+![Catalog Scraper page showing the scraper with a success job status](/img/tutorial-config-scrapers.png)
 
 You should now be able to see the currency config type in Catalog page.
 
-![](/img/example-config-items-vms.png)
+![Catalog page listing the Currency config type with one item](/img/example-config-items-vms.png)
 
 The number `1` represents that there is one config item of type `Currency`.
 
 The content of the config items should be exactly what the api endpoint returns.
 
-![](/img/example-currency-scraper-config.png)
+![Config tab of the currency-api item showing the date and exchange rates as YAML](/img/example-currency-scraper-config.png)
 
 :::note
 The config is represented as YAML by default however internally it is stored in its original JSON form.
@@ -80,10 +80,10 @@ spec:
     - type: Currency
       id: currency-api
       name: currency-api
-      // highlight-start
+      # highlight-start
       # You'll need to adjust the date (2024.3.4)
       url: https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2024.3.4/v1/currencies/eur.json
-      // highlight-end
+      # highlight-end
 ```
 
 You should see a new `diff` change in the config changes tab.
@@ -92,4 +92,4 @@ You should see a new `diff` change in the config changes tab.
 The summary `eur, date` indicates that the fields `eur` and `date` were modified.
 
 To see the details of the change, click on the change row.
-![](/img/example-currency-scraper-diff-change.png)
+![Diff of the currency-api config showing the changed date and exchange rates](/img/example-currency-scraper-diff-change.png)

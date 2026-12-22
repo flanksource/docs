@@ -1,5 +1,6 @@
 ---
 title: Hardening
+description: Restrict the permissions of the Canary Checker service account with Helm values.
 sidebar_position: 100
 slug: security/hardening
 ---

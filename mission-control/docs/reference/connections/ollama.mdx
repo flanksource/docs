@@ -11,7 +11,11 @@ Ollama connections enable integration with locally hosted Ollama instances for A
 
 - [AI Action](/docs/guide/playbooks/actions/ai) - Use self-hosted AI for log analysis and automation
 
-<Fields connection="ollama"/>
+<Fields rows={[
+  {field: "url", scheme: "EnvVar", description: "Ollama server URL. Defaults to `http://localhost:11434`"},
+  {field: "model", scheme: "string", description: "Model to use"},
+  {field: "apiKey", scheme: "EnvVar", description: "API key"},
+]}/>
 
 ## Example
 

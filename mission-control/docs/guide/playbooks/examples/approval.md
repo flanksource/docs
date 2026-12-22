@@ -14,9 +14,9 @@ metadata:
 spec:
   description: Scale deployment
   configs:
-    - type: Kubernetes::Deployment
-      tags:
-        environment: staging
+    - types:
+        - Kubernetes::Deployment
+      tagSelector: environment=staging
   parameters:
     - name: replicas
       label: The new desired number of replicas.

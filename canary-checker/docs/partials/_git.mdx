@@ -6,6 +6,8 @@ metadata:
   name: git
 spec:
   git:
+    url: https://github.com/example/repo.git
+    ref: main
     username:
       valueFrom:
         secretKeyRef:
@@ -28,6 +30,8 @@ metadata:
   name: git
 spec:
   git:
+    url: ssh://git@github.com/example/repo.git
+    ref: main
     certificate:
       value: |
         -----BEGIN OPENSSH PRIVATE KEY-----
@@ -36,6 +40,6 @@ spec:
 
 ```
 
-::::warning
+:::warning
 The `git` connection type does not support opening pull requests, use a [`github`](/docs/reference/connections/github), [`gitlab`](/docs/reference/connections/gitlab) or [`azureDevops`](/docs/reference/connections/azure-devops) connection type instead.
 :::

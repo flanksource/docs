@@ -75,19 +75,19 @@ spec:
     scheme: 'string'
   },
   {
-    field: 'schedule',
-    description: 'How often to sync mappings',
-    scheme: '[Cron](/docs/reference/types#cron)'
-  },
-  {
     field: 'properties',
     description: 'Key-value properties displayed in the application header',
     scheme: '[`[]Property`](#properties)'
   },
   {
     field: 'mapping',
-    description: 'Maps the application to infrastructure, users, and environments (including custom view sections)',
+    description: 'Maps the application to infrastructure, users, and environments',
     scheme: '[`Mapping`](#mapping)'
+  },
+  {
+    field: 'sections',
+    description: 'Custom view sections to embed in the application page',
+    scheme: '`[]ViewSection`'
   }
 ]}/>
 
@@ -146,7 +146,7 @@ Mapping connects the application to catalog items using [resource selectors](/do
   },
   {
     field: 'accessReviews',
-    description: 'Config items representing access review records (e.g. Sailpoint roles)',
+    description: 'Config items whose insights, such as security findings and misconfigurations, appear in the Findings panel',
     scheme: '[`[]ResourceSelector`](/docs/reference/resource-selector)'
   },
   {
@@ -158,11 +158,6 @@ Mapping connects the application to catalog items using [resource selectors](/do
     field: 'environments',
     description: 'Maps environment names to infrastructure selectors with a purpose (primary, backup, DR)',
     scheme: '`map[string][]Environment`'
-  },
-  {
-    field: 'sections',
-    description: 'Custom view sections to embed in the application page',
-    scheme: '`[]ViewSection`'
   }
 ]}/>
 
@@ -231,7 +226,6 @@ metadata:
 spec:
   type: Application
   description: Google Cloud Platform
-  schedule: "@every 10m"
   properties:
     - label: Classification
       text: Confidential
@@ -262,17 +256,17 @@ spec:
         - search: type=GCP::*
           tagSelector: project=flanksource-sandbox
           purpose: backup
-    sections:
-      - title: Deployments
-        icon: git-pull-request-arrow
-        viewRef:
-          namespace: mc
-          name: deployments
-      - title: Pipelines
-        icon: rocket
-        viewRef:
-          namespace: mc
-          name: pipelines
+  sections:
+    - title: Deployments
+      icon: git-pull-request-arrow
+      viewRef:
+        namespace: mc
+        name: deployments
+    - title: Pipelines
+      icon: rocket
+      viewRef:
+        namespace: mc
+        name: pipelines
 ```
 
 ### Enterprise Application with Access Reviews
@@ -285,7 +279,6 @@ metadata:
   namespace: mc
 spec:
   type: ERP
-  schedule: "@every 1h"
   properties:
     - label: Classification
       text: Confidential

@@ -35,7 +35,7 @@ b. Select **Restart Deployment** from the Playbooks menu<br/>
 c. Click **Run**<br/>
 
 
-<Screenshot img="/img/restart-deployment.png" size="500px"/>
+<Screenshot img="/img/restart-deployment.png" size="500px" alt="Restart Deployment dialog showing the selected resource and a Run button"/>
 
 
 ## Resource Filters
@@ -44,21 +44,21 @@ Playbooks can be restricted to run on specific `config`, `check` and `components
 
 
 ```yaml title="restart-deployment.yaml"
-apiVersion: mission-control.flanksource.com/v1
+#...
 kind: Playbook
 spec:
-  //highlight-start
+  # highlight-start
   configs: # Only applicable to config items
     - types:
         - Kubernetes::Deployment # of this type
-  //highlight-end
+  # highlight-end
 ```
 ## Parameters
 
 <Parameters/>
 
 
-<Screenshot img="/img/playbook-on-a-eks-cluster-config-item.png"/>
+<Screenshot img="/img/playbook-on-a-eks-cluster-config-item.png" alt="EKS cluster page with the Playbooks menu open, listing Upgrade EKS Cluster and Request Access"/>
 
 
 ![Playbook parameters](/img/playbook-on-a-eks-cluster-config-item-popup.png)

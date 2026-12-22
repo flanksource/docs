@@ -30,12 +30,12 @@ spec:
   kubernetes:
     - clusterName: local-kind-cluster
       transform:
-      //highlight-start
+        # highlight-start
         exclude:
           - types:
               - Kubernetes::Pod
-            jsonpath: '.metadata.generateName'
-       //highlight-end
+            jsonpath: '$.metadata.generateName'
+        # highlight-end
 ```
 
 ### Masking
@@ -55,7 +55,7 @@ spec:
       id: $.id
       name: $.name
       transform:
-      //highlight-start
+        # highlight-start
         mask:
           - selector: config.name == 'Config1'
             jsonpath: $.password
@@ -63,7 +63,7 @@ spec:
           - selector: config.name == 'Config1'
             jsonpath: $.secret
             value: '***' # Replace the secret with a fixed mask, no change detection will be possible
-       //highlight-end
+        # highlight-end
       paths:
         - fixtures/data/single-config.json
 ```
@@ -89,11 +89,11 @@ spec:
   kubernetes:
     - clusterName: local-kind-cluster
       transform:
-      	//highlight-start
+        # highlight-start
         changes:
           exclude:
             - 'config_type == "Kubernetes::Node" && details.message == "status.images"'
-				//highlight-end
+        # highlight-end
 ```
 
 ### Mapping
@@ -112,7 +112,7 @@ spec:
     - clusterName: local-kind-cluster
       transform:
         changes:
-              //highlight-start
+          # highlight-start
           mapping:
             - filter: >
                 change.change_type == 'diff' && change.summary == "status.containerStatuses" &&
@@ -123,7 +123,7 @@ spec:
             - filter: >
                 change.change_type == 'diff' && change.summary == "status.images" && config.kind == "Node"
               type: ImageUpdated
-              //highlight-end
+          # highlight-end
 ```
 
 ### Change Traversal
@@ -146,24 +146,24 @@ spec:
       transform:
         changes:
           mapping:
-            //highlight-start
+            # highlight-start
             # Move pod crash events to the parent Namespace
             - filter: change.change_type == "PodCrashLooping"
               action: move-up
             # Copy node-level changes up to the Cluster
             - filter: >
-                config.config_type == "Kubernetes::Node" &&
+                config.kind == "Node" &&
                 change.change_type == "diff"
               action: copy-up
               ancestor_type: Kubernetes::Cluster
-            //highlight-end
+            # highlight-end
 ```
 
 ## Scripting
 
 Scripting modifies the scraped configuration using CEL before saving it to the database. This process is beneficial for data normalization, default value population, and sensitive field masking.
 
-See [Script Context](/docs/reference/config-db/transformation#script-context) for available variables and the [Transform Schema](/docs/reference/config-db/transformation#transform) for scripting options (`expr`, `gotemplate`, `jsonpath`, `javascript`).
+See [Script Context](/docs/reference/config-db/transformation#script-context) for available variables and the [Transform Schema](/docs/reference/config-db/transformation#transform) for scripting options (`expr`, `gotemplate`, `javascript`).
 
 ```yaml title="file-scraper.yaml"
 apiVersion: configs.flanksource.com/v1

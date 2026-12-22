@@ -38,7 +38,7 @@ The Clickhouse scraper executes SQL queries against a Clickhouse database or clo
 <Fields rows={[
   {
     field: "url",
-    description: "Clickhouse connection URL in format: clickhouse://user:password@host:port/database?param1=value1&param2=value2",
+    description: "Clickhouse connection URL in format: clickhouse://user:password@host:port/database?param1=value1&param2=value2. If empty, the scraper uses the `CLICKHOUSE_URL` environment variable",
     scheme: "[EnvVar](/docs/reference/env-var)",
     required: false
   },
@@ -77,7 +77,7 @@ The Clickhouse scraper executes SQL queries against a Clickhouse database or clo
     field: "bucket",
     description: "S3 bucket name",
     scheme: "string",
-    required: false
+    required: true
   },
   {
     field: "path",
@@ -105,25 +105,43 @@ The Clickhouse scraper executes SQL queries against a Clickhouse database or clo
   },
   {
     field: "region",
-    description: "AWS region",
-    scheme: "string",
+    description: "AWS regions. The scraper uses the first one",
+    scheme: "[]string",
     required: false
   },
   {
     field: "format",
-    description: "Format of the objects in the bucket e.g. `Parquet`, `JSONEachRow`, `CSV`",
+    description: "Format of the objects in the bucket e.g. `Parquet`, `JSONEachRow`, `CSV`. Defaults to `JSONAsString`",
     scheme: "string",
     required: false
   },
   {
     field: "structure",
-    description: "Column definitions for the objects e.g. `id UInt64, name String`",
+    description: "Column definitions for the objects e.g. `id UInt64, name String`. Defaults to `json String`",
     scheme: "string",
+    required: false
+  },
+  {
+    field: "connection",
+    description: "Name of an [AWS connection](/docs/reference/connections/aws) that supplies the credentials and endpoint",
+    scheme: "string",
+    required: false
+  },
+  {
+    field: "assumeRole",
+    description: "ARN of the IAM role to assume",
+    scheme: "string",
+    required: false
+  },
+  {
+    field: "skipTLSVerify",
+    description: "Skip TLS verification when the scraper connects to AWS",
+    scheme: "bool",
     required: false
   }
 ]} />
 
-The `awsS3` block also accepts every field of an [AWSConnection](/docs/reference/connections/aws).
+The scraper reads the objects into a temporary table named `scrape_table`. Select from that table in your `query`.
 
 ### AzureBlobStorage
 
@@ -148,13 +166,13 @@ The `awsS3` block also accepts every field of an [AWSConnection](/docs/reference
   },
   {
     field: "endpoint",
-    description: "Azure endpoint suffix (default: core.windows.net)",
+    description: "Azure endpoint suffix (default: core.windows.net), or a complete blob endpoint URL",
     scheme: "string",
     required: false
   },
   {
     field: "collection",
-    description: "Name of the collection in Clickhouse. See [Named Collections](https://clickhouse.com/docs/operations/named-collections)",
+    description: "Name of the [named collection](https://clickhouse.com/docs/operations/named-collections) that the scraper creates in Clickhouse. Use this name in your `query`",
     scheme: "string",
     required: true
   }
@@ -181,7 +199,8 @@ metadata:
   name: clickhouse-orders
 spec:
   clickhouse:
-    - url: "clickhouse://user:password@localhost:9000/ecommerce"
+    - url:
+        value: "clickhouse://user:password@localhost:9000/ecommerce"
       query: |
         SELECT
           order_id,
@@ -208,11 +227,13 @@ spec:
   clickhouse:
     - awsS3:
         bucket: analytics-data
-        path: exports/
+        path: exports/*.parquet
+        format: Parquet
+        structure: record_id String, name String
         connection: connection://aws
       query: |
         SELECT *
-        FROM s3('s3://analytics-data/exports/*.parquet')
+        FROM scrape_table
         LIMIT 100
       type: AnalyticsData
       id: $.record_id
@@ -230,20 +251,20 @@ spec:
     - azureBlobStorage:
         account: mystorageaccount
         container: logs
-        path: application-logs/
-        collectionName: ApplicationLogs
-        connectionString:
-          valueFrom:
-            secretKeyRef:
-              name: azure-storage
-              key: connection-string
+        path: application-logs/*.jsonl
+        collection: ApplicationLogs
+        connection: connection://azure/storage
       query: |
         SELECT
           timestamp,
           level,
           message,
           application
-        FROM azure_blob_storage_table
+        FROM azureBlobStorage(
+          ApplicationLogs,
+          format = 'JSONEachRow',
+          structure = 'timestamp String, level String, message String, application String'
+        )
         WHERE level IN ('ERROR', 'WARN')
       type: LogEntry
       id: $.timestamp
@@ -261,60 +282,46 @@ metadata:
 spec:
   full: true
   clickhouse:
-    - url: "clickhouse://admin:password@localhost:9000/system"
+    - url:
+        value: "clickhouse://admin:password@localhost:9000/system"
       type: Clickhouse::Instance
       id: clickhouse_iam
       transform:
-        full: true
-        script:
-          javascript: |+
-            var data = config;
-            var result = {
-              id: 'clickhouse_iam',
-              name: 'ClickHouse IAM',
-              config: {
-                version: data.version
-              },
-              users: (data.users || []).map(function(u) {
-                return {
-                  name: u.name,
-                  account_id: u.id,
-                  user_type: u.storage === 'local_directory' ? 'local' : 'ldap',
-                  aliases: [u.id]
-                };
-              }),
-              roles: (data.roles || []).map(function(r) {
-                return {
-                  name: r.name,
-                  account_id: r.id,
-                  role_type: 'clickhouse_role',
-                  aliases: [r.id]
-                };
-              }),
-              user_groups: (data.role_grants || []).map(function(g) {
-                return {
-                  user: g.user_name || g.role_name,
-                  group: g.granted_role_name
-                };
-              })
-            };
-            JSON.stringify([result])
+        javascript: |+
+          var data = config;
+          var result = {
+            id: 'clickhouse_iam',
+            name: 'ClickHouse IAM',
+            config: {
+              version: data.version
+            },
+            users: JSON.parse(data.users || '[]').map(function(u) {
+              return {
+                name: u.name,
+                user_type: u.storage === 'local_directory' ? 'local' : 'ldap',
+                aliases: [u.id, u.name]
+              };
+            }),
+            roles: JSON.parse(data.roles || '[]').map(function(r) {
+              return {
+                name: r.name,
+                role_type: 'clickhouse_role',
+                aliases: [r.id, r.name]
+              };
+            })
+          };
+          JSON.stringify([result])
       query: |
         SELECT
           version() as version,
           (
-            SELECT groupArray(tuple(id, name, storage))
+            SELECT toJSONString(groupArray(map('id', toString(id), 'name', name, 'storage', storage)))
             FROM system.users
           ) as users,
           (
-            SELECT groupArray(tuple(id, name, storage))
+            SELECT toJSONString(groupArray(map('id', toString(id), 'name', name, 'storage', storage)))
             FROM system.roles
-          ) as roles,
-          (
-            SELECT groupArray(tuple(user_name, role_name, granted_role_name))
-            FROM system.role_grants
-          ) as role_grants
-        FORMAT JSONEachRow
+          ) as roles
 ```
 
 ## Query Log for Access Tracking
@@ -330,59 +337,61 @@ spec:
   full: true
   schedule: "*/15 * * * *"
   clickhouse:
-    - url: "clickhouse://admin:password@localhost:9000/system"
+    - url:
+        value: "clickhouse://admin:password@localhost:9000/system"
       type: Clickhouse::Database
       id: $.database
       transform:
-        full: true
-        script:
-          javascript: |+
-            var databases = {};
-            var rows = config.rows || [];
-            rows.forEach(function(row) {
-              var db = row.database || 'default';
-              if (!databases[db]) {
-                databases[db] = {
-                  id: db,
-                  name: db,
-                  config: { database: db },
-                  access_logs: []
-                };
+        javascript: |+
+          var databases = {};
+          var rows = JSON.parse(config.rows || '[]');
+          rows.forEach(function(row) {
+            var db = row.database || 'default';
+            if (!databases[db]) {
+              databases[db] = {
+                id: db,
+                name: db,
+                config: { database: db },
+                access_logs: []
+              };
+            }
+            databases[db].access_logs.push({
+              user: row.user,
+              created_at: row.event_time,
+              properties: {
+                query_type: row.type,
+                tables: row.tables,
+                read_rows: row.read_rows,
+                read_bytes: row.read_bytes,
+                client_hostname: row.client_hostname,
+                client_name: row.client_name,
+                query_duration_ms: row.query_duration_ms
               }
-              databases[db].access_logs.push({
-                user: row.user,
-                created_at: row.event_time,
-                properties: {
-                  query_type: row.type,
-                  tables: row.tables,
-                  read_rows: row.read_rows,
-                  read_bytes: row.read_bytes,
-                  client_hostname: row.client_hostname,
-                  client_name: row.client_name,
-                  query_duration_ms: row.query_duration_ms
-                }
-              });
             });
-            JSON.stringify(Object.values(databases))
+          });
+          JSON.stringify(_.values(databases))
       query: |
-        SELECT
-          event_time,
-          user,
-          type,
-          query_duration_ms,
-          read_rows,
-          read_bytes,
-          databases as database,
-          tables,
-          client_hostname,
-          client_name
-        FROM system.query_log
-        WHERE event_time > now() - INTERVAL 1 HOUR
-          AND type IN ('QueryFinish', 'QueryStart')
-          AND user != 'default'
-        ORDER BY event_time DESC
-        LIMIT 1000
-        FORMAT JSONEachRow
+        SELECT toJSONString(groupArray(map(
+          'event_time', formatDateTime(event_time, '%Y-%m-%dT%H:%i:%SZ', 'UTC'),
+          'user', user,
+          'type', toString(type),
+          'query_duration_ms', toString(query_duration_ms),
+          'read_rows', toString(read_rows),
+          'read_bytes', toString(read_bytes),
+          'database', database,
+          'tables', arrayStringConcat(tables, ','),
+          'client_hostname', client_hostname,
+          'client_name', client_name
+        ))) as rows
+        FROM (
+          SELECT *, arrayJoin(databases) as database
+          FROM system.query_log
+          WHERE event_time > now() - INTERVAL 1 HOUR
+            AND type IN ('QueryFinish', 'QueryStart')
+            AND user != 'default'
+          ORDER BY event_time DESC
+          LIMIT 1000
+        )
 ```
 
 ## Change Tracking from MergeTree Tables
@@ -397,63 +406,58 @@ metadata:
 spec:
   full: true
   clickhouse:
-    - url: "clickhouse://user:password@localhost:9000/config_db"
+    - url:
+        value: "clickhouse://user:password@localhost:9000/config_db"
       type: Configuration
       id: $.config_id
       transform:
-        full: true
-        script:
-          javascript: |+
-            var results = [];
-            var rows = config.rows || [];
-            rows.forEach(function(row) {
-              results.push({
-                id: row.config_id,
-                name: row.config_name,
-                config: {
-                  value: row.config_value,
-                  environment: row.environment
-                },
-                changes: (row.history || []).map(function(h) {
-                  return {
-                    external_change_id: row.config_id + '_' + h.version,
-                    change_type: h.change_type,
-                    summary: h.description,
-                    created_by: h.changed_by,
-                    created_at: h.changed_at,
-                    details: {
-                      old_value: h.old_value,
-                      new_value: h.new_value
-                    }
-                  };
-                })
-              });
+        javascript: |+
+          var results = [];
+          var rows = [config];
+          rows.forEach(function(row) {
+            results.push({
+              id: row.config_id,
+              name: row.config_name,
+              config: {
+                value: row.config_value,
+                environment: row.environment
+              },
+              changes: JSON.parse(row.history || '[]').map(function(h) {
+                return {
+                  external_change_id: row.config_id + '_' + h.version,
+                  change_type: h.change_type,
+                  summary: h.description,
+                  created_by: h.changed_by,
+                  created_at: h.changed_at,
+                  details: {
+                    old_value: h.old_value,
+                    new_value: h.new_value
+                  }
+                };
+              })
             });
-            JSON.stringify(results)
+          });
+          JSON.stringify(results)
       query: |
         SELECT
-          config_id,
-          config_name,
-          config_value,
-          environment,
-          (
-            SELECT groupArray(tuple(
-              version,
-              change_type,
-              description,
-              changed_by,
-              changed_at,
-              old_value,
-              new_value
-            ))
-            FROM config_history ch
-            WHERE ch.config_id = c.config_id
-              AND ch.changed_at > now() - INTERVAL 24 HOUR
-            ORDER BY changed_at DESC
-          ) as history
+          toString(c.config_id) as config_id,
+          c.config_name as config_name,
+          c.config_value as config_value,
+          c.environment as environment,
+          toJSONString(groupArray(map(
+            'version', toString(ch.version),
+            'change_type', ch.change_type,
+            'description', ch.description,
+            'changed_by', ch.changed_by,
+            'changed_at', formatDateTime(ch.changed_at, '%Y-%m-%dT%H:%i:%SZ', 'UTC'),
+            'old_value', ch.old_value,
+            'new_value', ch.new_value
+          ))) as history
         FROM configurations c
-        WHERE is_active = 1
-        FORMAT JSONEachRow
+        INNER JOIN config_history ch ON ch.config_id = c.config_id
+        WHERE c.is_active = 1
+          AND ch.changed_at > now() - INTERVAL 24 HOUR
+        GROUP BY c.config_id, c.config_name, c.config_value, c.environment
 ```
 
 ## Database and Table Inventory
@@ -467,7 +471,8 @@ metadata:
   name: clickhouse-inventory
 spec:
   clickhouse:
-    - url: "clickhouse://user:password@localhost:9000/system"
+    - url:
+        value: "clickhouse://user:password@localhost:9000/system"
       type: Clickhouse::Database
       id: $.name
       name: $.name
@@ -477,11 +482,12 @@ spec:
           engine,
           data_path,
           metadata_path,
-          uuid
+          toString(uuid) as uuid
         FROM system.databases
         WHERE name NOT IN ('system', 'INFORMATION_SCHEMA', 'information_schema')
 
-    - url: "clickhouse://user:password@localhost:9000/system"
+    - url:
+        value: "clickhouse://user:password@localhost:9000/system"
       type: Clickhouse::Table
       id: $.table_id
       name: $.name
@@ -523,35 +529,38 @@ metadata:
   name: clickhouse-cluster
 spec:
   clickhouse:
-    - url: "clickhouse://user:password@localhost:9000/system"
+    - url:
+        value: "clickhouse://user:password@localhost:9000/system"
       type: Clickhouse::Cluster
       id: $.cluster
       name: $.cluster
-      health: |
-        {{- if eq .total_replicas .active_replicas }}healthy
-        {{- else }}warning{{- end }}
+      health: $.health
       query: |
         SELECT
           cluster,
+          if(sum(errors_count) = 0, 'healthy', 'warning') as health,
           count() as total_replicas,
           countIf(is_local = 1) as local_replicas,
           countIf(is_local = 0) as remote_replicas,
           sum(errors_count) as total_errors,
-          groupArray(host_name) as hosts
+          toJSONString(groupArray(host_name)) as hosts
         FROM system.clusters
         GROUP BY cluster
 
-    - url: "clickhouse://user:password@localhost:9000/system"
+    - url:
+        value: "clickhouse://user:password@localhost:9000/system"
       type: Clickhouse::ReplicatedTable
       id: $.table_id
       name: $.table
       status: $.is_leader
-      health: |
-        {{- if and (eq .is_readonly 0) (lt .absolute_delay 300) }}healthy
-        {{- else if lt .absolute_delay 3600 }}warning
-        {{- else }}unhealthy{{- end }}
+      health: $.health
       query: |
         SELECT
+          multiIf(
+            is_readonly = 0 AND absolute_delay < 300, 'healthy',
+            absolute_delay < 3600, 'warning',
+            'unhealthy'
+          ) as health,
           concat(database, '.', table) as table_id,
           database,
           table,
@@ -587,7 +596,8 @@ metadata:
   name: clickhouse-metrics
 spec:
   clickhouse:
-    - url: "clickhouse://user:password@localhost:9000/system"
+    - url:
+        value: "clickhouse://user:password@localhost:9000/system"
       type: Clickhouse::Metrics
       id: clickhouse_metrics
       name: "ClickHouse Performance Metrics"
@@ -602,17 +612,19 @@ spec:
           (SELECT value FROM system.metrics WHERE metric = 'MemoryTracking') as memory_usage_bytes,
           (SELECT sum(value) FROM system.asynchronous_metrics WHERE metric LIKE '%CacheUsed%') as cache_used_bytes
 
-    - url: "clickhouse://user:password@localhost:9000/system"
+    - url:
+        value: "clickhouse://user:password@localhost:9000/system"
       type: Clickhouse::DiskUsage
       id: $.name
       name: $.name
-      health: |
-        {{- $pct := (mulf (divf .free_space .total_space) 100) }}
-        {{- if gt $pct 20.0 }}healthy
-        {{- else if gt $pct 10.0 }}warning
-        {{- else }}unhealthy{{- end }}
+      health: $.health
       query: |
         SELECT
+          multiIf(
+            free_space / total_space > 0.2, 'healthy',
+            free_space / total_space > 0.1, 'warning',
+            'unhealthy'
+          ) as health,
           name,
           path,
           free_space,

@@ -91,7 +91,9 @@ say exactly which agents should execute a canary using glob patterns and negatio
 
 ```yaml
 spec:
-  agentSelector: 'eu-west-*, !team-b'
+  agentSelector:
+    - eu-west-*
+    - '!team-b'
 ```
 
 Canary Checker creates a derived copy of the canary for each matched agent. Great for "run this

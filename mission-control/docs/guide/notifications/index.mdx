@@ -58,10 +58,12 @@ spec:
   events:
     - check.failed
     - check.passed
-  title: Check {{.check.name}} is {{.check.health}}
+  title: Check {{.check.name}} is {{.check.status}}
+  to:
+    email: alerts@acme.com
 ```
 
-In this example `{{.check.name}}` and `{{.check.health}}` are placeholders that gets replaced with the actual values of the `name` and `health` fields from the [check](/docs/reference/canary-checker/check) object associated with the event.
+In this example `{{.check.name}}` and `{{.check.status}}` are placeholders that are replaced with the values of the `name` and `status` fields from the [check](/docs/reference/canary-checker/check) object associated with the event.
 
 
 :::tip Markdown
@@ -96,7 +98,7 @@ spec:
   events:
     - check.failed
   # Filter for events where the check type is 'http'
-  // highlight-next-line
+  # highlight-next-line
   filter: check.type == 'http'
   to:
     email: alerts@acme.com

@@ -8,7 +8,7 @@ sidebar_custom_props:
 Playbooks can also be triggered via webhooks. When a webhook is configured, mission-control listens on the specified endpoint and any calls to the endpoint triggers the playbook.
 
 ```
-POST /webhook/<webhook-path>
+POST /playbook/webhook/<webhook-path>
 ```
 
 ```yaml title="webhook-trigger.yaml"
@@ -20,7 +20,7 @@ spec:
   description: Create a file specified by the webhook
   'on':
     webhook:
-      // highlight-next-line
+      # highlight-next-line
       path: my-webhook
       authentication:
         basic:

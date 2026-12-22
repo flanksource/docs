@@ -1,5 +1,6 @@
 ---
 title: GitHub
+description: Configure the GitHub scraper to create config items from sources such as GitHub Actions workflows.
 show_title: false
 sidebar_position: 9
 sidebar_custom_props:

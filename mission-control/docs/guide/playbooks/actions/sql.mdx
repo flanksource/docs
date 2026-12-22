@@ -26,7 +26,7 @@ SQL action makes a SQL query on the provided database.
   {field: "connection", description: "Connection path  e.g. `connection://postgres/flanksource`", scheme: "Connection"},
   {field: "url", description: "Database connection URL", scheme: "url"},
   {field: "query", description: "SQL query to run against the database", scheme: "string", required: true, templatable: true},
-  {field: "driver", description: "Database driver. Defaults to `postgres`", scheme: "`postgres`, `mysql`, `mssql`"},
+  {field: "driver", description: "Database driver. There is no default", scheme: "`postgres`, `mysql`, `mssql`", required: true},
 ]}/>
 
 ## Output

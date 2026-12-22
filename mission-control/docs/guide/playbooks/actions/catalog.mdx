@@ -33,7 +33,7 @@ spec:
         scraper: mission-control/audits
         type: 'SecurityAudit::Report'
         config_class: Report
-        config: '{{ getAction "audit" | .result.stdout }}'
+        config: '{{ (getAction "audit").result.stdout }}'
         health: healthy
         tags:
           cluster: '{{.config.name}}'

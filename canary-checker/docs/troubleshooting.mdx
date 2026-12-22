@@ -1,5 +1,6 @@
 ---
 title: Troubleshooting
+description: Troubleshoot canaries by running them from the CLI, pausing them, and raising logging levels.
 sidebar_custom_props:
   icon: troubleshoot
 ---
@@ -91,12 +92,13 @@ metadata:
     trace: "true"
 spec:
   http:
-    - url: https://httpbin.demo.aws.flanksource.com/headers
+    - name: headers
+      url: https://httpbin.flanksource.com/headers
 ```
 
 which results in an output similar to the below:
 
-![](/img/trace-screenshot.png)
+![Terminal output of a canary-checker run showing the HTTP request, TLS details, response headers, and body](/img/trace-screenshot.png)
 
 :::danger Sensitive Data & Excessive Logging
 Trace level logging returns the HTTP response body which may contain sensitive data (The authorization headers are sanitized)

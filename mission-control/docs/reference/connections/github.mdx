@@ -1,22 +1,21 @@
 ---
 title: GitHub
-description: Connect to GitHub for repository access, issue management, and workflow automation
+description: Connect to GitHub for config scraping, repository access, and pull requests
 sidebar_custom_props:
   icon: github
 ---
 
-GitHub connections enable integration with GitHub repositories and APIs for GitOps workflows, issue management, and pull request automation.
+GitHub connections enable integration with GitHub repositories and APIs for config scraping, GitOps workflows, and pull request automation.
 
 ## Used By
 
 - [GitHub Config Scraper](/docs/guide/config-db/scrapers/github) - Scrape GitHub resource configurations
-- [GitHub Action](/docs/guide/playbooks/actions/github) - Create issues and pull requests
 - [GitOps Action](/docs/guide/playbooks/actions/gitops) - Commit changes to repositories
 
 <Fields rows={[
-  {field: "url", description: "GitHub API URL (defaults to https://api.github.com)", scheme: "string"},
-  {field: "personalAccessToken", description: "GitHub personal access token for authentication", scheme: "EnvVar", required: true}
-]} />
+  {field: "personalAccessToken", scheme: "EnvVar", required: true, description: "GitHub personal access token"},
+  {field: "url", scheme: "string", description: "Git repository URL, for features that load files from the connection. It doesn't change the GitHub API address"},
+]}/>
 
 ## Examples
 
@@ -34,27 +33,6 @@ spec:
       valueFrom:
         secretKeyRef:
           name: github-credentials
-          key: token
-```
-
-</div>
-</details>
-
-<details summary="GitHub Enterprise">
-<div>
-
-```yaml title="github-enterprise.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Connection
-metadata:
-  name: github-enterprise
-spec:
-  github:
-    url: https://github.mycompany.com/api/v3
-    personalAccessToken:
-      valueFrom:
-        secretKeyRef:
-          name: github-enterprise-credentials
           key: token
 ```
 

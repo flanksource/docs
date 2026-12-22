@@ -1,5 +1,6 @@
 ---
 title: "What's New"
+description: Monthly list of new features, fixes, and improvements in Mission Control and its components.
 hide_title: true
 ---
 
@@ -8,6 +9,7 @@ hide_title: true
 ## March 2026
 
 ### Features
+
 - **Playbooks**: Scheduled playbook execution support
 - **Playbooks**: Scoped impersonation for playbook runs
 - **API**: Facet connection type and rendering support
@@ -26,6 +28,7 @@ hide_title: true
 - **Duty**: Case insensitive resource selector search
 
 ### Fixes
+
 - **Kubernetes**: Use dynamic informer factory to support CRD watches
 - **CloudTrail**: Add adaptive retry
 - **Notifications**: Add SMTP context to shoutrrr send errors
@@ -39,11 +42,13 @@ hide_title: true
 - **Duty**: Remove custom JSON marshaler from HTTPConnection
 
 ### Improvements
+
 - **Views**: Add config_access_summary views
 
 ## February 2026
 
 ### Features
+
 - **Playbooks**: Scrub secret params from action output
 - **Playbooks**: Template HTTP method and headers in actions
 - **Connections**: Add Elasticsearch/Redis CRD types, align AWS/GCP/HTTP with duty
@@ -65,6 +70,7 @@ hide_title: true
 - **Canary Checker**: ARM matrix build with container self-tests
 
 ### Fixes
+
 - **Playbooks**: Keep playbook notification body authoritative
 - **Playbooks**: Add connection permission checks to log actions
 - **Playbooks**: Record CRD validation failures in status
@@ -82,5 +88,6 @@ hide_title: true
 - **Canary Checker**: Improve error output in canary-checker run
 
 ### Improvements
+
 - **Duty**: Connection merge headers instead of replacing on override
 - **Duty**: Ordered playbook actions by scheduled_time

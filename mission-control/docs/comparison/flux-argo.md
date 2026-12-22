@@ -1,3 +1,7 @@
+---
+description: How Mission Control compares with Flux and Argo on reconciliation, updates, health checks, and drift detection.
+---
+
 ## DesiredState Store
 
 ## Reconciliation

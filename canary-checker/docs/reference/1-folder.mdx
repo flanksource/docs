@@ -23,7 +23,7 @@ The Folder check verifies folder contents by size, age, and count. Folder-based 
 <HealthCheck name="folder" edition="standard" rows={[
   {
     field: 'path',
-    description: "Local path or remote folder path. Supported remote paths are `smb://`, UNC paths, `s3://`, and `gcs://`. For SFTP, set `sftpConnection` and use the remote path.",
+    description: "Local path or remote folder path. Supported remote paths are UNC paths for SMB (`\\\\server\\share\\folder`), `s3://`, and `gcs://`. For SFTP, set `sftpConnection` and use the remote path.",
     required: true
   },
   {
@@ -170,7 +170,14 @@ The following fields are available in `test`, `display`, and `transform` [expres
 
 ### SMB
 
-<Fields connection="smb" />
+<Fields rows={[
+  {field: "username", scheme: "EnvVar", description: "Username. For domain authentication, use the `username@domain` format"},
+  {field: "password", scheme: "EnvVar", description: "Password"},
+  {field: "connection", scheme: "Connection", description: "Connection that supplies the username, password, and port"},
+  {field: "port", scheme: "int", description: "Server port. Defaults to 445"},
+]}/>
+
+The check takes the server and share names from `path`.
 
 <div className="mt-5"/>
 <details summary="SMB / CIFS" >

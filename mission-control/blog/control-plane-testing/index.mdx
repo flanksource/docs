@@ -23,7 +23,7 @@ Kubernetes simplifies deployment, but with it comes a labyrinth of potential iss
 For example, consider deploying a stateful PostgreSQL database via Flux on AWS. Problems could arise, including:
 
 
-<Screenshot img="/img/chart-test-pyramid.svg" size="550px" shadow={false} />
+<Screenshot img="/img/chart-test-pyramid.svg" size="550px" shadow={false} alt="Test pyramid with Chart at the top, API / Operator in the middle, and Runtime at the base" />
 
 
 * Tools like `helm template` and `helm lint` can validate chart rendering and syntax, but they don't guarantee compatibility with a specific Kubernetes version or the operators running on the cluster.
@@ -153,19 +153,21 @@ To follow this tutorial, you need:
         kind: Canary
         #...
         spec:
-        kubernetesResource:
-            - #...
-            checks:
+          kubernetesResource:
+            - name: helm-release-postgres-check
+              resources:
+                - #...
+              checks:
                 - postgres:
                     - name: postgres schemas check
-                    url: "postgres://$(username):$(password)@postgresql.default.svc:5432/exampledb?sslmode=disable"
-                    username:
+                      url: "postgres://$(username):$(password)@postgresql.default.svc:5432/exampledb?sslmode=disable"
+                      username:
                         value: admin
-                    password:
+                      password:
                         value: qwerty123
-                    # Since we just want to check if database is responding,
-                    # a SELECT 1 query should suffice
-                    query: SELECT 1
+                      # Since we just want to check if database is responding,
+                      # a SELECT 1 query should suffice
+                      query: SELECT 1
         ```
 
         :::warning Accessing variables

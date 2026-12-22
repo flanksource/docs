@@ -57,6 +57,7 @@ Consider a file containing:
   },
   "changes": [
     {
+      "external_change_id": "A123-color-2025-01-01",
       "change_type": "drive",
       "summary": "car color changed to blue",
       "created_at": "2025-01-01T10:00:00Z"
@@ -65,7 +66,7 @@ Consider a file containing:
   "access_logs": [
     {
       "user": "user-123",
-      "created_at": "2025-01-01"
+      "created_at": "2025-01-01T00:00:00Z"
     }
   ]
 }
@@ -99,17 +100,17 @@ And records the change event separately on that config item.
 
 ### Change Schema
 
-| Field                | Description                             | Scheme               |
-| -------------------- | --------------------------------------- | -------------------- |
-| `change_type`        | Type of the change                      | `string`             |
-| `action`             | Action of the change                    | `delete` or `ignore` |
-| `summary`            | Summary of the change                   | `string`             |
-| `severity`           | Severity of the change                  | `string`             |
-| `source`             | Source of the change                    | `string`             |
-| `created_at`         | Creation time of the change             | `time.Time`          |
-| `created_by`         | User who created the change             | `string`             |
-| `external_change_id` | ID of the change in the external system | `string`             |
-| `external_id`        | ID of the change                        | `string`             |
-| `details`            | Additional details                      | `map[string]any`     |
-| `diff`               | Diff of the change                      | `string`             |
-| `patches`            | Patches of the change                   | `string`             |
+| Field                | Description                                               | Scheme               |
+| -------------------- | --------------------------------------------------------- | -------------------- |
+| `change_type`        | Type of the change                                        | `string`             |
+| `action`             | Action of the change                                      | `delete` or `ignore` |
+| `summary`            | Summary of the change                                     | `string`             |
+| `severity`           | Severity of the change                                    | `string`             |
+| `source`             | Source of the change                                      | `string`             |
+| `created_at`         | Creation time of the change                               | `time.Time`          |
+| `created_by`         | User who created the change                               | `string`             |
+| `external_change_id` | ID of the change in the external system. Required         | `string`             |
+| `external_id`        | External ID of the config item that the change belongs to | `string`             |
+| `details`            | Additional details                                        | `map[string]any`     |
+| `diff`               | Diff of the change                                        | `string`             |
+| `patches`            | Patches of the change                                     | `string`             |

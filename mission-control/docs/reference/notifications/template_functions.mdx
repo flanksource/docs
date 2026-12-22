@@ -51,30 +51,23 @@ slackHealthEmoji(health): string
 
 ### slackSectionLabels
 
-Formats the given set of labels into fields of a <a href="https://api.slack.com/reference/block-kit/blocks#section">slack section block</a>
+Formats the tags and labels of a resource into the fields of a <a href="https://api.slack.com/reference/block-kit/blocks#section">slack section block</a>. A section holds up to 10 fields.
 
 Syntax:
 
 ```js
-slackSectionLabels(map[string]any): SlackSection
+slackSectionLabels(resource): string
 ```
 
-Example:
+Example, for a config item tagged `namespace=default` and `cluster=staging`:
 
 ```js
-slackSectionLabels(map[string]any{
-	"namespace": "default",
-	"cluster": "staging",
-})
+slackSectionLabels(.config)
 ```
 
 ```json
 {
 	"type": "section",
-	"text": {
-		"type": "mrkdwn",
-		"text": "*Labels*"
-	},
 	"fields": [
 		{
 			"type": "mrkdwn",
@@ -125,7 +118,7 @@ slackSectionTextFieldMD(text: string): string
 Example:
 
 ```js
-slackSectionTextFieldPlain("alert-manager")
+slackSectionTextFieldMD("alert-manager")
 ```
 
 ```json
@@ -172,7 +165,7 @@ slackSectionTextPlain(text: string): string
 Example:
 
 ```js
-slackSectionTextMD("alert-manager")
+slackSectionTextPlain("alert-manager")
 ```
 
 ```json
@@ -186,12 +179,12 @@ slackSectionTextMD("alert-manager")
 ```
 
 ### SlackURLAction
-Creates a Slack action block with a URL button
+Creates a Slack action block with URL buttons. Pass a name and a URL for each button.
 
 Syntax:
 
 ```js
-slackURLAction(name: string, url: string): string
+slackURLAction(name: string, url: string, ...): string
 ```
 
 Example:
@@ -212,7 +205,8 @@ slackURLAction("Grafana", "https://grafana.com")
 				"emoji": true
 			},
 			"url": "https://grafana.com",
-			"action_id": "Grafana"
+			"action_id": "Grafana",
+			"style": "primary"
 		}
 	]
 }

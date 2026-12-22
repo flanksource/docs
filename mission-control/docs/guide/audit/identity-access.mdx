@@ -24,6 +24,7 @@ spec:
   schedule: "@every 1h"
   azure:
     - connection: connection://mc/entra
+      subscriptionID: 00000000-0000-0000-0000-000000000000
       include:
         - entra
         - appRoles
@@ -70,7 +71,7 @@ spec:
 
 ## AWS IAM
 
-Mission Control pulls AWS IAM users, roles, policies, and their attachments into its unified catalog. This provides a clear audit trail of permissions granted within your AWS environments, helping to enforce least privilege and identify over-provisioning.
+Mission Control pulls AWS IAM users, roles, groups, and instance profiles into its unified catalog. This provides a clear audit trail of permissions granted within your AWS environments, helping to enforce least privilege and identify over-provisioning.
 
 Scrape IAM resources using the [AWS scraper](/docs/guide/config-db/scrapers/aws) with `compliance: true` to also pull compliance metadata from Trusted Advisor and Security Hub:
 
@@ -86,10 +87,10 @@ spec:
     - connection: connection://aws/prod
       compliance: true
       include:
-        - IAMUser
-        - IAMRole
-        - IAMPolicy
-        - IAMGroup
+        - User
+        - Roles
+        - Groups
+        - Profiles
 ```
 
 ## Kubernetes RBAC
@@ -137,7 +138,7 @@ spec:
       type: Postgres::Role
       id: $.rolname
       name: $.rolname
-      items: |
+      query: |
         SELECT rolname, rolsuper, rolinherit, rolcreaterole,
                rolcreatedb, rolcanlogin, rolreplication, rolvaliduntil
         FROM pg_roles ORDER BY rolname

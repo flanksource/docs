@@ -155,7 +155,7 @@ spec:
       test:
         expr: results.exitCode == 0 && results.stdout.contains('no errors were found')
       display:
-        expr: results.stdout.contains('no errors were found') ? 'No errors found' : results.stdout
+        expr: "results.stdout.contains('no errors were found') ? 'No errors found' : results.stdout"
 ```
 
 This example:

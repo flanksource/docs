@@ -21,12 +21,14 @@ Mission Control integrates with SMTP servers to send email notifications.
 - Send email alerts when health checks fail or configs change
 - Notify teams of incidents and infrastructure changes
 - Route notifications to different recipients based on severity
-- Use HTML or plain text email formatting
+- Write the message in Markdown, which Mission Control sends as HTML
 - Integrate with any SMTP provider (Gmail, SendGrid, AWS SES, etc.)
 
 Send email notifications via SMTP.
 
 ### Basic Email Notification
+
+Set `to.email` to one address. Mission Control sends the message through the system SMTP server, which is the connection named `system` of type email, or the `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASSWORD` environment variables.
 
 ```yaml title="email-notification.yaml"
 apiVersion: mission-control.flanksource.com/v1
@@ -37,23 +39,36 @@ spec:
   events:
     - check.failed
   to:
-    email:
-      host: smtp.example.com
-      port: 587
-      username:
-        valueFrom:
-          secretKeyRef:
-            name: smtp-credentials
-            key: username
-      password:
-        valueFrom:
-          secretKeyRef:
-            name: smtp-credentials
-            key: password
-      fromAddress: alerts@example.com
-      fromName: Mission Control
-      toAddresses:
-        - ops-team@example.com
+    email: ops-team@example.com
+```
+
+### SMTP Connection
+
+To use a specific SMTP server, create a connection, and then reference it from `to.connection`.
+
+```yaml title="email-connection.yaml"
+apiVersion: mission-control.flanksource.com/v1
+kind: Connection
+metadata:
+  name: corporate
+spec:
+  smtp:
+    host: smtp.example.com
+    port: 587
+    username:
+      valueFrom:
+        secretKeyRef:
+          name: smtp-credentials
+          key: username
+    password:
+      valueFrom:
+        secretKeyRef:
+          name: smtp-credentials
+          key: password
+    fromAddress: alerts@example.com
+    fromName: Mission Control
+    toAddresses:
+      - ops-team@example.com
 ```
 
 <details summary="Using Connection Reference">
@@ -66,11 +81,11 @@ metadata:
 spec:
   events:
     - incident.created
-    - incident.resolved
+    - incident.status.resolved
   to:
-    connection: connection://smtp/corporate
+    connection: connection://default/corporate
   title: "[{{.incident.severity}}] {{.incident.title}}"
-  body: |
+  template: |
     Incident: {{.incident.title}}
     Severity: {{.incident.severity}}
     Status: {{.incident.status}}
@@ -91,11 +106,9 @@ spec:
     - check.failed
   filter: check.severity == "critical"
   to:
-    email:
-      connection: connection://smtp/alerts
-      toAddresses:
-        - oncall@example.com
-        - management@example.com
+    connection: connection://default/corporate
+    properties:
+      to: oncall@example.com,management@example.com
   title: "CRITICAL: {{.check.name}} Failed"
 ---
 apiVersion: mission-control.flanksource.com/v1
@@ -107,10 +120,9 @@ spec:
     - check.failed
   filter: check.severity == "warning"
   to:
-    email:
-      connection: connection://smtp/alerts
-      toAddresses:
-        - engineering@example.com
+    connection: connection://default/corporate
+    properties:
+      to: engineering@example.com
 ```
 </details>
 
@@ -118,31 +130,29 @@ spec:
 
 ```yaml title="email-gmail.yaml"
 apiVersion: mission-control.flanksource.com/v1
-kind: Notification
+kind: Connection
 metadata:
-  name: gmail-alerts
+  name: gmail
 spec:
-  events:
-    - check.failed
-  to:
-    email:
-      host: smtp.gmail.com
-      port: 587
-      encryption: ExplicitTLS
-      auth: Plain
-      username:
-        valueFrom:
-          secretKeyRef:
-            name: gmail-credentials
-            key: email
-      password:
-        valueFrom:
-          secretKeyRef:
-            name: gmail-credentials
-            key: app-password  # Use App Password, not regular password
-      fromAddress: alerts@yourcompany.com
-      toAddresses:
-        - team@example.com
+  smtp:
+    host: smtp.gmail.com
+    port: 587
+    encryption: ExplicitTLS
+    auth: plain
+    username:
+      valueFrom:
+        secretKeyRef:
+          name: gmail-credentials
+          key: email
+    password:
+      valueFrom:
+        secretKeyRef:
+          name: gmail-credentials
+          key: app-password  # Use App Password, not regular password
+    fromAddress: alerts@yourcompany.com
+    fromName: Mission Control
+    toAddresses:
+      - team@example.com
 ```
 </details>
 
@@ -150,49 +160,50 @@ spec:
 
 ```yaml title="email-ses.yaml"
 apiVersion: mission-control.flanksource.com/v1
-kind: Notification
+kind: Connection
 metadata:
-  name: ses-alerts
+  name: ses
 spec:
-  events:
-    - check.failed
-  to:
-    email:
-      host: email-smtp.us-east-1.amazonaws.com
-      port: 587
-      encryption: ExplicitTLS
-      username:
-        valueFrom:
-          secretKeyRef:
-            name: ses-credentials
-            key: smtp-username
-      password:
-        valueFrom:
-          secretKeyRef:
-            name: ses-credentials
-            key: smtp-password
-      fromAddress: noreply@verified-domain.com
-      toAddresses:
-        - alerts@example.com
+  smtp:
+    host: email-smtp.us-east-1.amazonaws.com
+    port: 587
+    encryption: ExplicitTLS
+    username:
+      valueFrom:
+        secretKeyRef:
+          name: ses-credentials
+          key: smtp-username
+    password:
+      valueFrom:
+        secretKeyRef:
+          name: ses-credentials
+          key: smtp-password
+    fromAddress: noreply@verified-domain.com
+    fromName: Mission Control
+    toAddresses:
+      - alerts@example.com
 ```
 </details>
 
 ## Configuration Options
 
+These fields go in `spec.smtp` of a connection.
+
 | Field | Description | Default |
 |-------|-------------|---------|
 | `host` | SMTP server hostname | Required |
 | `port` | SMTP server port | `587` |
-| `username` | SMTP authentication username | Required |
-| `password` | SMTP authentication password | Required |
+| `username` | SMTP authentication username | Optional |
+| `password` | SMTP authentication password | Optional |
 | `fromAddress` | Sender email address | Required |
-| `fromName` | Sender display name | Optional |
-| `toAddresses` | List of recipient email addresses | Required |
-| `subject` | Email subject (supports templates) | Optional |
+| `fromName` | Sender display name | Required |
+| `toAddresses` | List of recipient email addresses. A notification can override it with `to.properties.to`. | Optional |
 | `encryption` | TLS mode: `None`, `ExplicitTLS`, `ImplicitTLS`, `Auto` | `Auto` |
-| `auth` | Auth method: `None`, `Plain`, `CRAMMD5`, `OAuth2` | `Plain` |
+| `auth` | Auth method: `none`, `plain`, `oauth2` | `plain` |
 | `insecureTLS` | Skip TLS certificate verification | `false` |
 | `headers` | Custom email headers | Optional |
+
+The email subject is the `spec.title` of the notification.
 
 ## Encryption Modes
 

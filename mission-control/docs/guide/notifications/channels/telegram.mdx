@@ -10,7 +10,7 @@ Telegram messages are sent with `parseMode=MarkdownV2`
 
 
 :::info URL Format
-    telegram://__`token`__@telegram?chats=__`channel-1`__[,__`chat-id-1`__,...][&notification=no[&preview=false][&parseMode=html]
+    telegram://__`token`__@telegram?chats=__`channel-1`__[,__`chat-id-1`__,...][&notification=no][&preview=false]
 :::
 
 import Fields from '@site/src/components/Fields';
@@ -34,14 +34,8 @@ import Fields from '@site/src/components/Fields';
     },
     {
         "field": "parseMode",
-        "description": "How the text Message should be parsed",
-        "default": "MarkdownV2",
-        "enum": [
-            "None",
-            "Markdown",
-            "HTML",
-            "MarkdownV2"
-        ]
+        "description": "Mission Control always sends `MarkdownV2`, whatever you set",
+        "default": "MarkdownV2"
     },
     {
         "field": "preview",

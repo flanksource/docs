@@ -1,5 +1,6 @@
 ---
 title: Duration
+description: Reference for the duration view panel, which shows nanosecond values as readable durations such as 2h 30m.
 sidebar_custom_props:
   icon: mdi:timer-outline
 ---

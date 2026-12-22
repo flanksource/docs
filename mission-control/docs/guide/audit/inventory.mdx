@@ -29,15 +29,15 @@ spec:
         maxAge: 7d
       include:
         - EC2Instance
-        - RDSInstance
+        - RDS
         - S3Bucket
         - SecurityGroup
         - Subnet
         - VPC
-        - EBSVolume
-        - ELB
-        - IAMUser
-        - IAMRole
+        - EBS
+        - LoadBalancer
+        - User
+        - Roles
         - Lambda
 ```
 
@@ -93,7 +93,7 @@ spec:
       type: Postgres::Database
       id: $.datname
       name: $.datname
-      items: |
+      query: |
         SELECT datname, pg_database_size(datname) as size_bytes,
                datcollate as collation, datconnlimit as connection_limit
         FROM pg_database WHERE datistemplate = false ORDER BY datname

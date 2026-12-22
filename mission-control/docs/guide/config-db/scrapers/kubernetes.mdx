@@ -127,7 +127,7 @@ spec:
 
 | Field              | Description                                                                                | Scheme                                  | Required |
 | ------------------ | ------------------------------------------------------------------------------------------ | --------------------------------------- | -------- |
-| `exclusions`       | A list of keywords used to exclude event objects based on the reason                       | `[]string`                              |          |
+| `exclusions`       | Events to drop, matched by the `name`, `namespace` or `reason` lists                       | `object`                                |          |
 | `severityKeywords` | Specify keywords used to identify the severity of the Kubernetes Event based on the reason | [`SeverityKeywords`](#severitykeywords) |          |
 
 #### SeverityKeywords
@@ -154,7 +154,7 @@ kubernetes:
     watch:
       - apiVersion: v1
         kind: Pod
-      - apiVersion: apps
+      - apiVersion: apps/v1
         kind: Deployment
       - apiVersion: batch/v1
         kind: CronJob
@@ -188,6 +188,7 @@ The following resource types are "watched" by default.
 | `batch/v1` | `CronJob`     |
 | `batch/v1` | `Job`         |
 | `v1`       | `Node`        |
+| `v1`       | `Event`       |
 | `v1`       | `Pod`         |
 
 ### Relationships
@@ -195,7 +196,7 @@ The following resource types are "watched" by default.
 You can create relationships between kubernetes objects on the basis of kind, name & namespace.
 
 :::info
-[Relationships](../concepts/relationships) can also be defined under `transform.relationships`, however defining them under `kubernetes.relationships` is simpler with specific support for `kind`, `name` and `namespace` fields.
+[Relationships](../concepts/relationships) can also be defined under `transform.relationship`, however defining them under `kubernetes.relationships` is simpler with specific support for `kind`, `name` and `namespace` fields.
 :::
 
 ```yaml title="kubernetes-relationship.yaml"
@@ -250,17 +251,17 @@ excludes certain kubernetes objects from being scraped
 <Fields
   rows={[
     {
-      field: 'names',
+      field: 'name',
       description: 'names of kubernetes objects to exclude',
       type: 'string[]'
     },
     {
-      field: 'kinds',
+      field: 'kind',
       description: 'kinds of kubernetes objects to exclude',
       type: 'string[]'
     },
     {
-      field: 'namespaces',
+      field: 'namespace',
       description: 'namespaces of kubernetes objects to exclude',
       type: 'string[]'
     },
@@ -325,7 +326,7 @@ apiVersion: v1
 kind: Secret
 metadata:
   annotations:
-    config-db.flanksource.com/ignore: true
+    config-db.flanksource.com/ignore: 'true'
   name: slack
   namespace: default
 type: Opaque
@@ -359,7 +360,6 @@ apiVersion: configs.flanksource.com/v1
 kind: ScrapeConfig
 metadata:
   name: aws-scraper
-spec:
 spec:
   schedule: '@every 5h'
   kubernetes:
@@ -396,7 +396,6 @@ apiVersion: configs.flanksource.com/v1
 kind: ScrapeConfig
 metadata:
   name: aws-scraper
-spec:
 spec:
   schedule: '@every 5h'
   kubernetes:

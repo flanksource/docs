@@ -16,35 +16,32 @@ HTTP connections enable integration with any HTTP/HTTPS endpoint for API access,
 
 ## Schema
 
-| Field        | Description                                            | Scheme                                         | Required |
-|--------------|--------------------------------------------------------|------------------------------------------------|----------|
-| `url`        | Base URL for the HTTP endpoint                         | string                                         | `true`   |
-| `username`   | Username for basic authentication                       | <CommonLink to="secrets">_EnvVar_</CommonLink> |          |
-| `password`   | Password for basic authentication                       | <CommonLink to="secrets">_EnvVar_</CommonLink> |          |
-| `oauth`      | OAuth 2.0 client credentials configuration              | [OAuth](#oauth)                                |          |
-| `bearer`     | Bearer token for authentication                         | <CommonLink to="secrets">_EnvVar_</CommonLink> |          |
-| `tls`        | TLS/SSL configuration for client certificates           | [TLS](#tls)                                    |          |
-| `connection` | Reference to an existing connection                     | string                                         |          |
+A `Connection` resource accepts these fields under `spec.http`:
+
+| Field         | Description                               | Scheme                                                  | Required |
+|---------------|-------------------------------------------|---------------------------------------------------------|----------|
+| `url`         | Base URL for the HTTP endpoint            | string                                                  | `true`   |
+| `username`    | Username for basic authentication         | <CommonLink to="secrets">_EnvVar_</CommonLink>          |          |
+| `password`    | Password for basic authentication         | <CommonLink to="secrets">_EnvVar_</CommonLink>          |          |
+| `bearer`      | Bearer token for authentication           | <CommonLink to="secrets">_EnvVar_</CommonLink>          |          |
+| `oauth`       | OAuth 2.0 client credentials              | [OAuth](#oauth)                                         |          |
+| `headers`     | HTTP headers to send with each request    | [[]EnvVar](/docs/reference/env-var)                     |          |
+| `awsSigV4`    | AWS Signature Version 4 request signing   | [AWS fields](./aws) and `service`                       |          |
+| `insecureTLS` | Skip TLS certificate verification         | bool                                                    |          |
 
 ### OAuth
 
-| Field          | Description                          | Scheme                                         | Required |
-|----------------|--------------------------------------|------------------------------------------------|----------|
-| `tokenURL`     | OAuth token endpoint URL              | string                                         | `true`   |
-| `clientID`     | OAuth client ID                       | <CommonLink to="secrets">_EnvVar_</CommonLink> | `true`   |
-| `clientSecret` | OAuth client secret                   | <CommonLink to="secrets">_EnvVar_</CommonLink> | `true`   |
-| `scopes`       | OAuth scopes to request               | []string                                       |          |
-| `params`       | Additional parameters for token request| map[string]string                              |          |
+| Field          | Description                             | Scheme                                         | Required |
+|----------------|-----------------------------------------|------------------------------------------------|----------|
+| `tokenURL`     | OAuth token endpoint URL                | string                                         | `true`   |
+| `clientID`     | OAuth client ID                         | <CommonLink to="secrets">_EnvVar_</CommonLink> | `true`   |
+| `clientSecret` | OAuth client secret                     | <CommonLink to="secrets">_EnvVar_</CommonLink> | `true`   |
+| `scope`        | OAuth scopes to request                 | []string                                       |          |
+| `params`       | Additional parameters for token request | map[string]string                              |          |
 
 ### TLS
 
-| Field                | Description                                                                     | Scheme                                         |
-|----------------------|---------------------------------------------------------------------------------|------------------------------------------------|
-| `key`                | PEM encoded client private key                                                  | <CommonLink to="secrets">_EnvVar_</CommonLink> |
-| `ca`                 | PEM encoded certificate of the CA to verify the server certificate              | <CommonLink to="secrets">_EnvVar_</CommonLink> |
-| `cert`               | PEM encoded client certificate                                                  | <CommonLink to="secrets">_EnvVar_</CommonLink> |
-| `insecureSkipVerify` | Skip TLS certificate verification (not recommended for production)              | bool                                           |
-| `handshakeTimeout`   | TLS handshake timeout (default: 10 seconds)                                     | time.Duration                                  |
+The resource accepts `tls.ca`, `tls.cert`, and `tls.key`, but Mission Control doesn't apply them when you use the connection. To use a custom CA or a client certificate, set the TLS fields on the check, scraper, or action that makes the request. To skip certificate verification, set `insecureTLS` on the connection.
 
 ## Authentication Methods
 
@@ -106,35 +103,7 @@ spec:
           secretKeyRef:
             name: oauth-credentials
             key: client-secret
-      scopes:
+      scope:
         - read
         - write
-```
-
-### Mutual TLS (mTLS)
-
-```yaml title="mtls.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Connection
-metadata:
-  name: api-mtls
-spec:
-  http:
-    url: https://secure-api.example.com
-    tls:
-      cert:
-        valueFrom:
-          secretKeyRef:
-            name: mtls-certs
-            key: client.crt
-      key:
-        valueFrom:
-          secretKeyRef:
-            name: mtls-certs
-            key: client.key
-      ca:
-        valueFrom:
-          secretKeyRef:
-            name: mtls-certs
-            key: ca.crt
 ```

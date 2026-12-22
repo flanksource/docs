@@ -10,11 +10,15 @@ Azure connections enable integration with Microsoft Azure for health checks, con
 ## Used By
 
 - [Azure Config Scraper](/docs/guide/config-db/scrapers/azure) - Scrape Azure resource configurations
-- [Azure Blob Health Check](/docs/reference/canary-checker) - Check Azure Blob Storage
-- [Azure DevOps Pipeline](/docs/guide/playbooks/actions/azure_devops_pipeline) - Trigger pipelines
 - [Playbook Actions](/docs/guide/playbooks/actions) - Execute Azure-related automation
 
-<Fields connection="azure"/>
+A `Connection` resource accepts these fields under `spec.azure`:
+
+<Fields rows={[
+  {field: "clientID", scheme: "EnvVar", required: true, description: "Application (client) ID of the service principal"},
+  {field: "tenantID", scheme: "EnvVar", required: true, description: "Microsoft Entra tenant ID"},
+  {field: "clientSecret", scheme: "EnvVar", description: "Client secret of the service principal"},
+]}/>
 
 ## Authentication
 
@@ -45,36 +49,8 @@ spec:
         secretKeyRef:
           name: azure-credentials
           key: AZURE_CLIENT_SECRET
-    tenantID: your-tenant-id
-```
-
-</div>
-</details>
-
-<details summary="With Subscription ID">
-<div>
-
-Include subscription for resource access:
-
-```yaml title="azure-with-subscription.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Connection
-metadata:
-  name: azure-subscription
-spec:
-  azure:
-    clientID:
-      valueFrom:
-        secretKeyRef:
-          name: azure-credentials
-          key: AZURE_CLIENT_ID
-    clientSecret:
-      valueFrom:
-        secretKeyRef:
-          name: azure-credentials
-          key: AZURE_CLIENT_SECRET
-    tenantID: your-tenant-id
-    subscriptionID: your-subscription-id
+    tenantID:
+      value: your-tenant-id
 ```
 
 </div>

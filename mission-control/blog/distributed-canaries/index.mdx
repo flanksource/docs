@@ -63,8 +63,8 @@ Say you have a Helm chart for your `payment-service`. You'd add a canary templat
 apiVersion: canaries.flanksource.com/v1
 kind: Canary
 metadata:
-  name: {{ .Release.Name }}-health
-  namespace: {{ .Release.Namespace }}
+  name: "{{ .Release.Name }}-health"
+  namespace: "{{ .Release.Namespace }}"
 spec:
   schedule: "@every 1m"
   http:
@@ -98,16 +98,16 @@ The nice thing about this approach is that each canary can be customized per env
 ```yaml title="values-eu-west.yaml"
 canary:
   schedule: "@every 30s"
-  maxResponseTime: 200  # Stricter for EU
+  thresholdMillis: 200  # Stricter for EU
 ```
 
 ```yaml title="values-ap-south.yaml"
 canary:
   schedule: "@every 2m"
-  maxResponseTime: 800  # More lenient for AP
+  thresholdMillis: 800  # More lenient for AP
 ```
 
-This gives you per-cluster tuning that's version-controlled right alongside your deployment config.
+Reference these values in the template, for example `thresholdMillis: {{ .Values.canary.thresholdMillis }}`. This gives you per-cluster tuning that's version-controlled right alongside your deployment config.
 
 ## Approach 2: Agent Selector
 
@@ -178,7 +178,7 @@ spec:
     - name: payment-api
       url: http://payment-service.payments.svc.cluster.local:8080/health
       responseCodes: [200]
-      maxResponseTime: 500
+      thresholdMillis: 500
       test:
         expr: json.status == 'healthy' && json.database == 'connected'
   agentSelector:
@@ -191,13 +191,7 @@ Apply this to your central Mission Control instance:
 kubectl apply -f distributed-service-check.yaml
 ```
 
-Within a few minutes, you should see derived canaries created for each agent. You can verify this in the Mission Control UI, or by checking the canaries list:
-
-```bash
-kubectl get canaries -A
-```
-
-You'll see the original canary plus one derived canary per matched agent.
+Within a few minutes, you should see derived canaries created for each agent in the Mission Control UI. Derived canaries exist only in the Mission Control database, so `kubectl get canaries` lists only the original.
 
 ## When to Use Which
 
@@ -274,7 +268,7 @@ spec:
     - name: stripe-health
       url: https://api.stripe.com/v1/health
       responseCodes: [200]
-      maxResponseTime: 1000
+      thresholdMillis: 1000
   agentSelector:
     - "*"
 ```
@@ -316,7 +310,8 @@ Then expand:
 
 ```yaml
 agentSelector:
-  - "us-*-prod"  # All US production
+  - "us-east-prod"
+  - "us-west-prod" # A * works only at the start or end of a pattern
 ```
 
 And finally:
@@ -346,7 +341,7 @@ This means:
 
 **Agent names matter.** Pick a naming convention early and stick to it. Something like `{region}-{environment}` works well.
 
-**The parent canary doesn't run locally.** If you have an `agentSelector`, the canary only runs on the matched agents, not on the server where you applied it unless `local` is specified.
+**The parent canary doesn't run locally.** If you have an `agentSelector`, the canary only runs on the matched agents, not on the server where you applied it.
 
 **Results are aggregated.** In the UI, you'll see results from all agents. This gives you a single view of service health across all locations.
 

@@ -82,7 +82,7 @@ spec:
     - name: payment-gateway
       url: https://api.payment-provider.com/health
       responseCodes: [200]
-      maxResponseTime: 500
+      thresholdMillis: 500
   agentSelector:
     - 'eu-*' # All EU agents
     - 'us-*' # All US agents

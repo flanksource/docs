@@ -11,7 +11,7 @@ import { CapabilityBadges, CapabilityBadge, CapabilityHeading } from '@site/../c
   <CapabilityBadge type="playbook" />
 </CapabilityBadges>
 
-Mission Control integrates with Grafana Loki to query and stream logs in playbooks.
+Mission Control integrates with Grafana Loki to query logs in playbooks.
 
 ---
 
@@ -19,7 +19,7 @@ Mission Control integrates with Grafana Loki to query and stream logs in playboo
 
 **Use cases:**
 - Query logs using LogQL for incident investigation
-- Stream real-time logs from pods and applications
+- Fetch recent logs from pods and applications
 - Correlate log entries with health check failures
 - Include log context in playbook diagnostics
 - Search across multiple log sources and labels
@@ -36,8 +36,8 @@ metadata:
 spec:
   on:
     canary:
-      - name: api-health
-        failed: true
+      - event: failed
+        filter: check.name == 'api-health'
   actions:
     - name: fetch-error-logs
       logs:
@@ -45,7 +45,7 @@ spec:
           url: http://loki:3100
           query: '{namespace="production", app="api"} |= "error"'
           since: 15m
-          limit: 100
+          limit: "100"
 ```
 
 <details summary="Query with Authentication">
@@ -86,9 +86,8 @@ metadata:
 spec:
   on:
     config:
-      - types:
-          - Kubernetes::Pod
-        filter: config.status.phase == "Failed"
+      - event: unhealthy
+        filter: config.type == 'Kubernetes::Pod' && config.config.status.phase == "Failed"
   actions:
     - name: get-pod-logs
       logs:
@@ -96,28 +95,7 @@ spec:
           url: http://loki:3100
           query: '{namespace="{{.config.config.metadata.namespace}}", pod="{{.config.name}}"}'
           since: 30m
-          limit: 500
-```
-</details>
-
-<details summary="Stream Logs">
-
-Stream logs in real-time for live debugging:
-
-```yaml title="loki-stream-playbook.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Playbook
-metadata:
-  name: stream-logs
-spec:
-  actions:
-    - name: tail-logs
-      logs:
-        loki:
-          url: http://loki:3100
-          query: '{app="my-service"} |= "error"'
-          stream: true
-          limit: 50
+          limit: "500"
 ```
 </details>
 
@@ -131,7 +109,6 @@ spec:
 | `query` | LogQL query string | Required |
 | `since` | Duration to look back (e.g., `15m`, `1h`, `24h`) | `1h` |
 | `limit` | Maximum number of log entries | `100` |
-| `stream` | Enable real-time streaming via WebSocket | `false` |
 | `direction` | Query direction (`forward` or `backward`) | `backward` |
 
 ## LogQL Query Examples

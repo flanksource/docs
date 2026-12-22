@@ -21,13 +21,13 @@ metadata:
   name: http-basic-auth
 spec:
   http:
-    - endpoint: https://httpbin.org/basic-auth/hello/world
+    - name: basic-auth
+      url: https://httpbin.org/basic-auth/hello/world
       responseCodes: [200]
-      authentication:
-        username:
-          value: hello
-        password:
-          value: world
+      username:
+        value: hello
+      password:
+        value: world
 ```
 
 ### Kubernetes Configmaps
@@ -45,19 +45,19 @@ metadata:
   name: http-basic-auth-configmap
 spec:
   http:
-    - endpoint: https://httpbin.org/basic-auth/hello/world
+    - name: basic-auth
+      url: https://httpbin.org/basic-auth/hello/world
       responseCodes: [200]
-      authentication:
-        username:
-          valueFrom:
-            configMapKeyRef:
-              name: basic-auth
-              key: user
-        password:
-          valueFrom:
-            configMapKeyRef:
-              name: basic-auth
-              key: pass
+      username:
+        valueFrom:
+          configMapKeyRef:
+            name: basic-auth
+            key: user
+      password:
+        valueFrom:
+          configMapKeyRef:
+            name: basic-auth
+            key: pass
 ```
 
 ### Kubernetes Secrets
@@ -72,20 +72,20 @@ kubectl create secret generic basic-auth --from-literal=user=hello --from-litera
 apiVersion: canaries.flanksource.com/v1
 kind: Canary
 metadata:
-  name: http-basic-auth-configmap
+  name: http-basic-auth-secret
 spec:
   http:
-    - endpoint: https://httpbin.org/basic-auth/hello/world
+    - name: basic-auth
+      url: https://httpbin.org/basic-auth/hello/world
       responseCodes: [200]
-      authentication:
-        username:
-          valueFrom:
-            secretKeyRef:
-              name: basic-auth
-              key: user
-        password:
-          valueFrom:
-            secretKeyRef:
-              name: basic-auth
-              key: pass
+      username:
+        valueFrom:
+          secretKeyRef:
+            name: basic-auth
+            key: user
+      password:
+        valueFrom:
+          secretKeyRef:
+            name: basic-auth
+            key: pass
 ```

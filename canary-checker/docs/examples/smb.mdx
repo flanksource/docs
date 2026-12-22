@@ -16,12 +16,19 @@ See [Folder](../reference/folder) for a full description.
 | Field           | Description                                                | Scheme                           | Required |
 | --------------- | ---------------------------------------------------------- | -------------------------------- | -------- |
 | **`name`**      | Name of the check                                          | _string_                         | Yes      |
-| **`path`**      | A path to a shared Windows folder, such as `smb://host/folder` or a UNC path | string                           | Yes      |
-| `smbConnection` | SMB connection details                                     | [SMB](#smb) |          |
+| **`path`**      | A UNC path to a shared Windows folder, such as `\\server\share\folder` | string                           | Yes      |
+| `smbConnection` | SMB connection details                                     | [SMB](#smb) | Yes      |
 | `*`             | All other fields available in the folder check             | [_Folder_](../reference/folder)               |          |
 
 
 
 ## SMB
 
-<Fields connection="smb"/>
+<Fields rows={[
+  {field: "username", scheme: "EnvVar", description: "Username. For domain authentication, use the `username@domain` format"},
+  {field: "password", scheme: "EnvVar", description: "Password"},
+  {field: "connection", scheme: "Connection", description: "Connection that supplies the username, password, and port"},
+  {field: "port", scheme: "int", description: "Server port. Defaults to 445"},
+]}/>
+
+The check takes the server and share names from `path`.

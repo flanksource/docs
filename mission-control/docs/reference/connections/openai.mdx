@@ -11,7 +11,11 @@ OpenAI connections enable integration with OpenAI's API for AI-powered playbook 
 
 - [AI Action](/docs/guide/playbooks/actions/ai) - Use AI for log analysis, incident summarization, and automated troubleshooting
 
-<Fields connection="openai"/>
+<Fields rows={[
+  {field: "apiKey", scheme: "EnvVar", required: true, description: "API key"},
+  {field: "model", scheme: "string", description: "Model to use. For Azure OpenAI, the deployment name"},
+  {field: "url", scheme: "EnvVar", description: "Base URL of an OpenAI-compatible API"},
+]}/>
 
 ## Examples
 
@@ -25,8 +29,7 @@ metadata:
   name: openai-gpt4
 spec:
   openai:
-    model:
-      value: gpt-4o
+    model: gpt-4o
     apiKey:
       valueFrom:
         secretKeyRef:
@@ -47,15 +50,14 @@ metadata:
   name: azure-openai
 spec:
   openai:
-    model:
-      value: gpt-4
+    model: gpt-4
     apiKey:
       valueFrom:
         secretKeyRef:
           name: azure-openai-credentials
           key: API_KEY
-    baseURL:
-      value: https://my-resource.openai.azure.com/openai/deployments/gpt-4
+    url:
+      value: https://my-resource.openai.azure.com/openai/v1/
 ```
 
 </div>

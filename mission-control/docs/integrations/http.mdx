@@ -57,10 +57,8 @@ spec:
       url: https://api.example.com/status
       responseCodes:
         - 200
-      responseContent:
-        jsonPath:
-          path: $.status
-          value: healthy
+      test:
+        expr: json.status == 'healthy'
 ```
 </details>
 
@@ -108,17 +106,16 @@ spec:
   http:
     - name: secure-api
       url: https://api.example.com/secure
-      authentication:
-        username:
-          valueFrom:
-            secretKeyRef:
-              name: api-credentials
-              key: username
-        password:
-          valueFrom:
-            secretKeyRef:
-              name: api-credentials
-              key: password
+      username:
+        valueFrom:
+          secretKeyRef:
+            name: api-credentials
+            key: username
+      password:
+        valueFrom:
+          secretKeyRef:
+            name: api-credentials
+            key: password
 ```
 </details>
 
@@ -150,20 +147,20 @@ metadata:
 spec:
   on:
     canary:
-      - name: critical-service
-        failed: true
+      - event: failed
+        filter: check.name == 'critical-service'
   actions:
     - name: webhook-notification
       http:
         url: https://hooks.example.com/incident
         method: POST
         headers:
-          Content-Type: application/json
+          - name: Content-Type
+            value: application/json
         body: |
           {
             "service": "{{.check.name}}",
-            "status": "{{.check.status}}",
-            "message": "{{.check.message}}"
+            "status": "{{.check.status}}"
           }
 ```
 
@@ -175,21 +172,8 @@ spec:
 - Scrape configuration data from REST APIs
 - Import data from external systems into the catalog
 
-```yaml title="http-scraper.yaml"
-apiVersion: configs.flanksource.com/v1
-kind: ScrapeConfig
-metadata:
-  name: api-config
-spec:
-  schedule: "@every 1h"
-  http:
-    - url: https://api.example.com/config
-      headers:
-        Authorization: Bearer ${API_TOKEN}
-      items:
-        - type: API::Config
-          id: .id
-          name: .name
+```yaml title="http-scraper.yaml" file=<rootDir>/modules/config-db/fixtures/http-scraper.yaml
+
 ```
 
 ## Next Steps

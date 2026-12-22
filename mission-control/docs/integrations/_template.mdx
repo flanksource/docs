@@ -103,8 +103,8 @@ metadata:
 spec:
   on:
     canary:
-      - name: [platform]-check
-        failed: true
+      - event: failed
+        filter: check.name == '[platform]-check'
   actions:
     - name: remediate
       # Add playbook action
@@ -134,7 +134,7 @@ metadata:
   name: [platform]-alerts
 spec:
   to:
-    [platform]: [connection-uri]
+    connection: [connection-uri]
   events:
     - incident.created
     - check.failed

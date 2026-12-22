@@ -57,7 +57,7 @@ spec:
         SELECT EXTRACT(EPOCH FROM (now() - pg_last_xact_replay_timestamp()))::INT
         AS replication_lag_seconds
       test:
-        expr: results[0].replication_lag_seconds < 30
+        expr: results.rows[0].replication_lag_seconds < 30
 ```
 </details>
 
@@ -75,7 +75,7 @@ spec:
       connection: connection://postgres/analytics
       query: SELECT COUNT(*) as count FROM users WHERE active = true
       test:
-        expr: results[0].count > 0
+        expr: results.rows[0].count > 0
 ```
 </details>
 
@@ -104,10 +104,9 @@ spec:
                datconnlimit as connection_limit
         FROM pg_database
         WHERE datistemplate = false
-      items:
-        - type: Postgres::Database
-          id: .name
-          name: .name
+      type: Postgres::Database
+      id: $.name
+      name: $.name
 ```
 
 ## Next Steps

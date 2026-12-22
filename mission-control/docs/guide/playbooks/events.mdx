@@ -158,6 +158,9 @@ metadata:
   name: daily-cost-report
 spec:
   description: Email a cost report every weekday morning
+  parameters:
+    - name: since
+      label: Reporting period
   on:
     schedule:
       - schedule: 'CRON_TZ=America/New_York 0 9 * * MON-FRI'
