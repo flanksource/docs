@@ -16,7 +16,7 @@ let schemes = {
   '[]jsonpathorstring': '`[]string` or [[]JSONPath](https://jsonpath.com/)',
   jsonpath: '[JSONPath](https://jsonpath.com/)',
   size: '[Size](/docs/reference/types#size)',
-  "[]metric": '[[]Metric](/docs/guides/canary-checker/concepts/metrics#custom-metrics)',
+  "[]metric": '[[]Metric](/docs/guide/canary-checker/concepts/metrics#custom-metrics)',
   agent: '[Agent](/docs/reference/types#agent)',
   resourceselector: '[ResourceSelector](/docs/reference/resource-selector)',
   resourceselectors: '[[]ResourceSelector](/docs/reference/resource-selector)',

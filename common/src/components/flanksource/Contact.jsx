@@ -1,3 +1,4 @@
+import SiteLink from './SiteLink';
 import React, { useState } from 'react';
 import {
   FaPhone,
@@ -241,52 +242,52 @@ const Contact = () => {
                 <div className="flex-col flex w-full lg:mt-10 md:mt-0 sm:mt-0">
                   <div className="items-start justify-start flex mb-4">
                     <img className="object-contain align-middle inline-block w-7 h-full max-w-full max-h-full mt-1 mr-3.5" src="https://cdn.prod.website-files.com/62c72370a0f3f0f10d12b623/62dfec9d0770945250d4a93c_Ellipse%201.svg" alt="US Flag" />
-                    <a className="text-white hover:text-blue-200 transition-colors duration-200" href="tel:+15592063928">
+                    <SiteLink className="text-white hover:text-blue-200 transition-colors duration-200" href="tel:+15592063928">
                       +1 559 206 3928
-                    </a>
+                    </SiteLink>
                   </div>
                   <div className="items-start justify-start flex mb-4">
                     <img className="object-contain align-middle inline-block w-7 h-full max-w-full max-h-full mt-1 mr-3.5" src="https://cdn.prod.website-files.com/62c72370a0f3f0f10d12b623/62dfec9d126d120ed693c25b_Ellipse%202.svg" alt="South Africa Flag" />
-                    <a className="text-white hover:text-blue-200 transition-colors duration-200" href="tel:+27872500990">
+                    <SiteLink className="text-white hover:text-blue-200 transition-colors duration-200" href="tel:+27872500990">
                       +27 87 250 0990
-                    </a>
+                    </SiteLink>
                   </div>
                 </div>
                 <div className="flex-col flex w-full lg:mt-10 md:mt-0 sm:mt-0">
                   <div className="items-start justify-start flex mb-4">
                     <img className="object-contain align-middle inline-block w-7 h-full max-w-full max-h-full mt-1 mr-3.5" src="https://cdn.prod.website-files.com/62c72370a0f3f0f10d12b623/62dfec9d077094bf87d4a93b_Ellipse%203.svg" alt="Israel Flag" />
-                    <a className="text-white hover:text-blue-200 transition-colors duration-200" href="tel:+9720507093971">
+                    <SiteLink className="text-white hover:text-blue-200 transition-colors duration-200" href="tel:+9720507093971">
                       +972 050 709 3971
-                    </a>
+                    </SiteLink>
                   </div>
                   <div className="items-start justify-start flex mb-4">
                     <img className="object-contain align-middle inline-block w-7 h-full max-w-full max-h-full mt-1 mr-3.5" src="https://cdn.prod.website-files.com/62c72370a0f3f0f10d12b623/62dfec9ec453647f46c29a92_eu.svg" alt="EU Flag" />
-                    <a className="text-white hover:text-blue-200 transition-colors duration-200" href="tel:+443300580206">
+                    <SiteLink className="text-white hover:text-blue-200 transition-colors duration-200" href="tel:+443300580206">
                       +44 33 0058 0206
-                    </a>
+                    </SiteLink>
                   </div>
                 </div>
                 <div className="flex-col flex w-full lg:mt-10 md:mt-0 sm:mt-0">
                   <div className="items-start justify-start flex mb-4">
                     <img className="object-contain align-middle inline-block w-7 h-full max-w-full max-h-full mt-1 mr-3.5" src="https://cdn.prod.website-files.com/62c72370a0f3f0f10d12b623/62dfec9de48379637a5c721b_eva_email-outline.svg" alt="Email Icon" />
-                    <a className="text-white hover:text-blue-200 transition-colors duration-200" href="mailto:hi@flanksource.com">
+                    <SiteLink className="text-white hover:text-blue-200 transition-colors duration-200" href="mailto:hi@flanksource.com">
                       hi@flanksource.com
-                    </a>
+                    </SiteLink>
                   </div>
                   <div className="items-start justify-start flex mb-4">
                     <img className="object-contain align-middle inline-block w-7 h-full max-w-full max-h-full mt-1 mr-3.5" src="https://cdn.prod.website-files.com/62c72370a0f3f0f10d12b623/62dfec9dae912445222b0b17_akar-icons_slack-fill.svg" alt="Slack Icon" />
-                    <a className="text-white hover:text-blue-200 transition-colors duration-200" href="https://flanksource.slack.com">
+                    <SiteLink className="text-white hover:text-blue-200 transition-colors duration-200" href="https://flanksource.slack.com">
                       flanksource.slack.com
-                    </a>
+                    </SiteLink>
                   </div>
                 </div>
               </div>
               <div className="justify-center pt-5 flex text-[1.38rem] leading-7 text-white">
                 <div className="text-center w-[43.75rem] max-w-full">
                   Looking for careers?{" "}
-                  <a className="text-blue-200 hover:text-white font-semibold underline transition-colors duration-200" href="/careers">
+                  <SiteLink className="text-blue-200 hover:text-white font-semibold underline transition-colors duration-200" href="/careers">
                     View all job openings
-                  </a>
+                  </SiteLink>
                   .
                 </div>
               </div>

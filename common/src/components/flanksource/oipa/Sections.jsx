@@ -1,67 +1,111 @@
+import SiteLink from '../SiteLink';
 import React from 'react';
+import catalog from '../marketing/content.json';
+import DiagramFrame from '../marketing/DiagramFrame';
+import { IconTile } from '../marketing/icons';
+import { Eyebrow, Heading, Logo, Section, product } from '../marketing/ui';
 import content from './content.json';
 
+const PAGES = [['Overview', '/oipa'], ['For developers', '/oipa/for-developers'], ['For executives', '/oipa/for-executives']];
+const FOUNDATION_ICONS = { abac: 'lock', tools: 'gear', uir: 'tree', tracing: 'search', review: 'eye', testing: 'checklist', distributed: 'server', git: 'git' };
+const PROBLEMS = {
+  'wrong-premium': ['search', '/oipa/for-developers#how-it-works', 'Trace a wrong premium'],
+  'uat-data': ['checklist', '/oipa/for-developers#how-it-works', 'See a repeatable policy test'],
+  promotion: ['compare', '/oipa/for-executives', 'See what to check before a release'],
+  'late-cycle': ['clock', '/oipa/for-developers#late-cycle', 'See how to test a faster Cycle'],
+};
+
+export function OipaNav({ current }) {
+  return <nav aria-label="OIPA pages" className="border-0 border-b border-solid border-ink-line bg-ink-925">
+    <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3 text-sm">
+      <span className="flex items-center gap-2 font-semibold text-ink-100"><Logo src={product('mc-oipa').logo} size={20} />Mission Control for OIPA</span>
+      {PAGES.map(([label, href]) => <SiteLink key={href} href={href} aria-current={href === current ? 'page' : undefined}
+        className={`fs-focus no-underline hover:text-white ${href === current ? 'text-ide underline underline-offset-8' : 'text-ink-300'}`}>{label}</SiteLink>)}
+    </div>
+  </nav>;
+}
+
+export function OipaHero({ eyebrow, title, actions, visual, children }) {
+  return <Section grid innerClassName="flex flex-wrap items-center gap-14 !py-20 md:!py-24">
+    <div className="flex flex-[1_1_420px] flex-col gap-[22px]">
+      <Eyebrow className="tracking-[0.06em]">{eyebrow}</Eyebrow>
+      <h1 className="m-0 text-[40px] font-semibold leading-[1.04] tracking-[-0.04em] text-ink-100 md:text-[56px]">{title}</h1>
+      {children}
+      <div className="flex flex-wrap gap-3">{actions}</div>
+    </div>
+    <div className="min-w-0 flex-[1_1_440px]">{visual}</div>
+  </Section>;
+}
+
+export function Intro({ eyebrow, title, children }) {
+  return <div className="flex max-w-[860px] flex-col gap-3.5">
+    {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+    <Heading className="md:!text-[40px]">{title}</Heading>
+    {children && <p className="m-0 text-[17px] leading-relaxed text-ink-400">{children}</p>}
+  </div>;
+}
+
+export function OipaDiagram({ name, note }) {
+  const diagram = catalog.ide.diagrams[name];
+  if (!diagram) throw new Error(`Unknown OIPA diagram "${name}", expected one of ${Object.keys(catalog.ide.diagrams).join(', ')}`);
+  return <figure className="m-0 flex flex-col gap-4">
+    <DiagramFrame diagram={diagram} />
+    <figcaption className="text-sm leading-relaxed text-ink-400"><span className="sr-only">{diagram.title} </span>{note}</figcaption>
+  </figure>;
+}
+
+function persona(id) {
+  const label = catalog.ide.personas[id];
+  if (!label) throw new Error(`Unknown OIPA persona "${id}"; add it to marketing/content.json ide.personas`);
+  return label;
+}
+
 export function Problems() {
-  return <section className="max-w-7xl mx-auto px-6 py-16" id="problems">
-    <p className="text-sm font-bold tracking-widest text-blue-700 uppercase">Start with the OIPA work</p>
-    <h2 className="text-3xl font-bold text-slate-900 mt-3 mb-10">Which problem is holding up your team?</h2>
-    <div className="grid gap-8 md:grid-cols-2">
-      {content.problems.map(problem => <article key={problem.id} className="border-t-2 border-blue-600 pt-5">
-        <h3 className="text-xl font-bold text-slate-900">{problem.title}</h3>
-        <p className="text-slate-700 leading-7">{problem.text}</p>
-        <p className="text-slate-900 font-semibold leading-7 mb-0">{problem.outcome}</p>
+  return <Section id="problems" innerClassName="flex flex-col gap-10">
+    <Intro eyebrow="Start with the OIPA work" title="Which problem is holding up your team?" />
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {content.problems.map(problem => {
+        const [icon, href, action] = PROBLEMS[problem.id];
+        return <article key={problem.id} className="flex flex-col gap-2.5 rounded-[14px] border border-solid border-ink-700 bg-ink-900 p-6">
+          <IconTile name={icon} size={40} />
+          <span className="font-fira text-[11px] uppercase text-ink-400">{persona(problem.persona)}</span>
+          <h3 className="m-0 text-[19px] font-semibold text-ink-100">{problem.title}</h3>
+          <p className="m-0 text-sm leading-normal text-ink-400">{problem.text}</p>
+          <p className="m-0 text-sm leading-normal text-ink-300">{problem.outcome}</p>
+          <SiteLink href={href} className="fs-focus mt-auto pt-2 text-sm font-medium text-ide-soft hover:text-white">{action} →</SiteLink>
+        </article>;
+      })}
+    </div>
+  </Section>;
+}
+
+export function Foundations() {
+  return <Section id="foundations" grid innerClassName="flex flex-col gap-10">
+    <Intro eyebrow="Eight foundations" title="Built for agents to understand, act and verify.">{content.solution.kernel}</Intro>
+    <div className="grid gap-px overflow-hidden rounded-[14px] border border-solid border-ink-700 bg-ink-700 sm:grid-cols-2">
+      {content.foundations.map(foundation => <article key={foundation.id} id={`foundation-${foundation.id}`} className="flex min-w-0 flex-col gap-2.5 bg-ink-950 p-6">
+        <span className="flex items-center justify-between"><IconTile name={FOUNDATION_ICONS[foundation.id]} size={40} /><span className="font-fira text-xs text-ide">{foundation.number}</span></span>
+        <h3 className="m-0 text-base font-semibold text-ink-100">{foundation.title}</h3>
+        <p className="m-0 text-[15px] leading-relaxed text-ink-400">{foundation.description}</p>
+        <p className="m-0 border-0 border-l-2 border-solid border-ide-line pl-4 text-sm leading-relaxed text-ide-soft">{foundation.example}</p>
       </article>)}
     </div>
-  </section>;
+    <details className="rounded-xl border border-solid border-ink-700 bg-ink-900 p-5">
+      <summary className="cursor-pointer font-semibold text-ink-100">What does the tool count cover?</summary>
+      <p className="m-0 mt-3 leading-relaxed text-ink-400">The inspected local build contains {content.inventory.total} catalogued operations, with {content.inventory.eligible} eligible operations across {content.inventory.families} families after chat exclusions. {content.inventory.scope}</p>
+      <p className="m-0 mt-3 text-sm leading-relaxed text-ink-400">Inventory: {content.inventory.date} · build {content.inventory.build}. Confirm actual tool exposure and permissions in your deployed environment.</p>
+    </details>
+  </Section>;
 }
 
-export function Foundations({ compact = false }) {
-  return <section className="bg-slate-50 border-y border-slate-200 py-16" id="foundations">
-    <div className="max-w-7xl mx-auto px-6">
-      <p className="text-sm font-bold tracking-widest text-blue-700 uppercase">The kernel beneath the work</p>
-      <h2 className="text-3xl font-bold text-slate-900 mt-3 mb-5">Built for agents to understand, act, and verify.</h2>
-      <p className="text-lg leading-8 text-slate-700 max-w-3xl mb-10">{content.solution.kernel}</p>
-      <div className={`grid gap-7 ${compact ? 'md:grid-cols-4' : 'md:grid-cols-2'}`}>
-        {content.foundations.map(foundation => <article key={foundation.id} id={`foundation-${foundation.id}`} className="min-w-0">
-          <p className="text-sm font-bold text-blue-700 mb-2">{foundation.number}</p>
-          <h3 className="text-lg font-bold text-slate-900">{compact ? foundation.short : foundation.title}</h3>
-          <p className="text-slate-700 leading-7">{foundation.description}</p>
-          {!compact && <p className="text-sm leading-7 text-slate-600 border-l-2 border-blue-200 pl-4">{foundation.example}</p>}
-        </article>)}
-      </div>
-      {!compact && <details className="mt-10 border-t border-slate-300 pt-5">
-        <summary className="cursor-pointer font-semibold text-slate-900 py-2">What does the tool count cover?</summary>
-        <p className="text-slate-700 leading-7 mt-3">The inspected local build contains {content.inventory.total} catalogued operations, with {content.inventory.eligible} eligible operations across {content.inventory.families} families after chat exclusions. {content.inventory.scope}</p>
-        <p className="text-sm text-slate-600">Inventory: {content.inventory.date} · build {content.inventory.build}. Confirm actual tool exposure and permissions in your deployed environment.</p>
-      </details>}
+export function FAQ({ title = 'A few useful answers.', questions }) {
+  return <Section id="questions" innerClassName="flex flex-col gap-8">
+    <Intro title={title} />
+    <div className="flex max-w-4xl flex-col">
+      {questions.map(faq => <details key={faq.question} className="border-0 border-b border-solid border-ink-700 py-5">
+        <summary className="cursor-pointer text-lg font-semibold text-ink-100">{faq.question}</summary>
+        <p className="m-0 mt-3 leading-relaxed text-ink-400">{faq.answer}</p>
+      </details>)}
     </div>
-  </section>;
-}
-
-export function RalphLoops({ compact = false }) {
-  return <section className="max-w-7xl mx-auto px-6 py-16" id="ralph">
-    <p className="text-sm font-bold tracking-widest text-blue-700 uppercase">RALPH: repeat until verified</p>
-    <h2 className="text-3xl font-bold text-slate-900 mt-3 mb-5">Write the test. Fix the cause. Check the result.</h2>
-    <p className="max-w-3xl text-lg text-slate-700 leading-8 mb-10">An agent makes an allowed edit. Independent checks return a pass or findings for the next attempt. Stop on a verified result or a configured iteration, time, or spend limit.</p>
-    <div className="grid gap-8 lg:grid-cols-3">
-      {content.loops.map(loop => <article key={loop.id} className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h3 className="text-xl font-bold text-slate-900">{loop.title}</h3>
-        <p className="text-slate-700 leading-7">{loop.goal}</p>
-        {!compact && <ol className="pl-5 text-slate-700 leading-7 space-y-3">{loop.steps.map(step => <li key={step}>{step}</li>)}</ol>}
-        <p className="font-semibold text-slate-900 leading-7">{loop.done}</p>
-        <p className="text-sm leading-6 text-slate-600 mb-0">{loop.boundary}</p>
-      </article>)}
-    </div>
-  </section>;
-}
-
-export function FAQ({ compact = false }) {
-  const questions = compact ? content.faqs.filter((_, index) => [0, 3, 4, 5].includes(index)) : content.faqs;
-  return <section className="max-w-4xl mx-auto px-6 py-16" id="questions">
-    <h2 className="text-3xl font-bold text-slate-900 mb-8">A few useful answers.</h2>
-    {questions.map(faq => <details key={faq.question} className="border-b border-slate-200 py-4">
-      <summary className="text-lg font-semibold text-slate-900 cursor-pointer py-2">{faq.question}</summary>
-      <p className="text-slate-700 leading-7 mt-3">{faq.answer}</p>
-    </details>)}
-  </section>;
+  </Section>;
 }

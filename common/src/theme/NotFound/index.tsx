@@ -28,7 +28,6 @@ export default function Index() {
     '/pricing',
     '/about',
     '/contact',
-    '/services',
     '/dns-sync',
     '/batch-runner',
   ];

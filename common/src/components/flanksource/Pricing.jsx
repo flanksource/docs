@@ -1,3 +1,4 @@
+import SiteLink from './SiteLink';
 import { useState } from 'react';
 import {
   FaCheck,
@@ -310,7 +311,7 @@ const Pricing = () => {
                           </span>
                         )}
                       </div>
-                      <a
+                      <SiteLink
                         href={plan.ctaLink}
                         className={`inline-flex items-center px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${plan.popular
                           ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg hover:shadow-xl'
@@ -319,7 +320,7 @@ const Pricing = () => {
                       >
                         {plan.cta}
                         <FaArrowRight className="ml-2 w-4 h-4" />
-                      </a>
+                      </SiteLink>
                     </div>
 
                     <div className="space-y-4">

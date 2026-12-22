@@ -3,16 +3,16 @@ import { useBaseUrlUtils } from '@docusaurus/useBaseUrl';
 import React from 'react';
 import Icon from './Icon';
 import { Feature } from './Feature';
-import { Integrations } from './Integrations';
+import { Integrations, useCanaryDocs } from './Integrations';
 import { Hero } from './flanksource/Hero';
 
 
 
 function Home() {
   const { withBaseUrl } = useBaseUrlUtils();
+  const docs = useCanaryDocs();
   const { colorMode } = useColorMode();
 
-  const referenceUrl = './reference';
   // React.useEffect(() => {
   //   if (colorMode === 'dark') {
   //     document.querySelector('html').classList.add('dark');
@@ -105,7 +105,7 @@ function Home() {
           subtitle="Integrations"
           title="Batteries included with 30+ check types"
           image={<Integrations />}
-          url="/getting-started">
+          url={docs.start}>
           Canary checker is a single binary with most checks bundled and not requiring an external installation.
 
         </Feature>
@@ -115,7 +115,7 @@ function Home() {
           title="Health Checks as Code"
           left={false}
           image="canary.png"
-          url="/getting-started">
+          url={docs.start}>
           Canaries are regular Kubernetes Custom Resource Definitions with conformant status conditions, making it suitable to use as Flux, ArgoCD or Helm health check.
           <div className='mt-5'>
             <Icon name="helm" url="https://helm.sh/docs/topics/charts_hooks/" height={32} />
@@ -129,7 +129,7 @@ function Home() {
           subtitle="Prometheus"
           title="Metrics Exporter"
           image="metrics-exporter.png"
-          url="/concepts/metrics">
+          url={`${docs.base}/concepts/metrics`}>
           Export custom metrics from any check, replacing the need for multiple separate metric exporters.
         </Feature>
 
@@ -138,18 +138,18 @@ function Home() {
           title="Grafana"
           left={false}
           image="grafana-dashboard.png"
-          url="/concepts/metrics#grafana">
+          url={`${docs.base}/concepts/metrics#grafana`}>
           Chose from a standard <a href="https://github.com/flanksource/canary-checker/tree/master/chart/dashboards" target="_blank">Grafana dashboard</a> or create your own using the prometheus metrics exposed by Canary Checker.
         </Feature>
 
 
 
         <div className='bg-gray-100'>
-          <div class="mx-auto max-w-7xl py-12 sm:px-6 sm:py-16 lg:px-8">
-            <div class="relative isolate overflow-hidden px-6 py-12 text-center shadow-2xl sm:rounded-3xl sm:px-16">
-              <h2 class="mx-auto max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">100% Open Source</h2>
+          <div className="mx-auto max-w-7xl py-12 sm:px-6 sm:py-16 lg:px-8">
+            <div className="relative isolate overflow-hidden px-6 py-12 text-center shadow-2xl sm:rounded-3xl sm:px-16">
+              <h2 className="mx-auto max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">100% Open Source</h2>
 
-              <p class="mt-6 text-lg leading-8 text-gray-600">
+              <div className="mt-6 text-lg leading-8 text-gray-600">
                 Canary checker is 100% open source under the Apache 2.0 license. We welcome contributions from our awesome community.
                 <div className='flex flex-row justify-center'>
                   <img alt="GitHub" src="https://img.shields.io/github/license/flanksource/canary-checker?style=for-the-badge" />
@@ -164,9 +164,9 @@ function Home() {
 
 
                 </div>
-              </p>
+              </div>
 
-              <div class="mt-10 flex items-center justify-center gap-x-6">
+              <div className="mt-10 flex items-center justify-center gap-x-6">
 
                 <a href="https://github.com/flanksource/canary-checker/graphs/contributors">
                   <img src="https://contrib.rocks/image?repo=flanksource/canary-checker" />
@@ -184,7 +184,7 @@ function Home() {
 
 
           image="display-format.png"
-          url="/concepts/expressions/display-formatting">
+          url={`${docs.base}/concepts/expressions/display-formatting`}>
           Evaluate the health of checks using scripts in CEL, Javascript or Go Templating. Templates can also be used to format the output of checks.
           <div className='space-x-2 flex flex-row' >
 
@@ -198,7 +198,7 @@ function Home() {
           title="Fallback to shell scripts"
           left={false}
           image="exec-check.png"
-          url={`${referenceUrl}/exec`}>
+          url={`${docs.base}/reference/exec`}>
           When the builtin integrations are not enough, run scripts using bash or powershell.
           <div className='mt-3'>
             <Icon name="console" height={32} />     <Icon name="powershell" height={32} /></div>
@@ -208,12 +208,12 @@ function Home() {
           subtitle="Control Plane Monitoring"
           title="Active Infrastructure Checks"
           image="infrastructure-check.png"
-          url="https://flanksource.com/docs/blog/infrastructure-testing-with-canary-checker-and-flux">
+          url="https://flanksource.com/blog/infrastructure-testing-with-canary-checker-and-flux">
           Proactive infrastructure checks ensure your control plane has ample buffer or capacity. These checks validate Kubernetes resources, cloud resources, and critical service dependencies.
           <div className='space-x-2 flex flex-row' >
-            <Icon name="k8s" url={`./reference/kubernetes-resource`} height={32} />
-            <Icon name="aws" url={`./reference/aws-config`} height={32} />
-            <Icon name="prometheus" url={`./reference/prometheus`} height={32} />
+            <Icon name="k8s" url={`${docs.base}/reference/kubernetes-resource`} height={32} />
+            <Icon name="aws" url={`${docs.base}/reference/aws-config`} height={32} />
+            <Icon name="prometheus" url={`${docs.base}/reference/prometheus`} height={32} />
           </div>
         </Feature >
 
@@ -225,7 +225,7 @@ function Home() {
           left={false}
 
           image="exec-check.png"
-          url={`./scripting`}>
+          url={`${docs.base}/concepts/expressions/health-evaluation`}>
           Evaluate the health of checks using scripts in CEL, Javascript or Go Templating. Templates can also be used to format the output of checks.
           <div className='space-x-2 flex flex-row' >
 
@@ -244,7 +244,7 @@ function Home() {
 
           title="Leverage Kubernetes Secrets"
           image="auth-check.png"
-          url="/concepts/secret-management">
+          url={`${docs.base}/concepts/secret-management`}>
           Canaries are namespace aware and can be configured to use kubernetes secrets and configmaps for authentication details, negating the need to store secrets in the configuration.
         </Feature>
 
@@ -253,15 +253,15 @@ function Home() {
 
 
 
-        <div class="py-12 sm:py-16" style={{ backgroundColor: "#f7f9ff" }}>
-          <div class="mx-auto max-w-7xl px-6 lg:px-8">
-            <div class="mx-auto grid max-w-2xl grid-cols-1 gap-x-8 gap-y-6 sm:gap-y-8 lg:mx-0 lg:max-w-none lg:grid-cols-3">
+        <div className="py-12 sm:py-16" style={{ backgroundColor: "#f7f9ff" }}>
+          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+            <div className="mx-auto grid max-w-2xl grid-cols-1 gap-x-8 gap-y-6 sm:gap-y-8 lg:mx-0 lg:max-w-none lg:grid-cols-3">
               <div>
                 <h2 className="text-base font-semibold leading-7 text-indigo-600 uppercase">Support</h2>
-                <p class="mt-2 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
+                <p className="mt-2 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
                   <img className="h-16" src="/img/mission-control-logo.svg" />
                 </p>
-                <p class="mt-6 text-base leading-7 text-gray-600">Support for Canary Checker is available as part of the Flanksource Mission Control Internal Developer Platform
+                <div className="mt-6 text-base leading-7 text-gray-600">Support for Canary Checker is available as part of the Flanksource Mission Control Internal Developer Platform
 
                   <div className="py-6">
                     <a
@@ -271,62 +271,62 @@ function Home() {
                       Learn More
                     </a>
                   </div>
-                </p>
+                </div>
               </div>
-              <dl class="col-span-2 grid grid-cols-1 gap-x-8 gap-y-6 text-base leading-7 text-gray-600 sm:grid-cols-2 lg:gap-y-10">
-                <div class="relative pl-9">
-                  <dt class="font-semibold text-gray-900">
-                    <svg class="absolute left-0 top-1 h-5 w-5 text-indigo-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                      <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+              <dl className="col-span-2 grid grid-cols-1 gap-x-8 gap-y-6 text-base leading-7 text-gray-600 sm:grid-cols-2 lg:gap-y-10">
+                <div className="relative pl-9">
+                  <dt className="font-semibold text-gray-900">
+                    <svg className="absolute left-0 top-1 h-5 w-5 text-indigo-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
                     </svg>
                     SaaS
                   </dt>
-                  <span class="mt-2">Hosted Platform on either AWS or Azure</span>
+                  <span className="mt-2">Hosted Platform on either AWS or Azure</span>
                 </div>
-                <div class="relative pl-9">
-                  <dt class="font-semibold text-gray-900">
-                    <svg class="absolute left-0 top-1 h-5 w-5 text-indigo-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                      <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                <div className="relative pl-9">
+                  <dt className="font-semibold text-gray-900">
+                    <svg className="absolute left-0 top-1 h-5 w-5 text-indigo-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
                     </svg>
                     On Premise
                   </dt>
-                  <span class="mt-2">Run inside your own data center or Bring Your Own Cloud</span>
+                  <span className="mt-2">Run inside your own data center or Bring Your Own Cloud</span>
                 </div>
-                <div class="relative pl-9">
-                  <dt class="font-semibold text-gray-900">
-                    <svg class="absolute left-0 top-1 h-5 w-5 text-indigo-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                      <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                <div className="relative pl-9">
+                  <dt className="font-semibold text-gray-900">
+                    <svg className="absolute left-0 top-1 h-5 w-5 text-indigo-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
                     </svg>
                     Resource Catalog & Change Tracking
                   </dt>
-                  <span class="mt-2">Track both application and infrastructure resources across multiple clouds. </span>
+                  <span className="mt-2">Track both application and infrastructure resources across multiple clouds. </span>
                 </div>
-                <div class="relative pl-9">
-                  <dt class="font-semibold text-gray-900">
-                    <svg class="absolute left-0 top-1 h-5 w-5 text-indigo-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                      <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                <div className="relative pl-9">
+                  <dt className="font-semibold text-gray-900">
+                    <svg className="absolute left-0 top-1 h-5 w-5 text-indigo-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
                     </svg>
                     Playbooks
                   </dt>
-                  <span class="mt-2">Run automated playbooks based on canary checker health changes</span>
+                  <span className="mt-2">Run automated playbooks based on canary checker health changes</span>
                 </div>
-                <div class="relative pl-9">
-                  <dt class="font-semibold text-gray-900">
-                    <svg class="absolute left-0 top-1 h-5 w-5 text-indigo-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                      <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                <div className="relative pl-9">
+                  <dt className="font-semibold text-gray-900">
+                    <svg className="absolute left-0 top-1 h-5 w-5 text-indigo-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
                     </svg>
                     Notifications
                   </dt>
-                  <span class="mt-2">Send notifications to 10+ different targets when canaries fail</span>
+                  <span className="mt-2">Send notifications to 10+ different targets when canaries fail</span>
                 </div>
-                <div class="relative pl-9">
-                  <dt class="font-semibold text-gray-900">
-                    <svg class="absolute left-0 top-1 h-5 w-5 text-indigo-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                      <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                <div className="relative pl-9">
+                  <dt className="font-semibold text-gray-900">
+                    <svg className="absolute left-0 top-1 h-5 w-5 text-indigo-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
                     </svg>
                     Topology
                   </dt>
-                  <span class="mt-2">Map your complex system in multiple dimensions </span>
+                  <span className="mt-2">Map your complex system in multiple dimensions </span>
                 </div>
 
               </dl>
@@ -344,7 +344,7 @@ function Home() {
         logoAlt="Canary Checker"
         title="Kubernetes Native Health Check Platform"
         ctaText="Get started"
-        ctaLink="/getting-started"
+        ctaLink={docs.start}
         image="/img/canary-ui.png"
         imageAlt="canary checker"
       />

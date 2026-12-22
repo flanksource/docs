@@ -1,0 +1,121 @@
+{
+  "products": {
+    "mc-oipa": {
+      "name": "Mission Control for OIPA",
+      "title": "Flanksource Software Factory for OIPA",
+      "headline": "Trace a premium. Test the fix.",
+      "example": "Follow a premium calculation through OIPA rules, CopyBooks and plan overrides. Rerun the policy to verify the fix before release.",
+      "logo": "/img/products/mission-control.svg",
+      "href": "/oipa",
+      "summary": "Mission Control for OIPA is a customized version of Flanksource Software Factory, fully integrated with Oracle Insurance Policy Administration.",
+      "tags": ["UIR", "Domain tests", "Tracing", "ABAC"]
+    },
+    "gavel": {
+      "name": "gavel",
+      "logo": "/img/products/gavel.svg",
+      "href": "/gavel",
+      "summary": "One CLI for tests, linters and fixtures.",
+      "tag": "verdicts",
+      "command": "gavel test --failed"
+    },
+    "gavel-proxy": {
+      "name": "gavel-proxy",
+      "logo": "/img/products/gavel.svg",
+      "href": "/gavel-proxy",
+      "summary": "Open any Git commit over SSH, with Docker or as a test job, on caches your whole organization shares.",
+      "menuSummary": "A ready workspace for any Git commit.",
+      "tag": "workspaces · cache",
+      "command": "gavel test --remote=builder"
+    },
+    "gavel-cache": {
+      "name": "gavel-cache",
+      "logo": "/img/products/gavel.svg",
+      "href": "/gavel-cache",
+      "summary": "See which project, package or agent fills your local Go build cache.",
+      "tag": "local cache",
+      "command": "gavel-proxy usage --by-reporter"
+    },
+    "captain": {
+      "name": "captain",
+      "logo": "/img/products/captain.svg",
+      "href": "/captain",
+      "summary": "Run, record and verify AI agent prompts.",
+      "tag": "agent runs",
+      "command": "captain history --summary"
+    },
+    "mission-control": {
+      "name": "Mission Control",
+      "logo": "/img/products/mission-control.svg",
+      "href": "/mission-control",
+      "summary": "The Internal Developer Portal for Day 2 operations."
+    },
+    "clicky": { "name": "clicky", "logo": "/img/products/clicky.svg", "href": "/clicky" },
+    "uir": { "name": "UIR", "logo": "/img/products/uir.svg", "href": "/uir" },
+    "facet": { "name": "facet", "logo": "/img/products/facet.svg", "href": "/facet" },
+    "sqlglot-go": { "name": "sqlglot-go", "logo": "/img/products/sqlglot-go.svg", "href": "/sqlglot-go" },
+    "telltale": { "name": "telltale", "logo": "/img/products/telltale.svg", "href": "/telltale" }
+  },
+  "nav": {
+    "links": [
+      { "label": "Software Factory", "href": "/#workflow" },
+      { "label": "OIPA", "href": "/oipa" },
+      { "label": "Agentic delivery", "href": "/#agentic-delivery" },
+      { "label": "Docs", "href": "/docs" },
+      { "label": "Blog", "href": "/blog" }
+    ],
+    "github": "https://github.com/flanksource",
+    "demo": { "label": "Request a demo", "href": "/contact" }
+  },
+  "editions": [
+    { "name": "OIPA", "status": "Available", "text": "Work directly with OIPA rules, CopyBooks, plan overrides and Cycle.", "link": "Explore the OIPA edition", "href": "/oipa", "logo": "/img/products/mission-control.svg" },
+    { "name": "SAP", "status": "Planned", "text": "Planned support for SAP tools and business process tests.", "link": "Join the early-access list", "href": "/contact?topic=sap" },
+    { "name": "Your platform", "status": "Next", "text": "Tell us which tools and workflows your team needs to integrate.", "link": "Talk to us", "href": "/contact" }
+  ],
+  "cycle": [
+    { "step": "Specify", "title": "Define success", "text": "Describe the expected result and identify the code and configuration involved." },
+    { "step": "Test", "title": "Capture the case", "text": "Turn the expected result into a repeatable test." },
+    { "step": "Debug", "title": "Trace the failure", "text": "Follow a failing run through logs, traces and database queries." },
+    { "step": "Develop", "title": "Make the change", "text": "Give an agent a separate workspace and access to the tools it needs." },
+    { "step": "Release", "title": "Review the evidence", "text": "Review the diff and test results before approving a release." },
+    { "step": "Operate", "title": "Watch service health", "text": "Connect failures to recent changes and run recovery playbooks." }
+  ],
+  "idpStats": [
+    { "value": "85%", "label": "lower MTTR reported by teams" },
+    { "value": "96.3%", "label": "playbook success rate" }
+  ],
+  "ide": {
+    "personas": {
+      "configurator": "Configurator",
+      "business-analyst": "Business analyst",
+      "delivery-leader": "Delivery leader",
+      "platform-engineer": "Platform engineer"
+    },
+    "diagrams": {
+      "kernel": {
+        "title": "How Mission Control for OIPA connects: people and agents send a request, access rules allow it, and typed OIPA tools carry it to Git and a sandbox. References and traces give the work context, independent checks verify it, and only permitted work reaches the OIPA environment.",
+        "wide": { "src": "/diagrams/oipa/kernel.html", "width": 1280 },
+        "narrow": { "src": "/diagrams/oipa/kernel-narrow.html", "width": 560 }
+      },
+      "lineage": {
+        "title": "Where the rejected premium came from: the selected premium starts at a literal zero. The base premium of 1,425.00 is never read, and the override is skipped. Subtracting the credit of 12.42 gives a net premium of −12.42, which is below zero, so OIPA rejects it.",
+        "wide": { "src": "/diagrams/oipa/value-lineage.html", "width": 1280 },
+        "narrow": { "src": "/diagrams/oipa/value-lineage-narrow.html", "width": 560 }
+      },
+      "cycle": {
+        "title": "The new OIPA development cycle: agree the result, authorize and send the task, change and run in a sandbox, review and verify, then accept the candidate. Findings return to the change step for the next attempt, and work stops with findings when the iteration, time or spend limit is reached.",
+        "wide": { "src": "/diagrams/oipa/development-cycle.html", "width": 1280 },
+        "narrow": { "src": "/diagrams/oipa/development-cycle-narrow.html", "width": 560 }
+      },
+      "git": {
+        "title": "What passes between supervisor, Git, sandbox and verifier: the supervisor scopes the task, Git dispatches it, the agent works in a separate worktree, Git returns the result, the verifier checks it and the supervisor gives a verdict. Rejected work returns to the sandbox with findings.",
+        "wide": { "src": "/diagrams/oipa/git-sandbox.html", "width": 1280 },
+        "narrow": { "src": "/diagrams/oipa/git-sandbox-narrow.html", "width": 560 }
+      },
+      "whoDecides": {
+        "title": "Who decides at each step: people agree the result, the team or an agent makes the change, checks run automatically, then people approve the change and approve the release. Failed checks go back for another attempt.",
+        "wide": { "src": "/diagrams/oipa/who-decides.html", "width": 1280 },
+        "narrow": { "src": "/diagrams/oipa/who-decides-narrow.html", "width": 560 }
+      }
+    }
+  }
+}

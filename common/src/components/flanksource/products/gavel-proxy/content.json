@@ -1,0 +1,550 @@
+{
+  "open": {
+    "eyebrow": "Open any commit",
+    "heading": "Pick a commit.",
+    "muted": "Open it with the tool you already use.",
+    "intro": "SSH in, run it as a container, use it in GitHub Actions or send it your tests. All of them start from the same prepared templates and shared caches.",
+    "sequences": [
+      {
+        "id": "ssh",
+        "label": "SSH",
+        "title": "A shell inside a commit",
+        "result": "Any OpenSSH client can connect once the workspace exists. Create it from a pushed commit, branch or tag with gavel remote shell --ref. Your edits are still in /workspace/src when you come back.",
+        "parties": [
+          { "id": "you", "name": "Your terminal", "note": "any OpenSSH client", "tone": "client", "icon": "terminal" },
+          { "id": "proxy", "name": "gavel-proxy", "note": "control service", "tone": "proxy", "icon": "server" },
+          { "id": "sandbox", "name": "Workspace", "note": "gVisor sandbox", "tone": "private", "icon": "lock" }
+        ],
+        "steps": [
+          { "from": "you", "to": "proxy", "title": "Connect with your SSH key", "detail": "The proxy checks that you hold the key, then looks up what it may open.", "code": "SSH :2222", "icon": "key" },
+          { "from": "proxy", "to": "proxy", "title": "Find the workspace", "detail": "The username is the workspace’s ID. The workspace was created from one exact commit.", "code": "ws-… → 28eacc6", "icon": "commit" },
+          { "from": "proxy", "to": "sandbox", "title": "Start the sandbox", "detail": "Its volumes begin as copy-on-write copies of the template and shared caches.", "code": "start or resume", "icon": "layers" },
+          { "from": "sandbox", "to": "you", "title": "Get a prompt", "detail": "Your shell opens in the checkout, with tool caches already under /cache.", "code": "/workspace/src $", "icon": "terminal" },
+          { "from": "you", "to": "sandbox", "title": "Disconnect and come back", "detail": "Closing the session suspends the sandbox. Reconnecting resumes the same files.", "code": "ssh ws-…@proxy", "icon": "history" }
+        ],
+        "icon": "terminal",
+        "screen": {
+          "kind": "terminal",
+          "icon": "terminal",
+          "title": "app: zsh",
+          "folder": "app",
+          "branch": "main",
+          "lines": [
+            { "at": 0, "cmd": "ssh -p 2222 ws-3f6c9a52-7d1e-4b8a-9c40-5e2d8f7b1a06@proxy.example.com" },
+            { "at": 3, "guest": "/workspace/src $", "cmd": "git log -1 --oneline" },
+            { "at": 3, "out": [["yellow", "28eacc6"], ["plain", " Fix login redirect"]] },
+            { "at": 3, "guest": "/workspace/src $", "cmd": "vim internal/auth/login.go" },
+            { "at": 4, "guest": "/workspace/src $", "cmd": "exit" },
+            { "at": 4, "cmd": "ssh -p 2222 ws-3f6c9a52-7d1e-4b8a-9c40-5e2d8f7b1a06@proxy.example.com" },
+            { "at": 4, "guest": "/workspace/src $", "cmd": "git status --short" },
+            { "at": 4, "out": [["red", " M"], ["plain", " internal/auth/login.go"]] }
+          ]
+        }
+      },
+      {
+        "id": "substrate",
+        "label": "Substrate + CSI",
+        "title": "What Kubernetes does behind that shell",
+        "result": "Two private volumes per workspace: /workspace for source and /cache for tools. They survive suspension on the node that created them and have no backup, so push work you want to keep.",
+        "parties": [
+          { "id": "substrate", "name": "Agent Substrate", "note": "runs the sandbox", "tone": "client", "icon": "kubernetes" },
+          { "id": "controller", "name": "CSI controller", "note": "in gavel-proxy", "tone": "proxy", "icon": "server" },
+          { "id": "node", "name": "Linux node", "note": "CSI plugin + Btrfs", "tone": "storage", "icon": "linux" }
+        ],
+        "steps": [
+          { "from": "substrate", "to": "controller", "title": "Ask for two volumes", "detail": "One for the workspace and one for its caches, tied to this sandbox’s identity.", "code": "CreateVolume", "icon": "database" },
+          { "from": "substrate", "to": "controller", "title": "Bind them to a node", "detail": "The controller records the node, so the workspace always returns to its data.", "code": "ControllerPublishVolume", "icon": "server" },
+          { "from": "substrate", "to": "node", "title": "Fill them without copying", "detail": "The node plugin uses Btrfs reflinks, which share the template’s and caches’ disk blocks until a file changes.", "code": "NodeStageVolume", "icon": "layers" },
+          { "from": "node", "to": "substrate", "title": "Mount into gVisor", "detail": "The sandbox sees ordinary directories at /workspace and /cache.", "code": "NodePublishVolume", "icon": "folder" },
+          { "from": "substrate", "to": "node", "title": "Suspend, then resume", "detail": "Suspending unmounts the volumes and keeps them. Resuming mounts the same ones.", "code": "unpublish → publish", "icon": "history" }
+        ],
+        "icon": "kubernetes",
+        "screen": {
+          "kind": "terminal",
+          "icon": "kubernetes",
+          "title": "kubectl",
+          "folder": "~",
+          "lines": [
+            { "cmd": "kubectl get storageclass gavel-workspace gavel-cache" },
+            { "out": [["dim", "NAME              PROVISIONER           RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE"]] },
+            {
+              "out": [["bright", "gavel-workspace"], ["plain", "   "], ["cyan", "workspace.gavel.dev"], ["plain", "   Delete          Immediate           false                  12d"]]
+            },
+            {
+              "out": [["bright", "gavel-cache"], ["plain", "       "], ["cyan", "workspace.gavel.dev"], ["plain", "   Delete          Immediate           false                  12d"]]
+            },
+            { "at": 3, "cmd": "ssh -p 2222 ws-3f6c9a52-7d1e-4b8a-9c40-5e2d8f7b1a06@proxy.example.com" },
+            { "at": 3, "guest": "/workspace/src $", "cmd": "pwd" },
+            { "at": 3, "out": "/workspace/src" }
+          ]
+        },
+        "aside": {
+          "kind": "volumes",
+          "title": "Disk blocks in each volume",
+          "fillAt": 2,
+          "changeAt": 3,
+          "volumes": [{ "name": "/workspace", "size": "20 GiB", "changed": [23, 24, 37] }, { "name": "/cache", "size": "50 GiB", "changed": [8, 41] }],
+          "status": [
+            "Requested",
+            "Assigned to one node",
+            "Filled with shared blocks, nothing copied",
+            "Mounted: only changed blocks use new space",
+            "Resumed with the same blocks"
+          ]
+        }
+      },
+      {
+        "id": "docker",
+        "label": "docker run",
+        "title": "A commit as a container image",
+        "result": "The checkout is at /workspace with its prepared dependencies and shared caches. The commit needs a published template, or on-demand builds turned on for a trusted branch that contains it.",
+        "parties": [
+          { "id": "docker", "name": "Docker", "note": "your machine or CI", "tone": "client", "icon": "docker" },
+          { "id": "registry", "name": "gavel-proxy", "note": "Docker Registry API", "tone": "proxy", "icon": "server" },
+          { "id": "volumes", "name": "Btrfs volumes", "note": "templates + caches", "tone": "storage", "icon": "database" }
+        ],
+        "steps": [
+          { "from": "docker", "to": "registry", "title": "Ask for the commit", "detail": "Use at least seven characters of the SHA as the tag. Branch and tag names work too.", "code": "GET …/manifests/28eacc6", "icon": "commit" },
+          { "from": "registry", "to": "volumes", "title": "Find the template", "detail": "The registry checks your token and repository access on every request.", "code": "28eacc6 → template", "icon": "search" },
+          { "from": "registry", "to": "docker", "title": "List the layers", "detail": "Runtime, tools, shared caches, dependencies and checkout are separate layers.", "code": "sha256:… per layer", "icon": "layers" },
+          { "from": "docker", "to": "docker", "title": "Skip what you have", "detail": "Docker already holds layers from earlier commits, so it doesn’t download them again.", "code": "Already exists", "icon": "check" },
+          { "from": "registry", "to": "docker", "title": "Pull the rest and run", "detail": "Docker verifies each new layer and starts your command in the checkout.", "code": "missing layers", "icon": "download" }
+        ],
+        "icon": "docker",
+        "screen": {
+          "kind": "terminal",
+          "icon": "docker",
+          "title": "docker",
+          "folder": "~",
+          "lines": [
+            { "at": 0, "cmd": "docker run --rm -it registry.example.org/acme/app:28eacc6 bash" },
+            { "at": 0, "out": [["dim", "Unable to find image 'registry.example.org/acme/app:28eacc6' locally"]] },
+            { "at": 2, "out": "28eacc6: Pulling from acme/app" },
+            { "at": 3, "out": [["cyan", "4f1c0b7d92ae"], ["plain", ": "], ["green", "Already exists"]] },
+            { "at": 3, "out": [["cyan", "9b27e6d1c803"], ["plain", ": "], ["green", "Already exists"]] },
+            { "at": 3, "out": [["cyan", "c05d83f2a71b"], ["plain", ": "], ["green", "Already exists"]] },
+            { "at": 3, "out": [["cyan", "71ea4c9f5d60"], ["plain", ": "], ["green", "Already exists"]] },
+            { "at": 4, "out": [["cyan", "e83b16a0d7f4"], ["plain", ": "], ["blue", "Pull complete"]] },
+            { "at": 4, "out": [["dim", "Status: Downloaded newer image for registry.example.org/acme/app:28eacc6"]] },
+            { "at": 4, "guest": "/workspace #", "cmd": "git log -1 --oneline" },
+            { "at": 4, "out": [["yellow", "28eacc6"], ["plain", " Fix login redirect"]] }
+          ]
+        },
+        "aside": {
+          "kind": "layers",
+          "title": "Layers in this image",
+          "listAt": 2,
+          "layers": [
+            { "name": "Runtime image", "icon": "linux", "have": true, "at": 3 },
+            { "name": "Tools", "icon": "gear", "have": true, "at": 3 },
+            { "name": "Shared caches", "icon": "database", "have": true, "at": 3 },
+            { "name": "Dependencies", "icon": "package", "have": true, "at": 3 },
+            { "name": "Checkout", "icon": "commit", "have": false, "at": 4 }
+          ]
+        }
+      },
+      {
+        "id": "actions",
+        "label": "GitHub Actions",
+        "title": "A job that skips the checkout",
+        "result": "The image already holds the commit, its dependencies and the shared caches, so the job has no checkout, setup or cache steps. The commit needs a published template, or on-demand builds turned on for its branch. The runner must be able to reach the registry and use the builder’s CPU architecture.",
+        "icon": "actions",
+        "parties": [
+          {"id":"runner","name":"GitHub runner","note":"starts the container","tone":"client","icon":"actions"},
+          {"id":"registry","name":"gavel-proxy","note":"Docker Registry API","tone":"proxy","icon":"server"},
+          {"id":"container","name":"Container","note":"this commit, at /workspace","tone":"private","icon":"docker"}
+        ],
+        "steps": [
+          {"from":"runner","to":"registry","title":"Sign in","detail":"The runner uses the registry token in your repository secrets.","code":"docker login","icon":"key"},
+          {"from":"runner","to":"registry","title":"Ask for this commit","detail":"The tag is github.sha, the commit that started the workflow.","code":"app:${{ github.sha }}","icon":"commit"},
+          {"from":"registry","to":"runner","title":"Pull its image","detail":"A new GitHub-hosted runner pulls every layer. A self-hosted one skips the layers it already has.","code":"image layers","icon":"download"},
+          {"from":"runner","to":"container","title":"Run the tests","detail":"Steps run inside the container. Set working-directory to /workspace, where the source is.","code":"go test ./...","icon":"test"},
+          {"from":"container","to":"runner","title":"Report the result","detail":"The exit code passes or fails the job, as with any other step.","code":"exit 0","icon":"check"}
+        ],
+        "screen": {
+          "kind": "workflow", "title": ".github/workflows/test.yml",
+          "yaml": [
+            ["name: test"],
+            ["on:"],
+            ["  push:"],
+            ["    branches: [main]"],
+            ["jobs:"],
+            ["  test:"],
+            ["    runs-on: ubuntu-latest"],
+            ["    container:",0,2],
+            ["      image: registry.example.org/acme/app:${{ github.sha }}",1,2],
+            ["      credentials:",0],
+            ["        username: gavel",0],
+            ["        password: ${{ secrets.REGISTRY_TOKEN }}",0],
+            ["    steps:",3,4],
+            ["      - run: go test ./...",3,4],
+            ["        working-directory: /workspace",3,4]
+          ]
+        },
+        "aside": {
+          "kind": "job", "title": "test",
+          "steps": [
+            {"name":"Set up job","start":0,"end":0},
+            {"name":"Initialize containers","start":0,"end":3},
+            {"name":"Run go test ./...","start":3,"end":4},
+            {"name":"Stop containers","start":4,"end":4},
+            {"name":"Complete job","start":4,"end":4}
+          ],
+          "log": [
+            {"at":1,"out":"/usr/bin/docker pull registry.example.org/acme/app:28eacc6e1f0b4d92a7c35e8f6b1d0a4c9e72f583"},
+            {"at":2,"out":"28eacc6e1f0b4d92a7c35e8f6b1d0a4c9e72f583: Pulling from acme/app"},
+            {"at":2,"out":"Status: Downloaded newer image for registry.example.org/acme/app:28eacc6e1f0b4d92a7c35e8f6b1d0a4c9e72f583"},
+            {"at":3,"out":"ok    acme/app/internal/auth    0.214s"},
+            {"at":4,"out":"ok    acme/app/internal/api     1.204s"}
+          ]
+        }
+      },
+      {
+        "id": "gavel",
+        "label": "gavel test / lint",
+        "title": "Your tests, on a prepared builder",
+        "result": "One report for tests and lint in your terminal. Uncommitted edits are included, and your branch and index stay as they were. Each job’s private files are discarded when it ends.",
+        "parties": [
+          { "id": "cli", "name": "gavel", "note": "your checkout", "tone": "client", "icon": "terminal" },
+          { "id": "proxy", "name": "gavel-proxy", "note": "Linux builder", "tone": "proxy", "icon": "server" },
+          { "id": "job", "name": "Job", "note": "private /workspace", "tone": "private", "icon": "lock" }
+        ],
+        "steps": [
+          { "from": "cli", "to": "proxy", "title": "Push a snapshot", "detail": "An ordinary Git push over SSH sends only the objects the builder is missing.", "code": "git push (SSH)", "icon": "push" },
+          { "from": "proxy", "to": "job", "title": "Lease a workspace for each job", "detail": "Tests and lint get separate checkouts, so neither can disturb the other.", "code": "test + lint leases", "icon": "lock" },
+          { "from": "job", "to": "job", "title": "Run on warm caches", "detail": "Go, pnpm and golangci-lint find the organization’s caches already mounted.", "code": "/cache/go-build", "icon": "layers" },
+          { "from": "job", "to": "cli", "title": "Stream the results", "detail": "Progress and failures arrive while the job is still running.", "code": "progress + results", "icon": "test" },
+          { "from": "cli", "to": "proxy", "title": "Release", "detail": "Private files are dropped. A successful, authorized job adds its new cache entries for everyone.", "code": "release <lease>", "icon": "check" }
+        ],
+        "icon": "test",
+        "screen": {
+          "kind": "vscode",
+          "title": "login.go - app - Visual Studio Code",
+          "project": "APP",
+          "folder": "app",
+          "branch": "fix-login",
+          "file": "login.go",
+          "fileIcon": "go",
+          "language": "go",
+          "mode": "Go",
+          "path": "internal › auth › login.go",
+          "files": [
+            { "name": "internal", "icon": "folder", "depth": 0, "changed": false },
+            { "name": "auth", "icon": "folder", "depth": 1 },
+            { "name": "login.go", "icon": "go", "depth": 2, "changed": true, "open": true },
+            { "name": "login_test.go", "icon": "go", "depth": 2 },
+            { "name": "web", "icon": "folder", "depth": 0 },
+            { "name": ".gavel.yaml", "icon": "gear", "depth": 0 },
+            { "name": "go.mod", "icon": "go", "depth": 0 },
+            { "name": "package.json", "icon": "npm", "depth": 0 }
+          ],
+          "code": [
+            "package auth",
+            "",
+            "import \"strings\"",
+            "",
+            "// Redirect returns where to send someone after they sign in.",
+            "func Redirect(next string) string {",
+            "    if !strings.HasPrefix(next, \"/\") || strings.HasPrefix(next, \"//\") {",
+            "        return \"/\"",
+            "    }",
+            "    return next",
+            "}"
+          ],
+          "changed": [7],
+          "lines": [
+            { "at": 0, "cmd": "gavel test --lint --remote=builder" },
+            { "at": 0, "until": 1, "out": [["blue", "⟳ "], ["plain", "git push · builder (test)  "], ["dim", "Uploading snapshot"]] },
+            { "at": 1, "out": [["green", "✓ "], ["plain", "git push · builder (test)"]] },
+            { "at": 1, "until": 2, "out": [["blue", "⟳ "], ["plain", "git push · builder (lint)  "], ["dim", "Uploading snapshot"]] },
+            { "at": 2, "out": [["green", "✓ "], ["plain", "git push · builder (lint)"]] },
+            { "at": 2, "until": 3, "out": [["blue", "⟳ "], ["plain", "remote:builder (go test)  "], ["dim", "running: 17/42"]] },
+            { "at": 3, "out": [["green", "✓ "], ["bright", "remote:builder (go test) 42/42"]] },
+            { "at": 2, "until": 4, "out": [["blue", "⟳ "], ["plain", "remote:builder (golangci-lint)  "], ["dim", "running: 0/1"]] },
+            { "at": 4, "out": [["green", "✓ "], ["bright", "remote:builder (golangci-lint) 0 violations"]] },
+            { "at": 4, "out": [["blue", "Test summary:"], ["green", "  passed: 42"], ["plain", "  total: 42"]] },
+            { "at": 4, "out": [["blue", "Lint summary: 0 violations"]] }
+          ]
+        }
+      }
+    ]
+  },
+  "journey": {
+    "eyebrow": "From commit to workspace",
+    "heading": "No commit starts from zero.",
+    "muted": "You only wait for what changed.",
+    "intro": "Every job begins with the template and caches the builder already has. A template matches on its dependencies and build inputs, not on the commit SHA, so most commits reuse all of them.",
+    "cases": [
+      {
+        "id": "same",
+        "label": "Same dependencies",
+        "summary": "You changed source files. Prepared dependencies carry over as they are, whichever commit you’re on.",
+        "nodes": [
+          { "title": "Commit", "body": "Only new Git objects are sent", "state": "new", "icon": "commit" },
+          { "title": "Template", "body": "node_modules and generated files", "state": "reused", "icon": "layers" },
+          { "title": "Shared caches", "body": "Packages and build outputs", "state": "reused", "icon": "database" },
+          { "title": "Difference", "body": "Your changed source files", "state": "new", "icon": "diff" },
+          { "title": "Private layer", "body": "Writes stay in this job", "state": "new", "icon": "lock" },
+          { "title": "Ready", "body": "Dependencies already installed", "state": "ready", "icon": "terminal" }
+        ],
+        "icon": "files",
+        "screen": {
+          "kind": "terminal",
+          "icon": "git",
+          "title": "acme/app",
+          "folder": "app",
+          "lines": [
+            { "cmd": "git show --stat --oneline 28eacc6" },
+            { "out": [["yellow", "28eacc6"], ["plain", " Fix login redirect"]] },
+            { "out": [["bright", " internal/auth/login.go"], ["plain", " | 2 "], ["green", "+"], ["red", "-"]] },
+            { "out": [["dim", " 1 file changed, 1 insertion(+), 1 deletion(-)"]] }
+          ]
+        }
+      },
+      {
+        "id": "changed",
+        "label": "Dependencies changed",
+        "summary": "You bumped a package. The install step reruns on top of the existing template and fetches only what the shared caches lack. Later prepare steps rerun too, with warm build caches.",
+        "nodes": [
+          { "title": "Commit", "body": "Only new Git objects are sent", "state": "new", "icon": "commit" },
+          { "title": "Template", "body": "The existing one is still the start", "state": "reused", "icon": "layers" },
+          { "title": "Shared caches", "body": "Every package already seen", "state": "reused", "icon": "database" },
+          { "title": "Difference", "body": "Install reruns, fetches what’s missing", "state": "rerun", "icon": "diff" },
+          { "title": "Private layer", "body": "Writes stay in this job", "state": "new", "icon": "lock" },
+          { "title": "Ready", "body": "New dependencies installed", "state": "ready", "icon": "terminal" }
+        ],
+        "icon": "package",
+        "screen": {
+          "kind": "terminal",
+          "icon": "git",
+          "title": "acme/app",
+          "folder": "app",
+          "lines": [
+            { "cmd": "git show --stat --oneline 7b40d1e" },
+            { "out": [["yellow", "7b40d1e"], ["plain", " Bump cobra"]] },
+            { "out": [["bright", " go.mod"], ["plain", " | 2 "], ["green", "+"], ["red", "-"]] },
+            { "out": [["bright", " go.sum"], ["plain", " | 4 "], ["green", "++"], ["red", "--"]] },
+            { "out": [["dim", " 2 files changed, 3 insertions(+), 3 deletions(-)"]] }
+          ]
+        }
+      },
+      {
+        "id": "none",
+        "label": "No template yet",
+        "summary": "This repository is new to the builder. It still starts from packages and build outputs other repositories left in the organization’s caches. An authorized first job can save its result as the template. Only the first job in a new organization finds the caches empty.",
+        "nodes": [
+          { "title": "Commit", "body": "Its history is sent once", "state": "new", "icon": "commit" },
+          { "title": "Template", "body": "None for this repository", "state": "missing", "icon": "layers" },
+          { "title": "Shared caches", "body": "Filled by your other repositories", "state": "reused", "icon": "database" },
+          { "title": "Difference", "body": "Prepares, fetches what’s missing", "state": "rerun", "icon": "diff" },
+          { "title": "Private layer", "body": "Writes stay in this job", "state": "new", "icon": "lock" },
+          { "title": "Ready", "body": "Can become the first template", "state": "ready", "icon": "terminal" }
+        ],
+        "icon": "git",
+        "screen": {
+          "kind": "terminal",
+          "icon": "git",
+          "title": "acme/reports",
+          "folder": "reports",
+          "lines": [
+            { "cmd": "git remote get-url origin" },
+            { "out": "git@github.com:acme/reports.git" },
+            { "cmd": "git log -1 --oneline" },
+            { "out": [["yellow", "c19f2ab"], ["plain", " Add monthly report"]] }
+          ]
+        }
+      }
+    ]
+  },
+  "sharing": {
+    "eyebrow": "Organization-wide caching",
+    "heading": "One repository builds it.",
+    "muted": "Every repository can use it.",
+    "intro": "Caches belong to the organization, not to a branch, a runner or a workflow. You don’t choose keys, list paths or upload anything.",
+    "columns": [
+      { "id": "api", "name": "acme/api", "note": "what its job adds", "tone": "private", "icon": "github" },
+      { "id": "org", "name": "acme’s shared cache", "note": "one copy of each file", "tone": "storage", "icon": "database" },
+      { "id": "web", "name": "acme/web", "note": "what its job sees", "tone": "private", "icon": "github" }
+    ],
+    "blocks": [
+      { "name": "Go modules", "kind": "download", "api": 0, "org": 0, "web": 3, "webState": "shared", "icon": "go" },
+      { "name": "npm packages", "kind": "download", "api": 0, "org": 0, "web": 3, "webState": "shared", "icon": "npm" },
+      { "name": "Compiled dependencies", "kind": "build output", "api": 1, "org": 2, "web": 3, "webState": "shared", "icon": "package" },
+      { "name": "Lint analysis", "kind": "build output", "api": 1, "org": 2, "web": 3, "webState": "shared", "icon": "lint" },
+      { "name": "One new package", "kind": "download", "org": 4, "web": 4, "webState": "new", "icon": "npm" },
+      { "name": "acme/web’s own code", "kind": "build output", "org": 5, "web": 4, "webState": "new", "icon": "go" }
+    ],
+    "steps": [
+      { "title": "acme/api downloads its packages", "detail": "Public downloads pass through the builder, which keeps one copy for the organization." },
+      { "title": "acme/api builds", "detail": "New build outputs stay in the job’s private layer while it runs." },
+      { "title": "The job succeeds", "detail": "Its new outputs are checked and added to the shared cache. A failed job adds none." },
+      { "title": "acme/web starts", "detail": "Everything it has in common with acme/api is already mounted, read-only." },
+      { "title": "acme/web adds the difference", "detail": "It downloads one package and compiles only its own code." },
+      { "title": "The next job gets both", "detail": "Any repository in the organization now starts with all of it." }
+    ],
+    "caption": "Illustrative example. Tools decide what is reusable: Go, for instance, shares a compiled package only when its inputs and flags match.",
+    "layers": [
+      { "title": "Downloads", "body": "npm, pnpm, Go, PyPI, Maven and Gradle files are stored by SHA-256, so identical files take space once.", "icon": "download", "logos": ["npm", "pnpm", "go", "python", "maven", "gradle"] },
+      { "title": "Build outputs", "body": "Go builds, Go test results and golangci-lint analysis are mounted into each job.", "icon": "package", "logos": ["go", "lint"] },
+      { "title": "Prepared steps", "body": "Install and generate steps are reused within a repository until their inputs change.", "icon": "sync" },
+      { "title": "Git objects", "body": "Each push sends only the commits and files the builder lacks.", "icon": "git" },
+      { "title": "Files on disk", "body": "OverlayFS and Btrfs copy a file only when a job changes it.", "icon": "files" },
+      { "title": "Docker layers", "body": "Docker skips every layer it already has from an earlier commit.", "icon": "docker" }
+    ],
+    "limits": [
+      { "title": "Who can add to it", "body": "Any job can use shared downloads. Adding build outputs takes a successful job and a key with the cache:publish permission.", "icon": "key" },
+      { "title": "What a running job sees", "body": "Each job keeps the cache version it started with, so another job can’t change its files halfway through.", "icon": "lock" },
+      { "title": "Where sharing stops", "body": "At the organization. Other organizations on the same builder have their own caches.", "icon": "org" }
+    ]
+  },
+  "workflow": {
+    "eyebrow": "GitHub Actions",
+    "heading": "Delete your cache steps.",
+    "muted": "The builder already has the files.",
+    "intro": "A GitHub-hosted runner starts empty, so every job restores a cache, uses it and saves it again. Send the checks to a builder and that work goes away.",
+    "before": {
+      "label": "Before",
+      "title": "Restore, test, save",
+      "lines": [
+        ["name: test"],
+        ["on: [push, pull_request]"],
+        ["jobs:"],
+        ["  test:"],
+        ["    runs-on: ubuntu-latest"],
+        ["    permissions: { contents: read, pull-requests: write }"],
+        ["    steps:"],
+        ["      - uses: actions/checkout@v4"],
+        ["        with: { fetch-depth: 0 }"],
+        ["      - uses: actions/setup-go@v5", "remove"],
+        ["        with: { go-version-file: go.mod, cache: false }", "remove"],
+        ["      - id: go", "remove"],
+        ["        run: |", "remove"],
+        ["          echo \"build=$(go env GOCACHE)\" >> \"$GITHUB_OUTPUT\"", "remove"],
+        ["          echo \"mod=$(go env GOMODCACHE)\" >> \"$GITHUB_OUTPUT\"", "remove"],
+        ["      - id: cache", "remove"],
+        ["        uses: actions/cache/restore@v4", "remove"],
+        ["        with:", "remove"],
+        ["          path: |", "remove"],
+        ["            ${{ steps.go.outputs.build }}", "remove"],
+        ["            ${{ steps.go.outputs.mod }}", "remove"],
+        ["            ~/.cache/golangci-lint", "remove"],
+        ["          key: go-${{ runner.os }}-${{ hashFiles('**/go.sum') }}", "remove"],
+        ["          restore-keys: go-${{ runner.os }}-", "remove"],
+        ["      - uses: flanksource/gavel@main"],
+        ["        with: { args: test --lint }"],
+        ["      - uses: actions/cache/save@v4", "remove"],
+        ["        if: github.ref_name == github.event.repository.default_branch", "remove"],
+        ["        with:", "remove"],
+        ["          path: |", "remove"],
+        ["            ${{ steps.go.outputs.build }}", "remove"],
+        ["            ${{ steps.go.outputs.mod }}", "remove"],
+        ["            ~/.cache/golangci-lint", "remove"],
+        ["          key: ${{ steps.cache.outputs.cache-primary-key }}", "remove"]
+      ],
+      "job": [
+        ["Set up job"],
+        ["Run actions/checkout@v4"],
+        ["Run actions/setup-go@v5", "remove"],
+        ["Run echo \"build=$(go env GOCACHE)\" >> \"$GITHUB_OUTPUT\"", "remove"],
+        ["Run actions/cache/restore@v4", "remove"],
+        ["Run flanksource/gavel@main"],
+        ["Run actions/cache/save@v4", "remove"],
+        ["Post Run actions/setup-go@v5", "remove"],
+        ["Post Run actions/checkout@v4"],
+        ["Complete job"]
+      ]
+    },
+    "after": {
+      "label": "After",
+      "title": "Test",
+      "lines": [
+        ["name: test"],
+        ["on: [push, pull_request]"],
+        ["jobs:"],
+        ["  test:"],
+        ["    runs-on: ubuntu-latest"],
+        ["    permissions: { contents: read, pull-requests: write }"],
+        ["    steps:"],
+        ["      - uses: actions/checkout@v4"],
+        ["        with: { fetch-depth: 0 }"],
+        ["      - name: Connect to the builder", "add"],
+        ["        env:", "add"],
+        ["          BUILDER_KEY: ${{ secrets.BUILDER_KEY }}", "add"],
+        ["          BUILDER_HOST_KEY: ${{ vars.BUILDER_HOST_KEY }}", "add"],
+        ["        run: |", "add"],
+        ["          eval \"$(ssh-agent -s)\"", "add"],
+        ["          ssh-add - <<< \"$BUILDER_KEY\"", "add"],
+        ["          echo \"SSH_AUTH_SOCK=$SSH_AUTH_SOCK\" >> \"$GITHUB_ENV\"", "add"],
+        ["          mkdir -p ~/.ssh", "add"],
+        ["          echo \"$BUILDER_HOST_KEY\" >> ~/.ssh/known_hosts", "add"],
+        ["      - uses: flanksource/gavel@main"],
+        ["        with: { args: test --lint --remote=builder }", "add"]
+      ],
+      "job": [
+        ["Set up job"],
+        ["Run actions/checkout@v4"],
+        ["Connect to the builder", "add"],
+        ["Run flanksource/gavel@main"],
+        ["Post Run actions/checkout@v4"],
+        ["Complete job"]
+      ]
+    },
+    "gains": [
+      { "title": "No cache key to get wrong", "body": "Nothing to name, version or invalidate. Go and golangci-lint look up each file they need.", "icon": "key" },
+      { "title": "No archive to move", "body": "The cache stays on the builder’s disk. Nothing is packed, uploaded or unpacked for each job.", "icon": "trash" },
+      { "title": "Shared past the branch", "body": "Every branch and repository in the organization reads the same cache.", "icon": "org" }
+    ],
+    "needs": "You need a builder the GitHub runner can reach, defined as builder in .gavel.yaml, with your toolchain available on it. Give trusted branches a key with cache:publish. For code you don’t trust, use a separate key without it.",
+    "file": ".github/workflows/test.yml"
+  },
+  "local": {
+    "eyebrow": "How it works",
+    "heading": "Go asks. The tracker answers.",
+    "muted": "You see who used what.",
+    "intro": "Go can hand its cache lookups to a helper program. This one answers from your normal GOCACHE and records the size, last use, project and agent behind each file.",
+    "sequence": {
+      "id": "local",
+      "title": "One tracked build",
+      "result": "Go keeps the same cache files with or without tracking, so you can turn it off at any time. Everything stays on this machine.",
+      "parties": [
+        { "id": "go", "name": "go test", "note": "or any Go build", "tone": "client", "icon": "go" },
+        { "id": "track", "name": "gavel-proxy track", "note": "helper process", "tone": "proxy", "icon": "eye" },
+        { "id": "cache", "name": "GOCACHE", "note": "your build cache", "tone": "storage", "icon": "database" },
+        { "id": "index", "name": "Usage index", "note": "background daemon", "tone": "private", "icon": "sqlite" }
+      ],
+      "steps": [
+        { "from": "go", "to": "track", "title": "Go asks for a result", "detail": "Each build step has an ID made from its inputs.", "code": "get", "icon": "search" },
+        { "from": "track", "to": "cache", "title": "The tracker looks it up", "detail": "It reads the same cache directory Go would use without it.", "code": "look up", "icon": "database" },
+        { "from": "track", "to": "go", "title": "Hit: Go gets a file path", "detail": "Go reads the file straight from disk and skips the step.", "code": "DiskPath", "icon": "check" },
+        { "from": "track", "to": "go", "title": "Miss: Go does the work", "detail": "Go compiles or tests that package itself.", "code": "Miss: true", "icon": "gear" },
+        { "from": "go", "to": "track", "title": "Go hands over the output", "detail": "The tracker writes it to the same cache for next time.", "code": "put", "icon": "package" },
+        { "from": "track", "to": "index", "title": "Usage is recorded", "detail": "The daemon adds sizes, last use, project and reporter to its index.", "code": "hits + writes", "icon": "graph" }
+      ],
+      "screen": {
+        "kind": "terminal",
+        "icon": "go",
+        "title": "app: zsh",
+        "folder": "app",
+        "branch": "main",
+        "lines": [
+          { "at": 0, "cmd": "GOCACHEPROG=\"gavel-proxy track --reporter local:demo\" go test ./..." },
+          { "at": 2, "out": [["green", "ok"], ["plain", "    acme/app/internal/auth    "], ["cyan", "(cached)"]] },
+          { "at": 4, "out": [["green", "ok"], ["plain", "    acme/app/internal/api     1.204s"]] },
+          { "at": 5, "cmd": "gavel-proxy usage --by-reporter" },
+          { "at": 5, "out": [["bright", "By reporter"]] },
+          { "at": 5, "out": [["violet", "local:demo"], ["plain", ": 412.6M "], ["dim", "(318 blobs)"]] }
+        ]
+      }
+    },
+    "usage": {
+      "title": "Who filled the cache",
+      "rows": [
+        { "name": "claude:7c1d94e2", "icon": "agent", "color": "#FB923C", "gb": 24.8 },
+        { "name": "host:laptop.local", "icon": "terminal", "color": "#38BDF8", "gb": 16.3 },
+        { "name": "codex:0198c4d7", "icon": "agent", "color": "#4ADE80", "gb": 10.9 },
+        { "name": "local:demo", "icon": "test", "color": "#B6A3FF", "gb": 0.4 }
+      ],
+      "caption": "Example data. Reporters that used the same file are each counted for it here, so their sizes can add up to more than the cache total."
+    }
+  }
+}

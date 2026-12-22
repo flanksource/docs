@@ -1,3 +1,4 @@
+import SiteLink from './SiteLink';
 import React from 'react';
 import {
   FaChevronRight,
@@ -50,14 +51,14 @@ const Home = () => {
             </div>
 
             <div className="flex justify-center space-x-4">
-              <a href="/docs" className="bg-blue-600 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-colors flex items-center">
+              <SiteLink href="/docs" className="bg-blue-600 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-blue-700 transition-colors flex items-center">
                 See Docs
                 <FaChevronRight className="ml-2 text-sm" />
-              </a>
-              <a href="https://youtu.be/TK5sqwfUyps" target="_blank" rel="noopener noreferrer" className="bg-white text-blue-600 border-2 border-blue-600 px-8 py-3 rounded-lg text-lg font-semibold hover:bg-blue-50 transition-colors flex items-center">
+              </SiteLink>
+              <SiteLink href="https://youtu.be/TK5sqwfUyps" target="_blank" rel="noopener noreferrer" className="bg-white text-blue-600 border-2 border-blue-600 px-8 py-3 rounded-lg text-lg font-semibold hover:bg-blue-50 transition-colors flex items-center">
                 <FaPlay className="mr-2 text-sm" />
                 Watch on YouTube
-              </a>
+              </SiteLink>
             </div>
           </div>
         </div>

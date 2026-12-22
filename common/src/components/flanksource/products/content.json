@@ -1,0 +1,734 @@
+{
+  "gavel": {
+    "slug": "gavel",
+    "name": "Gavel",
+    "title": "Gavel: run tests and lint locally or remotely",
+    "description": "Offload heavy checks, share test slots across worktrees, deliver Chrome feedback to agents and verify TODOs with repeatable checks.",
+    "eyebrow": "GAVEL CLI FOR GO AND TYPESCRIPT",
+    "headline": "Offload heavy checks. Get one report.",
+    "intro": "Keep fast tests local. Send expensive suites and linters to your own runners or Gavel Cloud. Inspect failures and rerun just the checks that failed.",
+    "repo": "https://github.com/flanksource/gavel",
+    "cta": { "label": "View on GitHub", "href": "https://github.com/flanksource/gavel" },
+    "install": "gavel test --lint --fixtures",
+    "screen": {
+      "icon": "terminal",
+      "title": "gavel",
+      "folder": "app",
+      "branch": "fix-login",
+      "lines": [
+        { "cmd": "gavel test --lint" },
+        { "out": [["green", "✓ "], ["plain", "git push · builder (test)"]] },
+        { "out": [["green", "✓ "], ["bright", "remote:builder (go test) 42/42"]] },
+        { "out": [["green", "✓ "], ["bright", "remote:builder (golangci-lint) 0 violations"]] },
+        { "out": [["green", "✓ "], ["plain", "vitest ./web  "], ["green", "12 passed"], ["plain", " 12 total"]] },
+        { "out": "" },
+        { "out": [["blue", "Test summary:"], ["green", "  passed: 54"], ["plain", "  total: 54"]] },
+        { "out": [["blue", "Lint summary: 0 violations"]] },
+        { "out": "" },
+        { "out": [["dim", "# Go runs on your builder, Vitest runs here"]] }
+      ]
+    },
+    "chipsLabel": "Runs the tools already in your repo",
+    "chips": [
+      ["go test", "test", "go"], ["ginkgo", "test", "go"], ["jest", "test", "jest"], ["vitest", "test", "vitest"], ["playwright", "test", "test"],
+      ["golangci-lint", "lint", "go"], ["ruff", "lint", "python"], ["pyright", "lint", "python"], ["eslint", "lint", "eslint"], ["oxlint", "lint", "lint"],
+      ["tsc", "lint", "typescript"], ["vale", "lint", "file"], ["jscpd", "lint", "files"], ["betterleaks", "lint", "key"], ["markdown fixtures", "fixture", "markdown"]
+    ],
+    "stepsHeading": "From browser feedback to a verified fix.",
+    "stepsEyebrow": "Working with agents",
+    "steps": [
+      {
+        "icon": "chrome", "title": "Point to the problem in Chrome",
+        "body": "Select a page element and send a comment to a live Claude or Codex session. Capture a TODO with a screenshot when you want to track the fix.",
+        "example": "“The Save button disappears on small screens.”"
+      },
+      {
+        "icon": "layers", "title": "Share test slots across worktrees",
+        "body": "Set a limit for the machine and a smaller one for each repository. See which checks are running and which are waiting while agents work in parallel.",
+        "example": "gavel slots --project"
+      },
+      {
+        "icon": "shield", "title": "Verify the fix independently",
+        "body": "Attach the regression check to the TODO. Rerun it outside the coding session and inspect the verdict and the revision Gavel checked.",
+        "example": "gavel todos check 90ec80f0"
+      }
+    ],
+    "featuresEyebrow": "What it does",
+    "featuresHeading": "Run everything. See only what's new.",
+    "features": [
+      { "icon": "search", "title": "Native test discovery", "body": "Finds Go, Ginkgo, Jest, Vitest and Playwright suites and runs each with its own engine, so your existing tests and flags keep working." },
+      { "icon": "lint", "title": "Lint in parallel", "body": "Combine findings from your project's linters in one report. Enable optional checks like jscpd when you want to look for duplicate code." },
+      { "icon": "sync", "title": "Rerun only failures", "body": "--failed replays the last failures, --baseline shows only new ones, --changed narrows to your edits." },
+      { "icon": "checklist", "title": "Executable fixtures", "body": "Turn YAML, JSON or Markdown into repeatable checks. Assert command output with CEL or add an AI review against a checklist." },
+      { "icon": "actions", "title": "GitHub Action", "body": "Runs test and lint in CI, uploads JSON and HTML reports, and posts a sticky summary on the pull request." },
+      { "icon": "agent", "title": "AI-assisted PR fixes", "body": "gavel pr status --ai-fix fixes failing checks, pushes, and polls until the PR is green." }
+    ],
+    "closing": {
+      "title": "Try it in your repository",
+      "text": "After installing Gavel, review the checks with --dry-run, then run them together."
+    },
+    "license": "Open source"
+  },
+  "clicky": {
+    "slug": "clicky",
+    "name": "Clicky",
+    "title": "Clicky: one Go registry, many surfaces",
+    "description": "Register an entity once and get a Cobra CLI, an HTTP API, OpenAPI, a web explorer and MCP tools for AI assistants.",
+    "eyebrow": "GO FRAMEWORK FOR CLIs, APIS AND AI TOOLS",
+    "headline": "One Go handler for your CLI, API and AI tools.",
+    "intro": "Flanksource Software Factory uses Clicky to give developers and AI agents the same operations. Register a Go handler once and expose it as a CLI command, an HTTP endpoint and an MCP tool.",
+    "repo": "https://github.com/flanksource/clicky",
+    "cta": { "label": "View on GitHub", "href": "https://github.com/flanksource/clicky" },
+    "install": "go get github.com/flanksource/clicky",
+    "terminal": {
+      "title": "clicky",
+      "lines": [
+        { "kind": "cmd", "text": "entity-demo stack --help" },
+        { "kind": "out", "text": "Aliases:\n  stack, stacks, svc\n\nAvailable Commands:\n  create   Create a stack\n  delete   Delete a stack\n  get      Get a stack by ID\n  list     List stack resources\n  pause    Pause stacks by id or by filter\n  restart  Restart a stack" },
+        { "kind": "cmd", "text": "curl -X POST localhost:8080/api/v1/stack/stk-001/restart" },
+        { "kind": "note", "text": "The same handler, over HTTP." }
+      ]
+    },
+    "chipsLabel": "Surfaces generated from one registration",
+    "chips": [
+      ["CLI", "cobra"], ["TUI", "forms"], ["REST", "http"], ["OpenAPI", "spec"], ["MCP", "ai tools"], ["UI", "explorer"], ["AI chat", "permissions"]
+    ],
+    "stepsEyebrow": "Build with Clicky",
+    "stepsHeading": "Register an entity. Clicky generates the rest.",
+    "steps": [
+      {
+        "title": "Register the entity",
+        "body": "Declare list, get, create, update and delete handlers, plus filters, actions and bulk actions, on a typed entity.",
+        "example": "clicky.NewEntity[stack, stackListOpts, stackDetail](\"stack\")"
+      },
+      {
+        "title": "Run it anywhere",
+        "body": "List, get, create, update and delete become subcommands and GET, POST, PUT and DELETE routes. Row verbs like restart become commands, POST routes and toolbar buttons.",
+        "example": "entity-demo openapi serve --enable-executor"
+      },
+      {
+        "title": "Hand it to an assistant",
+        "body": "mcp serve exposes operations as tools with groups, approval defaults and destructive hints, so an assistant calls the handlers your CLI already runs.",
+        "example": "entity-demo mcp serve"
+      }
+    ],
+    "featuresEyebrow": "What it does",
+    "featuresHeading": "Typed entities, one set of handlers.",
+    "features": [
+      { "title": "One registry, many surfaces", "body": "CLI, HTTP executor, OpenAPI, the clicky-ui explorer and MCP all project from one registry." },
+      { "title": "Typed entity CRUD", "body": "List, get, create, update and delete become subcommands and GET, POST, PUT and DELETE routes." },
+      { "title": "Actions and bulk actions", "body": "Row verbs like restart <id> become commands, POST routes and selection-toolbar buttons." },
+      { "title": "Filters and lookups", "body": "Typed flags, shell completion and a lookup endpoint that drives the UI filter bar. Filters turn raw flag values into what your backend expects." },
+      { "title": "MCP tools for AI", "body": "Operations become tools with groups, approval defaults and destructive hints. Reads run at once, writes ask for approval." },
+      { "title": "Pretty output, any format", "body": "pretty tags render structs as tables, trees, JSON, YAML, CSV, Markdown, HTML, PDF or Excel." }
+    ],
+    "closing": {
+      "title": "Build a CLI that is also an API.",
+      "text": "Start from the entity example in the repository, then add filters, actions and MCP tools as you need them. Gavel, captain and UIR are built on it."
+    },
+    "usedBy": ["Mission Control CLI", "gavel", "captain", "UIR"],
+    "diagram": {
+      "eyebrow": "How it works",
+      "heading": "Register once.",
+      "muted": "Every surface calls the same handlers.",
+      "intro": "NewEntity records your handlers, flags and filters in one registry. GenerateCLI turns it into Cobra commands, the rpc layer serves it as REST with an OpenAPI spec and x-clicky metadata for the clicky-ui explorer, and mcp serve offers it to AI assistants as tools.",
+      "title": "How clicky works: one Go registration fills the clicky registry, which produces Cobra CLI commands, REST routes with an OpenAPI spec, clicky-ui explorer metadata and MCP tools, all calling the same handlers.",
+      "wide": { "src": "/diagrams/clicky/how-clicky-works.html", "width": 1200 },
+      "narrow": { "src": "/diagrams/clicky/how-clicky-works-narrow.html", "width": 560 }
+    },
+    "license": "Open source"
+  },
+  "gomplate": {
+    "slug": "gomplate",
+    "name": "Gomplate",
+    "title": "gomplate: Go templates and CEL with one function library",
+    "description": "Flanksource's Go templating library. Evaluate Go templates and CEL expressions against maps and structs with one shared function library.",
+    "eyebrow": "FLANKSOURCE'S FORK OF HAIRYHENDERSON/GOMPLATE",
+    "headline": "Go templates and CEL, same functions.",
+    "intro": "gomplate is the Go library that evaluates the templates and CEL expressions in Mission Control, canary-checker and config-db. Pass it a map or a struct and get back a string, a typed value or a templated struct.",
+    "repo": "https://github.com/flanksource/gomplate",
+    "cta": { "label": "View on GitHub", "href": "https://github.com/flanksource/gomplate" },
+    "secondary": { "text": "CEL reference", "href": "https://github.com/flanksource/gomplate/blob/main/CEL.md" },
+    "install": "go get github.com/flanksource/gomplate/v4",
+    "terminal": {
+      "title": "ceval",
+      "lines": [
+        { "kind": "cmd", "text": "ceval -f pods.yaml -e \"pods\n  .filter(p, k8s.cpuAsMillicores(p.cpu) >= 250)\n  .map(p, {'pod': p.name, 'mCPU': k8s.cpuAsMillicores(p.cpu)})\"" },
+        { "kind": "out", "text": "[\n  {\"mCPU\": 250,  \"pod\": \"api-7d9f\"},\n  {\"mCPU\": 1500, \"pod\": \"worker-5c2a\"}\n]" },
+        { "kind": "note", "text": "Output from cmd/ceval, the evaluator in the repository." }
+      ]
+    },
+    "chipsLabel": "Function namespaces and data formats",
+    "chips": [
+      ["strings", "func"], ["coll", "func"], ["math", "func"], ["time", "func"], ["regexp", "func"], ["crypto", "func"],
+      ["base64", "func"], ["filepath", "func"], ["random", "func"], ["uuid", "func"], ["net", "func"], ["sets", "cel"],
+      ["k8s", "cel"], ["aws", "cel"], ["JSON", "format"], ["YAML", "format"], ["TOML", "format"], ["CSV", "format"],
+      ["jq", "query"], ["JMESPath", "query"], ["JSONPath", "query"]
+    ],
+    "stepsEyebrow": "How it works",
+    "stepsHeading": "Each template picks its language. The functions come with it.",
+    "steps": [
+      {
+        "title": "Go text/template",
+        "body": "Set the Template field to evaluate a Go template against a map or struct.",
+        "example": "Template: \"{{ .name | strings.ToUpper }}\""
+      },
+      {
+        "title": "CEL",
+        "body": "Set the Expression field to evaluate CEL with the same function namespaces, remapped next to cel-go's string, list, math, set and encoder extensions.",
+        "example": "Expression: \"k8s.cpuAsMillicores(pod.cpu)\""
+      },
+      {
+        "title": "JavaScript",
+        "body": "Set the Javascript field once the js extension is registered. gomplate compiles each program against the shared function library and caches it between calls.",
+        "example": "gomplate.Register(js.Extension())"
+      }
+    ],
+    "featuresEyebrow": "What the fork adds",
+    "featuresHeading": "Built for templates that run inside other programs.",
+    "features": [
+      { "title": "CEL with the functions your Go templates already use", "body": "The gomplate namespaces (base64, math, random, regexp, filepath, crypto) are remapped into CEL. Optional types guard missing keys: obj.?a.?b.orValue(\"fallback\")." },
+      { "title": "Missing data renders empty", "body": "A missing key or a field read through nil renders as empty text instead of failing. Set Strict: true to make those reads errors." },
+      { "title": "Template a whole struct", "body": "StructTemplater walks a struct or map and renders every string field in place. Set RequiredTag to template only the fields tagged for it." },
+      { "title": "Kubernetes and JavaScript when you register them", "body": "The k8s health, status, neat and topology functions and the JavaScript runner live in their own packages. A binary that skips registration does not link their dependencies." },
+      { "title": "Delimiters per template", "body": "A header such as # gotemplate: left-delim=$[[ right-delim=]] changes the delimiters for one template, so it can sit inside a Helm chart." },
+      { "title": "A playground in one binary", "body": "ceval serve opens an editor with highlighting and the function catalogue for CEL, Go templates, JSONPath and JavaScript, evaluating on the server or in the browser through WebAssembly." }
+    ],
+    "closing": {
+      "title": "Find the function you need.",
+      "text": "The CEL and Go template references list the functions by namespace, each with an example call and its result."
+    },
+    "license": "MIT licensed. Forked from hairyhenderson/gomplate."
+  },
+  "deps": {
+    "slug": "deps",
+    "name": "Deps",
+    "title": "deps: cross-platform dependency manager",
+    "description": "Install binaries and runtimes reproducibly from GitHub, GitLab, Maven and URLs, with lock files and checksum verification. Use it as a CLI, a GitHub Action or an embeddable Go library.",
+    "eyebrow": "BINARY AND RUNTIME PACKAGE MANAGER",
+    "headline": "Install any tool. Reproducibly.",
+    "intro": "deps goes beyond simple binary installation. It provides flexible package management, runtime auto-installation for Node.js, Python, Java and PowerShell scripts, and embeds directly into your Go applications.",
+    "repo": "https://github.com/flanksource/deps",
+    "cta": { "label": "View on GitHub", "href": "https://github.com/flanksource/deps" },
+    "install": "go install github.com/flanksource/deps/cmd/deps@latest",
+    "terminal": {
+      "title": "deps",
+      "lines": [
+        { "kind": "cmd", "text": "deps install kubectl helm jq" },
+        { "kind": "cmd", "text": "deps install yq@v4.40.5" },
+        { "kind": "cmd", "text": "deps lock" },
+        { "kind": "note", "text": "deps-lock.yaml records resolved versions and checksums for reproducible builds." }
+      ]
+    },
+    "chipsLabel": "Package sources",
+    "chips": [
+      ["GitHub releases", "source"], ["GitHub tags", "source"], ["GitHub builds", "source"], ["GitLab", "source"],
+      ["Apache", "source"], ["Maven", "source"], ["Direct URL", "source"],
+      ["Node.js", "runtime"], ["Python", "runtime"], ["Java", "runtime"], ["PowerShell", "runtime"]
+    ],
+    "stepsEyebrow": "Use it your way",
+    "stepsHeading": "A CLI, a GitHub Action and a Go library.",
+    "steps": [
+      {
+        "title": "CLI",
+        "body": "Install multiple tools at once, pin versions, and generate a lock file for reproducible builds.",
+        "example": "deps install kubectl helm jq"
+      },
+      {
+        "title": "GitHub Action",
+        "body": "A native action with multi-platform support and intelligent caching.",
+        "example": "- uses: flanksource/deps@v1\n  with:\n    tools: |\n      yq\n      kubectl"
+      },
+      {
+        "title": "Go library",
+        "body": "Call deps.Install() and deps.Run*() from your own program, including runtimes with auto-install.",
+        "example": "deps.Install(\"jq\", \"latest\",\n  deps.WithBinDir(\"./bin\"))"
+      }
+    ],
+    "featuresEyebrow": "What it does",
+    "featuresHeading": "More than downloading a binary.",
+    "features": [
+      { "title": "7+ package sources", "body": "GitHub (releases, tags, builds), GitLab, Apache, Maven and direct URLs with smart auto-detection." },
+      { "title": "Runtime auto-installation", "body": "Auto-install and run Node.js, Python, Java and PowerShell scripts with dependency management." },
+      { "title": "Built-in registry", "body": "Pre-configured defaults for 30+ popular tools such as kubectl, helm, jq, yq, kind, postgres and maven." },
+      { "title": "Lock files", "body": "Reproducible builds with deps-lock.yaml containing resolved versions and checksums." },
+      { "title": "Checksum verification", "body": "Multiple strategies including inline checksums, URL patterns and CEL expressions." },
+      { "title": "CEL post-processing and directory mode", "body": "Transform downloads with glob(), unarchive(), move() and chmod(), or install full applications with symlink management." }
+    ],
+    "closing": {
+      "title": "Stop scripting curl and tar.",
+      "text": "Install deps, run deps install, and commit the lock file."
+    },
+    "license": "Open source"
+  },
+  "captain": {
+    "slug": "captain",
+    "name": "captain",
+    "title": "captain: run, record and verify AI agent prompts",
+    "description": "Package an agent in one .prompt file: task, setup, model, tools, permissions and checks. captain runs it on Claude, Codex or API models and records history and cost.",
+    "eyebrow": "CAPTAIN FOR AI AGENT RUNS",
+    "headline": "Run, record and verify AI agent prompts.",
+    "intro": "A .prompt file packages an agent: its task, setup, model, tools, permissions and the checks its work must pass. captain runs it on local agents or API models, and keeps every session in one history you can search, resume and chat with.",
+    "gateway": {
+      "label": "How captain connects: prompt files, the terminal, browser chat and the HTTP API go through captain, which applies permissions, tools, checks, history and budgets, and runs them on Claude, Codex, Gemini or DeepSeek",
+      "inputsLabel": "Start from",
+      "inputs": [["file", ".prompt file", "packaged agent"], ["terminal", "Terminal", "captain prompt run"], ["comment", "Browser chat", "captain serve"], ["server", "HTTP API", "runs, sessions"]],
+      "core": {
+        "name": "captain", "note": "one place for every run",
+        "items": [["lock", "Permissions, approvals"], ["gear", "Tools"], ["checklist", "Verification"], ["history", "History and resume"], ["cost", "Budgets and cost"]]
+      },
+      "outputsLabel": "Runs on",
+      "outputs": [["claude", "Claude", "agent, cli, api, cmux"], ["codex", "Codex, OpenAI", "agent, cli, api, cmux"], ["gemini", "Gemini", "cli, api"], ["deepseek", "DeepSeek", "api"]]
+    },
+    "commandLine": {
+      "eyebrow": "Command line", "heading": "Run it all from your terminal.",
+      "intro": "Run a prompt, compare models, check the work, then find a session and resume it. captain serve opens the same runs and sessions in your browser."
+    },
+    "repo": "https://github.com/flanksource/captain",
+    "cta": { "label": "View on GitHub", "href": "https://github.com/flanksource/captain" },
+    "install": "captain prompt run --model agent:sonnet -p 'Explain this repository'",
+    "screen": {
+      "icon": "agent",
+      "title": "app: zsh",
+      "folder": "app",
+      "branch": "main",
+      "lines": [
+        { "out": [["dim", "# one file: task, setup, tools, limits, checks"]] },
+        { "cmd": "captain prompt run fix-issue.prompt -V issue=142" },
+        { "out": "" },
+        { "out": [["dim", "# one run per model, in parallel"]] },
+        { "cmd": "captain prompt run review.prompt -M agent:sonnet \\" },
+        { "out": [["cyan", "    -M "], ["bright", "agent:gpt-6.2-sol"]] },
+        { "out": "" },
+        { "out": [["dim", "# check the result yourself"]] },
+        { "cmd": "captain verify --command 'go test ./...'" },
+        { "out": [["green", "✓ "], ["plain", "sh -c go test ./..."]] },
+        { "out": "" },
+        { "out": [["dim", "# find a session and carry on"]] },
+        { "cmd": "captain sessions list --all --q fix-login" },
+        { "cmd": "captain prompt run review.prompt --resume SESSION_ID" }
+      ]
+    },
+    "chipsLabel": "Runtimes, modes and verifiers",
+    "chips": [
+      ["Claude", "runtime", "claude"], ["Codex", "runtime", "codex"], ["Gemini", "runtime", "gemini"], ["cmux", "runtime", "terminal"],
+      ["api", "mode", "server"], ["agent", "mode", "agent"], ["cli", "mode", "terminal"],
+      ["shell commands", "verifier", "terminal"], ["LLM judge", "verifier", "eye"], ["fixtures", "fixture", "markdown"]
+    ],
+    "stepsEyebrow": "Working with agents",
+    "stepsHeading": "Package the agent. Check the result. Pick up where it stopped.",
+    "steps": [
+      {
+        "icon": "file", "title": "Package the agent",
+        "body": "One .prompt file describes the task, setup, model, tools, permissions and checks. Commit it, and everyone runs the same agent.",
+        "example": "model: agent:sonnet\npermissions:\n  access: read-only\nworkflow:\n  verify:\n    commands: [go test ./...]"
+      },
+      {
+        "icon": "compare", "title": "Compare models",
+        "body": "-M runs one prompt once per runtime in parallel, so you can compare models on the same task.",
+        "example": "captain prompt run review.prompt -M agent:sonnet -M agent:gpt-6.2-sol"
+      },
+      {
+        "icon": "checklist", "title": "Verify every turn",
+        "body": "Commands, fixtures or an LLM judge run after each turn. The verdict decides what’s next: a new turn with the failure, or your commit, push or follow-up.",
+        "example": "workflow:\n  verify:\n    commands: [go test ./...]\n    maxIterations: 3\n  commits:\n    - {on: agent, when: onVerify}"
+      },
+      {
+        "icon": "history", "title": "One history for every session",
+        "body": "Claude Code, Codex and captain runs are in one list, across all your projects. Open any of them to see the conversation, tool calls, changes and cost.",
+        "example": "captain sessions list --all"
+      },
+      {
+        "icon": "sync", "title": "Resume where it stopped",
+        "body": "Continue a Claude or Codex session by its ID. If it can’t be resumed, captain can start a new one on a model you name.",
+        "example": "captain prompt run review.prompt --resume SESSION_ID --resume-fallback agent:opus"
+      },
+      {
+        "icon": "comment", "title": "Chat backed by agents",
+        "body": "Chat in your browser with a real agent, using the tools and permissions you gave it. Queue your next message while it works.",
+        "example": "captain prompt run review.prompt --ui"
+      }
+    ],
+    "featuresEyebrow": "What you get",
+    "featuresHeading": "Agent runs you can repeat, compare and cost.",
+    "features": [
+      { "icon": "file", "title": "Agents as files", "body": "One .prompt file holds the task, setup, model, tools, permissions, budget and checks." },
+      { "icon": "compare", "title": "Compare models", "body": "-M runs one prompt once per runtime in parallel, e.g. agent:sonnet beside cli:sonnet-5." },
+      { "icon": "shield", "title": "Verify every turn", "body": "Commands, LLM judges or fixtures give each turn a verdict, which starts a new turn or your next step. Run them yourself with captain verify." },
+      { "icon": "cost", "title": "History and cost", "body": "Search every Claude, Codex and captain session; group token cost by session, model, day or tool." },
+      { "icon": "server", "title": "Local workbench", "body": "captain serve --open starts the prompt workbench, session browser and agent chat in your browser." },
+      { "icon": "lock", "title": "Sandboxes and hooks", "body": "Generate container and sandbox configs; install Claude Code hooks for checks and monitoring." }
+    ],
+    "closing": {
+      "title": "Run a prompt against this repository.",
+      "text": "Install the binary, check which runtimes are ready, and ask your agent to explain the code you are in."
+    }
+  },
+  "gavel-proxy": {
+    "slug": "gavel-proxy",
+    "name": "gavel-proxy",
+    "title": "gavel-proxy: a ready workspace for any Git commit",
+    "description": "Open any Git commit over SSH, as a container, in GitHub Actions or as a test job. Workspaces start from prepared templates and caches shared across your organization.",
+    "eyebrow": "GAVEL-PROXY FOR SHARED LINUX BUILDERS",
+    "headline": "A ready workspace for any Git commit.",
+    "intro": "Open a commit over SSH, run it with Docker or send it your tests. Each workspace is private and starts with the dependencies and caches your organization already has, so you wait only for what changed.",
+    "cta": { "label": "Talk to us about gavel-proxy", "href": "/contact?topic=gavel-proxy" },
+    "secondary": { "text": "See how it starts", "href": "#journey" },
+    "install": "gavel test --lint --remote=builder",
+    "screen": {
+      "icon": "terminal",
+      "title": "one commit, three ways in",
+      "folder": "~",
+      "lines": [
+        { "out": [["dim", "# reopen its workspace with plain ssh"]] },
+        { "cmd": "ssh -p 2222 ws-3f6c9a52-7d1e-4b8a-9c40-5e2d8f7b1a06@proxy.example.com" },
+        { "guest": "/workspace/src $", "cmd": "git log -1 --oneline" },
+        { "out": [["yellow", "28eacc6"], ["plain", " Fix login redirect"]] },
+        { "out": "" },
+        { "out": [["dim", "# run it as a container"]] },
+        { "cmd": "docker run --rm -it registry.example.org/acme/app:28eacc6 bash" },
+        { "guest": "/workspace #", "cmd": "exit" },
+        { "out": "" },
+        { "out": [["dim", "# run one command in it"]] },
+        { "cmd": "gavel-proxy workspace run --ref 28eacc6 -- go test ./..." },
+        { "out": [["green", "ok"], ["plain", "    acme/app/internal/auth    "], ["cyan", "(cached)"]] }
+      ]
+    },
+    "stat": {
+      "value": "≈120×",
+      "label": "Initial template setup vs. fresh workspace startup",
+      "detail": "Clicky UI pilot: preparing the template took 122.84 seconds and the first fresh workspace was ready in 1.07 seconds, reusing 1,087 installed packages. Dependencies were unchanged between the two. Startup covers Git preparation and input checks after the push; it excludes SSH latency and test execution."
+    },
+    "chipsLabel": "Built on protocols your tools already support",
+    "chips": [
+      ["SSH", "protocol", "key"], ["Git push", "protocol", "git"], ["Docker Registry API", "protocol", "docker"], ["GOCACHEPROG", "protocol", "go"],
+      ["Kubernetes CSI", "storage", "kubernetes"], ["OverlayFS", "storage", "layers"], ["Btrfs", "storage", "database"]
+    ],
+    "featuresEyebrow": "Running a builder",
+    "featuresHeading": "Decide who gets in and what they use.",
+    "features": [
+      { "icon": "key", "title": "Access by SSH key", "body": "Grants say which key can create workspaces, run jobs, read caches or publish to them, for each repository." },
+      { "icon": "org", "title": "Limits per organization", "body": "Cap storage, concurrent jobs and retained templates. A repository can set its own CPU and memory limits within them." },
+      { "icon": "eye", "title": "Preview a template", "body": "Build a candidate, inspect its steps and timings, then promote it. Promote an older one to roll back." },
+      { "icon": "diff", "title": "Find out why it reran", "body": "Compare two templates to see whether inputs, dependencies, environment or an earlier step caused a rebuild." },
+      { "icon": "graph", "title": "See what the cache holds", "body": "Group usage by repository, package or pull request, and preview what a cleanup would remove." },
+      { "icon": "folder", "title": "Keep a named workspace", "body": "Reuse one private checkout across several commands when you don’t want a fresh one each time." }
+    ],
+    "closing": {
+      "title": "Open your next commit on a builder.",
+      "text": "Tell us how your builds run today and we’ll help you plan a pilot."
+    }
+  },
+  "gavel-cache": {
+    "slug": "gavel-cache",
+    "name": "gavel-cache",
+    "title": "gavel-cache: see what fills your Go build cache",
+    "description": "Track your local Go build cache by project, package and AI agent, then preview what you can delete. Works on macOS and Linux without a server or account.",
+    "eyebrow": "GAVEL-CACHE FOR LOCAL GO BUILDS",
+    "headline": "See what fills your Go build cache.",
+    "intro": "Find out which project, package or AI agent used the space, then delete what you no longer need. It runs on your machine, with no server or account, and is part of the gavel-proxy command.",
+    "cta": { "label": "Install and track a build", "href": "https://flanksource.github.io/gavel-proxy/getting-started/" },
+    "secondary": { "text": "Share caches across a team", "href": "/gavel-proxy" },
+    "install": "GOCACHEPROG=\"gavel-proxy track --reporter local:demo\" go test ./...",
+    "screen": {
+      "icon": "go",
+      "title": "local Go cache",
+      "folder": "app",
+      "branch": "main",
+      "lines": [
+        { "cmd": "gavel-proxy usage --by-reporter" },
+        { "out": [["bright", "Indexed blobs"], ["plain", " 61208"]] },
+        { "out": [["bright", "Total"], ["plain", " 92.4G"]] },
+        { "out": [["bright", "By reporter"]] },
+        { "out": [["orange", "claude:7c1d94e2-5b3f-4a86-9e07-2f8d6a1b3c55"], ["plain", ": 24.8G "], ["dim", "(15210 blobs)"]] },
+        { "out": [["cyan", "host:laptop.local"], ["plain", ": 16.3G "], ["dim", "(18340 blobs)"]] },
+        { "out": [["green", "codex:0198c4d7-6e2a-7b91-8f35-a4c2d9e07b18"], ["plain", ": 10.9G "], ["dim", "(9120 blobs)"]] },
+        { "out": "" },
+        { "cmd": "gavel-proxy prune --target-size 50GiB" },
+        { "out": [["bright", "Preview:"], ["plain", " evict 27450 indexed blobs and "], ["orange", "42.4G"], ["plain", ","]] },
+        { "out": [["plain", "leaving 50G of 92.4G (target 50G)"]] }
+      ]
+    },
+    "chipsLabel": "Works with the Go toolchain you have",
+    "chips": [
+      ["GOCACHEPROG", "protocol", "go"], ["GOCACHE", "storage", "database"], ["SQLite usage index", "storage", "sqlite"], ["macOS", "platform", "apple"], ["Linux", "platform", "linux"]
+    ],
+    "stepsEyebrow": "Get started",
+    "stepsHeading": "Track a build. Find the space. Take it back.",
+    "steps": [
+      {
+        "icon": "eye", "title": "Track every build",
+        "body": "Try it on one command first. When you’re happy, turn it on for your account. One go env command turns it off again.",
+        "example": "gavel-proxy install --track --dry-run"
+      },
+      {
+        "icon": "search", "title": "Find what’s large",
+        "body": "Add the files that were there before you started tracking, then rank them across every project or in one directory.",
+        "example": "gavel-proxy backfill\ngavel-proxy usage --largest 25"
+      },
+      {
+        "icon": "trash", "title": "Preview, then prune",
+        "body": "Choose how much to keep. The preview shows the savings and when each file was last used.",
+        "example": "gavel-proxy prune --target-size 50GiB"
+      }
+    ],
+    "featuresEyebrow": "What it does",
+    "featuresHeading": "Know what you’re deleting.",
+    "features": [
+      { "icon": "agent", "title": "Usage by agent", "body": "Claude, Codex, Captain and Gemini sessions are recognized. Everything else is grouped by hostname, or by a name you choose." },
+      { "icon": "files", "title": "Shared files counted once", "body": "A file used by two checkouts appears under both, and only once in the total." },
+      { "icon": "search", "title": "Look inside a file", "body": "See the package and largest symbols in an archive, or build details in an executable. Browse them all with --tui." },
+      { "icon": "history", "title": "Least recently used goes first", "body": "Pruning starts with older variants of the same package, then the files you haven’t used for longest." },
+      { "icon": "shield", "title": "Prune during a build", "body": "--force protects files used by running builds and anything used in the last hour." },
+      { "icon": "graph", "title": "Set a size budget", "body": "Set GOCACHE_TARGET and the daemon checks every hour, pruning when the cache goes over." }
+    ],
+    "closing": {
+      "title": "Find out what fills your Go cache.",
+      "text": "Track one test run, look for local:demo in the usage report, then preview a prune. This cache stays on your machine. To share one across an organization, use gavel-proxy."
+    }
+  },
+  "uir": {
+    "slug": "uir",
+    "name": "UIR",
+    "title": "UIR - compare code and schema changes across languages",
+    "description": "UIR indexes code and relational schemas in a language-independent model so you can compare structural changes, query code and inspect revision history.",
+    "eyebrow": "UNIVERSAL INTERMEDIATE REPRESENTATION",
+    "headline": "Review code changes by symbol.",
+    "intro": "Flanksource Software Factory uses UIR to give reviewers and agents a shared model of code and database schemas. See which functions moved, which signatures changed and which columns a migration added.",
+    "repo": "https://github.com/flanksource/uir",
+    "cta": { "label": "View on GitHub", "href": "https://github.com/flanksource/uir" },
+    "secondary": { "text": "Read the guide", "href": "https://github.com/flanksource/uir/blob/HEAD/docs/diff.md" },
+    "install": "make -C uir install",
+    "screen": {
+      "icon": "tree",
+      "title": "uir",
+      "folder": "app",
+      "branch": "main",
+      "lines": [
+        { "cmd": "uir history show HEAD" },
+        { "out": [["bright", "acme.example/app/internal/auth  "], ["green", "+17 "], ["red", "-8"]] },
+        { "out": [["plain", "╰── internal/auth/login.go (modified)"]] },
+        { "out": [["plain", "    ├── 💻 Redirect  "], ["cyan", "body"], ["green", "  +1 "], ["red", "-1"]] },
+        { "out": [["plain", "    ├── ✏️ Session  "], ["yellow", "signature"], ["green", "  +2 "], ["red", "-1"]] },
+        { "out": [["plain", "    ├── ➕ Session.Expired  "], ["green", "added  +4"]] },
+        { "out": [["plain", "    ╰── 🎨 Session.User  "], ["dim", "format"]] },
+        { "out": "" },
+        { "cmd": "uir query \"SELECT symbol.name FROM callers(func:normalize)\"" },
+        { "out": [["plain", "╰── symbol.name="], ["green", "\"Login\""]] }
+      ]
+    },
+    "chipsLabel": "What UIR indexes and compares",
+    "chips": [
+      ["Code", "index", "go"], ["Relational schemas", "index", "table"], ["Structural diff", "compare", "compare"], ["Revision history", "history", "history"], ["Code queries", "query", "search"]
+    ],
+    "stepsEyebrow": "Working with agents",
+    "stepsHeading": "Inspect the last commit in a Go module.",
+    "steps": [
+      {
+        "icon": "database", "title": "Index the repository",
+        "body": "Run this from your Go repository to discover modules and index their symbols and references.",
+        "example": "uir add ."
+      },
+      {
+        "icon": "commit", "title": "Inspect a revision",
+        "body": "Compare the latest commit with its first parent. UIR indexes missing snapshots on demand.",
+        "example": "uir history show HEAD"
+      },
+      {
+        "icon": "compare", "title": "Diff structural changes",
+        "body": "Review exported and internal symbols with line counts for each change.",
+        "example": "uir diff HEAD~1..HEAD --visibility all --stat"
+      }
+    ],
+    "featuresEyebrow": "What it does",
+    "featuresHeading": "One model for code and schemas.",
+    "features": [
+      { "icon": "tree", "title": "Language-independent model", "body": "Code and relational schemas are indexed in the same representation, so one set of commands works across them." },
+      { "icon": "compare", "title": "Structural diffs", "body": "Separate signature changes from edits to function bodies." },
+      { "icon": "history", "title": "Revision history", "body": "Compare a commit with its parent or review a range of revisions." },
+      { "icon": "eye", "title": "Every visibility level", "body": "Choose exported symbols, internal symbols or both." },
+      { "icon": "files", "title": "Untracked changes", "body": "Include new files in a working tree comparison before staging them." },
+      { "icon": "search", "title": "Query code", "body": "Ask questions of the indexed model instead of searching text." }
+    ],
+    "closing": {
+      "title": "Diff your last commit.",
+      "text": "Clone the UIR repository and run make install inside it. Then switch to your Go project and index the module."
+    }
+  },
+  "facet": {
+    "slug": "facet",
+    "name": "facet",
+    "title": "facet: PDFs, Office files and images from React",
+    "description": "Write a report as a React component and render it as a PDF, Word document, PowerPoint deck, image or web page.",
+    "eyebrow": "DOCUMENTS FROM REACT TEMPLATES",
+    "headline": "Build your documents like you build your UI.",
+    "intro": "Write a report once as a React component, then render it as a PDF, Word document, PowerPoint deck, image or web page. Feed it new data and run it again.",
+    "repo": "https://github.com/flanksource/facet",
+    "cta": { "label": "View on GitHub", "href": "https://github.com/flanksource/facet" },
+    "install": "npm install -g @flanksource/facet-cli",
+    "screen": {
+      "icon": "react",
+      "title": "one template, five formats",
+      "folder": "reports",
+      "branch": "main",
+      "lines": [
+        { "cmd": "facet pdf Report.tsx -d data.json" },
+        { "out": [["green", "✓ "], ["plain", "PDF generated"]] },
+        { "cmd": "facet docx Report.tsx -d data.json" },
+        { "out": [["green", "✓ "], ["plain", "DOCX generated"]] },
+        { "cmd": "facet pptx Report.tsx -d data.json" },
+        { "out": [["green", "✓ "], ["plain", "PPTX generated"]] },
+        { "out": "" },
+        { "out": [["dim", "# or an image, or a web page"]] },
+        { "cmd": "facet png Report.tsx -d data.json" },
+        { "cmd": "facet html Report.tsx -d data.json" }
+      ]
+    },
+    "chipsLabel": "What you can write and what you get",
+    "chips": [
+      ["React", "input", "react"],
+      ["MDX", "input", "markdown"],
+      ["Markdown", "input", "markdown"],
+      ["PDF", "output", "pdf"],
+      ["Word", "output", "word"],
+      ["PowerPoint", "output", "powerpoint"],
+      ["PNG", "output", "image"],
+      ["HTML", "output", "chrome"],
+      ["GitHub Markdown", "output", "github"]
+    ],
+    "stepsEyebrow": "Get started",
+    "stepsHeading": "From a template to a file.",
+    "steps": [
+      { "icon": "download", "title": "Install the CLI", "body": "It needs Node.js 24 or later, plus Chrome for PDF, image and Office output. facet doctor tells you if something is missing.", "example": "npm install -g @flanksource/facet-cli\nfacet doctor" },
+      { "icon": "react", "title": "Write a template", "body": "Start with the page, card, list and table components, then add your own.", "example": "<StatCard label=\"Uptime\" value=\"99.98%\" />" },
+      { "icon": "pdf", "title": "Render it", "body": "Pass a data file and choose a format.", "example": "facet pdf Report.tsx -d data.json" }
+    ],
+    "featuresEyebrow": "What it does",
+    "featuresHeading": "Made for pages, not only screens.",
+    "features": [
+      { "icon": "files", "title": "Headers, footers and page sizes", "body": "Set them once in the template. Mix portrait and landscape pages in one PDF." },
+      { "icon": "graph", "title": "Live diagrams", "body": "Draw boxes and arrows in React. facet measures them in the browser and saves the result as static SVG." },
+      { "icon": "lock", "title": "Leave out restricted parts", "body": "Mark a section with who may see it, then choose the audience when you render." },
+      { "icon": "comment", "title": "Speaker notes", "body": "Keep notes next to the slide they belong to. They go to PowerPoint’s notes page when you allow it." },
+      { "icon": "server", "title": "Render on a server", "body": "facet serve adds an HTTP API and a playground, so other programs can request files." },
+      { "icon": "search", "title": "Inspect a finished file", "body": "List the fonts, colors and images inside a PDF, PNG or Word document." }
+    ],
+    "closing": { "title": "Turn your next report into a template.", "text": "Install facet, copy the quick start from the repository, and render your first PDF." }
+  },
+  "sqlglot-go": {
+    "slug": "sqlglot-go",
+    "name": "sqlglot-go",
+    "title": "sqlglot-go: database migrations that know what depends on what",
+    "description": "Plan, review and apply database migrations, and rerun only the SQL Server scripts a change affects. Built on a pure Go port of the sqlglot parser.",
+    "eyebrow": "DATABASE MIGRATIONS AND SQL PARSER",
+    "headline": "Apply migrations. Rerun only what’s affected.",
+    "intro": "Review a migration as a file, then apply exactly that. Change one SQL Server script, and the scripts that depend on it run again while the rest stay put. It’s one Go binary, built on a port of the sqlglot parser.",
+    "repo": "https://github.com/flanksource/sqlglot-go",
+    "cta": { "label": "View on GitHub", "href": "https://github.com/flanksource/sqlglot-go" },
+    "install": "go install github.com/flanksource/sqlglot-go/cmd/sqlglot@latest",
+    "screen": {
+      "icon": "database",
+      "title": "sqlglot",
+      "folder": "app",
+      "lines": [
+        {"cmd":"sqlglot migrate plan --dsn $DB --bundle ./db"},
+        {"out":[["yellow","  ~ re-run   "],["plain","010_item_labels.sql  "],["dim","source-changed"]]},
+        {"out":[["yellow","  ~ re-run   "],["plain","020_item_report.sql  "],["dim","script-dependency-changed"]]},
+        {"out":[["yellow","  ~ re-run   "],["plain","030_item_export.sql  "],["dim","script-dependency-changed"]]},
+        {"out":""},
+        {"out":"Plan: 0 to run, 3 to re-run, 0 blocked, 6 unchanged."},
+        {"out":""},
+        {"cmd":"sqlglot migrate apply --dsn $DB .sqlglot-go/plan.json"}
+      ]
+    },
+    "stat": { "value": "0", "label": "statements parsed into a different tree than the original", "detail": "Measured against sqlglot’s own test statements for each supported dialect. SQLite and ClickHouse still include statements the port can’t parse. It reports those as errors and doesn’t guess." },
+    "chipsLabel": "Dialects it reads",
+    "chips": [
+      ["SQL Server", "dialect", "server"],
+      ["PostgreSQL", "dialect", "postgres"],
+      ["MySQL", "dialect", "mysql"],
+      ["SQLite", "dialect", "sqlite"],
+      ["DuckDB", "dialect", "duckdb"],
+      ["Databricks", "dialect", "databricks"],
+      ["ClickHouse", "dialect", "clickhouse"],
+      ["Redshift", "dialect", "database"],
+      ["Trino", "dialect", "database"],
+      ["Presto", "dialect", "database"],
+      ["Fabric", "dialect", "database"],
+      ["Dremio", "dialect", "database"],
+      ["Materialize", "dialect", "database"],
+      ["RisingWave", "dialect", "database"]
+    ],
+    "featuresEyebrow": "What it does",
+    "featuresHeading": "A library and a command line tool.",
+    "features": [
+      { "icon": "go", "title": "Pure Go", "body": "No Python process to run beside your service. Import the package or use the binary." },
+      { "icon": "bug", "title": "Errors, not guesses", "body": "Unknown syntax is an error with its position, never a tree that only looks right." },
+      { "icon": "file", "title": "SQL Server scripts", "body": "Read scripts with GO batches, procedures and triggers, and see every statement it can’t handle." },
+      { "icon": "compare", "title": "Compare two databases", "body": "Inspect both, choose the differences you want and turn them into a patch." },
+      { "icon": "table", "title": "Migrate data from CSV", "body": "Preview the inserts, updates and deletes before you apply them to SQL Server." },
+      { "icon": "eye", "title": "Watch live queries", "body": "Point your app at a local proxy and see each query it sends to PostgreSQL or SQL Server." }
+    ],
+    "closing": { "title": "Plan a migration and read it first.", "text": "Install the command and run sqlglot migrate plan against a test database. Planning doesn’t run your scripts." },
+    "license": "Apache License 2.0. A port of sqlglot by Toby Mao."
+  },
+  "telltale": {
+    "slug": "telltale",
+    "name": "Telltale",
+    "title": "Telltale - runtime evidence for process, HTTP, SQL and LLM activity",
+    "description": "Telltale captures runtime evidence from process trees, HTTP, SQL, LLM and JVM activity so you can inspect what a program did.",
+    "eyebrow": "TELLTALE RUNTIME TRACING",
+    "headline": "See what your program actually did.",
+    "intro": "Trace a command or attach to a running service. Telltale gives teams and agents in Flanksource Software Factory a record of the processes, HTTP requests and SQL queries behind a failed run.",
+    "repo": "https://github.com/flanksource/telltale",
+    "cta": { "label": "View on GitHub", "href": "https://github.com/flanksource/telltale" },
+    "secondary": { "text": "Read the guide", "href": "https://github.com/flanksource/telltale#readme" },
+    "install": "make -C telltale install",
+    "terminal": {
+      "title": "telltale",
+      "lines": [
+        { "kind": "cmd", "text": "telltale trace run --http-proxy --process -- ./server" },
+        { "kind": "cmd", "text": "telltale trace list --status failed --since 2h" },
+        { "kind": "cmd", "text": "telltale trace attach --sql --http --llm 4242" },
+        { "kind": "note", "text": "# attach requires supported instrumentation" }
+      ]
+    },
+    "chipsLabel": "Runtime evidence",
+    "chips": [
+      ["Process trees", "evidence"], ["HTTP", "evidence"], ["SQL", "evidence"], ["LLM", "evidence"], ["JVM", "evidence"]
+    ],
+    "stepsEyebrow": "Working with agents",
+    "stepsHeading": "Run under trace. Find the failure. Attach when needed.",
+    "steps": [
+      {
+        "title": "Run under trace",
+        "body": "Start your program with HTTP proxying and process capture turned on.",
+        "example": "telltale trace run --http-proxy --process -- ./server"
+      },
+      {
+        "title": "Find the traces that matter",
+        "body": "List traces by status and age, or narrow them to one kind of evidence such as processes.",
+        "example": "telltale trace list --status failed --since 2h"
+      },
+      {
+        "title": "Attach to a running process",
+        "body": "Capture SQL, HTTP and LLM activity from a process that is already running. This requires supported instrumentation.",
+        "example": "telltale trace attach --sql --http --llm 4242"
+      }
+    ],
+    "featuresEyebrow": "What it does",
+    "featuresHeading": "Follow a request across your stack.",
+    "features": [
+      { "title": "Process trees", "body": "See which child processes a command starts and how each exits." },
+      { "title": "HTTP and SQL", "body": "Capture the requests a program makes and the queries it sends to databases." },
+      { "title": "LLM and JVM", "body": "Include LLM calls and JVM activity alongside the rest of the run." },
+      { "title": "Stream as NDJSON", "body": "--follow with --format ndjson streams events while a command runs, for example curl against a URL." },
+      { "title": "Filter saved traces", "body": "Filter by --status, --since or --kind to find the failed run or the process traces." },
+      { "title": "Attach by PID", "body": "Attach to a running process with the instrumentation you choose, when the process supports it." }
+    ],
+    "closing": {
+      "title": "Trace your server once.",
+      "text": "Clone the Telltale repository and run make install inside it. Then trace your server and inspect failed runs."
+    }
+  }
+}

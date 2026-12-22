@@ -1,6 +1,12 @@
 
 import React from 'react';
-import { FeatureBody } from './FeatureBody';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+
+// Canary Checker's docs are the whole of its own site, and one section of the Flanksource site.
+export function useCanaryDocs() {
+  const { oss } = useDocusaurusContext().siteConfig.customFields;
+  return oss ? { base: '', start: '/getting-started' } : { base: '/docs/guide/canary-checker', start: '/docs/guide/canary-checker' };
+}
 
 const integrations = [
   { icon: "prometheus" },
@@ -13,7 +19,7 @@ const integrations = [
 
   { icon: "http" },
 
-  { icon: "ssl", url: "http#ssl" },
+  { icon: "ssl", url: "http" },
   { icon: "icmp" },
   { icon: "dns" },
   { icon: "ldap" },
@@ -24,14 +30,14 @@ const integrations = [
   { icon: "gcs", url: "folder#gcs" },
 
   { icon: "redis" },
-  { icon: "mysql", url: "sql#mysql" },
+  { icon: "mysql", url: "sql" },
   { icon: "postgres", url: "sql#postgres" },
   { icon: "mssql", url: "sql#mssql" },
   { icon: "mongo" },
   { icon: "elasticsearch" },
   { icon: "opensearch", url: "elasticsearch" },
 
-  { icon: "jmeter", url: "jmeter" },
+  { icon: "jmeter", url: "/examples/jmeter" },
   { icon: "k6", url: "/examples/k6" },
   { icon: "postman", url: "/examples/newman" },
   { icon: "playwright", url: "/examples/playwright" },
@@ -45,18 +51,12 @@ const integrations = [
 
 
 export function Integrations() {
+  const docs = useCanaryDocs();
   return (
     <div className="mx-auto grid w-full max-w-xl grid-cols-6 items-center gap-y-3  lg:mx-0 lg:max-w-none lg:pl-8">
       {integrations.map((integration) => {
-        let base = "/docs/reference/";
-        if (integration.url && integration.url.startsWith("/")) {
-          base = integration.url
-        } else if (integration.url) {
-          base = base + integration.url
-        } else {
-          base = base + integration.icon
-        }
-        return <a href={base} target='_blank' title={integration.icon}>
+        const page = integration.url || integration.icon;
+        return <a key={integration.icon} href={docs.base + (page.startsWith("/") ? page : `/reference/${page}`)} target='_blank' title={integration.icon}>
           <img
             className="max-h-12 w-full object-contain object-left"
             src={`/img/icons/${integration.icon}.svg`}

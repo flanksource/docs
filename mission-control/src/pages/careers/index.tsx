@@ -101,7 +101,8 @@ export default function CareersPage() {
         </Link>
       </div>
 
-      <style>{`
+      {/* Set as HTML because the build minifies this text, which React would report as a mismatch. */}
+      <style dangerouslySetInnerHTML={{ __html: `
         .job-card:hover {
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
         }
@@ -111,7 +112,7 @@ export default function CareersPage() {
             font-size: 36px !important;
           }
         }
-      `}</style>
+      ` }} />
     </Layout>
   );
 }

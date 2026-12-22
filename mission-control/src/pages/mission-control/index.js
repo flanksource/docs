@@ -1,15 +1,11 @@
 import React from 'react';
-import Layout from '@theme/Layout';
-import MissionControlPage from '@site/src/components/flanksource/MissionControlPage';
+import MissionControlPage from '@site/../common/src/components/flanksource/MissionControlPage';
+import SiteShell from '@site/../common/src/components/flanksource/marketing/SiteShell';
 
 export default function MissionControl() {
-  return (
-    <Layout
-      noHeader
-      title="Mission Control"
-      description="Internal Developer Portal for Operations - Unified observability, incident management, and platform engineering"
-    >
-      <MissionControlPage />
-    </Layout>
-  );
+  return <SiteShell title="Mission Control IDP for Day 2 Operations"
+    description="Use the Flanksource internal developer portal to connect Kubernetes and cloud resources, investigate failures and run recovery playbooks."
+    canonical="https://flanksource.com/mission-control" current="/mission-control">
+    <MissionControlPage />
+  </SiteShell>;
 }

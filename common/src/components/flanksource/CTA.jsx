@@ -1,3 +1,4 @@
+import SiteLink from './SiteLink';
 import React from 'react';
 import { FaArrowRight } from 'react-icons/fa';
 
@@ -26,20 +27,21 @@ const CTA = ({
               {description}
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a
+              <SiteLink
                 href={primaryButton.href}
+                onClick={primaryButton.onClick}
                 className="inline-flex items-center bg-blue-500 text-white px-8 py-4 rounded-xl font-semibold hover:bg-blue-700 transform hover:scale-105 transition-all duration-200 shadow-lg hover:shadow-xl"
               >
                 {primaryButton.text}
                 <FaArrowRight className="ml-2 w-5 h-5" />
-              </a>
+              </SiteLink>
               {secondaryButton && (
-                <a
+                <SiteLink
                   href={secondaryButton.href}
                   className="inline-flex items-center bg-white bg-opacity-10 text-white px-8 py-4 rounded-xl font-semibold hover:bg-opacity-20 transition-all duration-200 border border-white border-opacity-20"
                 >
                   {secondaryButton.text}
-                </a>
+                </SiteLink>
               )}
             </div>
           </div>

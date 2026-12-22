@@ -3,7 +3,8 @@ import { useLocation } from '@docusaurus/router';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import { contactHref } from './campaign.mjs';
 import content from './content.json';
-import CTA from '../CTA';
+import { Icon } from '../marketing/icons';
+import { ButtonLink, Eyebrow, Heading, Section } from '../marketing/ui';
 
 export function trackOipa(event, page, asset) {
   if (typeof window === 'undefined') return;
@@ -25,25 +26,25 @@ export function useOipaContact(page) {
 
 export function OipaCTA({ page }) {
   const href = useOipaContact(page);
-  return <CTA title="Bring one OIPA problem." subtitle="Leave with a clear next step."
-    description="A wrong premium, a failed Activity, or a late Cycle. Walk through the tools, evidence, and checks for your case."
-    primaryButton={{ text: content.cta.label, href, onClick: () => trackOipa('oipa_demo_click', page, 'demo') }}
-    secondaryButton={null} />;
+  return <Section grid className="!border-b-0" innerClassName="flex flex-col items-center gap-6 text-center">
+    <Heading className="max-w-[860px] md:!text-[52px]">Bring one OIPA problem.<br /><span className="text-ink-400">Leave with a clear next step.</span></Heading>
+    <p className="m-0 max-w-2xl text-lg leading-relaxed text-ink-400">A wrong premium, a failed Activity, or a late Cycle. Walk through the tools, evidence, and checks for your case.</p>
+    <ButtonLink href={href} onClick={() => trackOipa('oipa_demo_click', page, 'demo')}>{content.cta.label}</ButtonLink>
+  </Section>;
 }
 
-export function Resources({ page, compact = false }) {
-  const documents = compact ? content.downloads.filter(document => document.type === 'Brochure') : content.downloads;
-  return <section id="resources" className="max-w-7xl mx-auto px-6 py-16">
-    <p className="text-sm font-bold tracking-widest text-blue-700 uppercase">Take the details with you</p>
-    <h2 className="text-3xl font-bold text-slate-900 mt-3 mb-6">Read the OIPA guides.</h2>
-    <ul className="grid gap-4 md:grid-cols-2 list-none p-0">
-      {documents.map(document => <li key={document.id} className="border-b border-slate-200 py-4">
-        <a href={`/resources/oipa/${document.id}.pdf`} download onClick={() => trackOipa('oipa_asset_download', page, document.id)}
-          className="text-blue-700 font-semibold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
-          {document.title}
-        </a>
-        <p className="text-sm text-slate-600 mt-2 mb-0">PDF · {document.pages} pages · {document.type === 'Document ad' ? 'Guide' : document.type} · No form needed</p>
-      </li>)}
-    </ul>
-  </section>;
+export function Resources({ page, ids = content.downloads.map(document => document.id), title = 'Read the OIPA guides.' }) {
+  const documents = ids.map(id => content.downloads.find(document => document.id === id));
+  if (documents.includes(undefined)) throw new Error(`Unknown OIPA download in ${ids.join(', ')}`);
+  return <Section id="guides" innerClassName="flex flex-col gap-8">
+    <div className="flex flex-col gap-3.5"><Eyebrow>Take the details with you</Eyebrow><Heading className="md:!text-[40px]">{title}</Heading></div>
+    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      {documents.map(document => <a key={document.id} href={`/resources/oipa/${document.id}.pdf`} download onClick={() => trackOipa('oipa_asset_download', page, document.id)}
+        className="fs-focus flex items-center gap-4 rounded-xl border border-solid border-ink-700 bg-ink-900 p-5 no-underline transition-colors hover:border-ide-line">
+        <Icon name="pdf" size={24} />
+        <span className="flex flex-col gap-1"><span className="font-semibold text-ink-100">{document.title}</span>
+          <span className="text-sm text-ink-400">PDF · {document.pages} pages · {document.type === 'Document ad' ? 'Guide' : document.type} · No form needed</span></span>
+      </a>)}
+    </div>
+  </Section>;
 }

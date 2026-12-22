@@ -216,7 +216,8 @@ export default function SREJobPage() {
         </div>
       </div>
 
-      <style>{`
+      {/* Set as HTML because the build minifies this text, which React would report as a mismatch. */}
+      <style dangerouslySetInnerHTML={{ __html: `
         .apply-button:hover {
           background: #1d4ed8 !important;
         }
@@ -236,7 +237,7 @@ export default function SREJobPage() {
             width: 100%;
           }
         }
-      `}</style>
+      ` }} />
     </Layout>
   );
 }
