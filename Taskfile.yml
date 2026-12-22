@@ -85,6 +85,12 @@ tasks:
     cmds:
       - npx --yes prettier@3.8.1 --check --log-level=debug "**/*.md" --ignore-path .prettierignore
 
+  check:examples:
+    desc: Check documented custom resources against the definitions the products install
+    dir: mission-control
+    cmds:
+      - node scripts/check-examples.mjs
+
   # File reference validation
   check:files:
     desc: Check file references in source MDX/MD files
