@@ -23,6 +23,8 @@ export default async function createConfigAsync() {
     customFields: {
       oss: true,
       productName: "Canary Checker",
+      // Loaded by Consent.jsx, and only after the visitor accepts.
+      tagManager: 'GTM-5H2R2N48',
       links: {
         "authentication": '/concepts/secret-management',
         "secrets": '/concepts/secret-management',
@@ -49,10 +51,6 @@ export default async function createConfigAsync() {
         'classic',
         /** @type {import('@docusaurus/preset-classic').Options} */
         ({
-          googleTagManager: {
-            containerId: 'GTM-5H2R2N48',
-          },
-
           docs: {
             routeBasePath: '/',
             exclude: [
@@ -69,7 +67,7 @@ export default async function createConfigAsync() {
             sidebarPath: './sidebars.js',
             // Please change this to your repo.
             // Remove this to remove the "edit this page" links.
-            editUrl: 'https://github.com/flanksource/docs/tree/main/',
+            editUrl: 'https://github.com/flanksource/docs/edit/main/canary-checker/',
             remarkPlugins: [[codeImport, {
               allowImportingFromOutside: true,
               rootDir: resolve('../')
@@ -124,8 +122,8 @@ export default async function createConfigAsync() {
           // The application ID provided by Algolia
           appId: 'UBMLWJ0MA2',
 
-          // Public API key: it is safe to commit it
-          apiKey: '6f7d25ae5d5b3b677c1039246031e049',
+          // Public key, sent to every browser: it can search and read index settings, not change them.
+          apiKey: '6f7d25ae5d5b3b677c1039246031e049', // betterleaks:allow
 
           indexName: 'canarychecker',
         },

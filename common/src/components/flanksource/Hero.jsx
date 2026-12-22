@@ -1,3 +1,4 @@
+import SiteLink from './SiteLink';
 import React from 'react';
 
 export function Hero({
@@ -10,6 +11,8 @@ export function Hero({
   ctaLink,
   image,
   imageAlt,
+  visual,
+  onCtaClick,
   className = ""
 }) {
   return (
@@ -40,25 +43,26 @@ export function Hero({
           )}
           {ctaText && ctaLink && (
             <div className="mt-10 flex items-center gap-x-6">
-              <a
+              <SiteLink
                 href={ctaLink}
+                onClick={onCtaClick}
                 className="rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
               >
                 {ctaText}
-              </a>
+              </SiteLink>
             </div>
           )}
         </div>
-        {image && (
-          <div className="mx-auto mt-16 flex max-w-2xl sm:mt-24 lg:ml-10 lg:mr-0 lg:mt-0 lg:max-w-none lg:flex-none xl:ml-32">
-            <div className="max-w-3xl flex-none sm:max-w-5xl lg:max-w-none">
-              <div className="-m-2 rounded-xl bg-gray-900/5 p-2 lg:-m-4 lg:rounded-2xl lg:p-4">
+        {(image || visual) && (
+          <div className={visual ? 'mx-auto mt-16 flex w-full min-w-0 max-w-lg sm:mt-24 lg:ml-10 lg:mr-0 lg:mt-0 lg:flex-1 lg:items-center' : 'mx-auto mt-16 flex max-w-2xl sm:mt-24 lg:ml-10 lg:mr-0 lg:mt-0 lg:max-w-none lg:flex-none xl:ml-32'}>
+            <div className={visual ? 'w-full min-w-0' : 'max-w-3xl flex-none sm:max-w-5xl lg:max-w-none'}>
+              {visual ? visual : <div className="-m-2 rounded-xl bg-gray-900/5 p-2 lg:-m-4 lg:rounded-2xl lg:p-4">
                 <img
                   src={image}
                   alt={imageAlt}
                   className="w-[60rem] rounded-md shadow-2xl ring-1 ring-gray-900/10"
                 />
-              </div>
+              </div>}
             </div>
           </div>
         )}

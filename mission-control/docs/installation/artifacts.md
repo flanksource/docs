@@ -1,5 +1,6 @@
 ---
 title: Artifacts
+description: Set up an artifact store on AWS S3, Google Cloud Storage, SFTP, SMB, or the local filesystem.
 ---
 
 ## Filestores

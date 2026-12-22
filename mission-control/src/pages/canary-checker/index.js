@@ -1,18 +1,10 @@
 import React from 'react';
-import Layout from '@theme/Layout';
-import CanaryCheckerPage from '@site/src/components/flanksource/CanaryCheckerPage';
-import Home from '../../components/Home';
-import Navigation from '../../components/flanksource/Navigation';
+import CanaryChecker from '@site/src/components/flanksource/CanaryChecker';
+import SiteShell from '@site/src/components/flanksource/marketing/SiteShell';
+import { softwareData } from '@site/../common/src/components/flanksource/structuredData.mjs';
 
-export default function CanaryChecker() {
-  return (
-    <Layout
-      noHeader
-      title="Canary Checker"
-      description="Kubernetes-native health checks and synthetic monitoring for cloud-native applications"
-    >
-      <Navigation />
-      <Home />
-    </Layout>
-  );
+export default function CanaryCheckerPage() {
+  return <SiteShell structuredData={softwareData({ name: 'Canary Checker', url: 'https://flanksource.com/canary-checker', description: "Canary Checker is an open source, Kubernetes-native health check platform with more than 25 check types, Prometheus metrics and Grafana dashboards." })} title="Canary Checker" description="Canary Checker is an open source, Kubernetes-native health check platform with more than 25 check types, Prometheus metrics and Grafana dashboards." canonical="https://flanksource.com/canary-checker">
+    <CanaryChecker />
+  </SiteShell>;
 }

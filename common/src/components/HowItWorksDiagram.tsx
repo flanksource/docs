@@ -1,6 +1,7 @@
 import React from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
+import ResponsiveFrame, { DownArrow as StackArrow, Stack } from './diagrams/ResponsiveFrame';
 import {
   Aws,
   K8S,
@@ -124,7 +125,7 @@ function StagesBox() {
   const playbooks = ['Scale Pods', 'Restart Service', 'Create PR'];
 
   return (
-    <div className="flex items-start gap-6">
+    <div className="flex items-start gap-6 [.fs-stacked_&]:flex-wrap [.fs-stacked_&]:justify-center [.fs-stacked_&]:gap-4">
       <BoxNode title="Discover" step={1} className="bg-blue-600" bodyClassName="bg-blue-50" />
 
       <BoxNode title="Analyze" step={2} className="bg-amber-600" bodyClassName="bg-amber-50">
@@ -258,14 +259,43 @@ interface HowItWorksDiagramProps {
   className?: string;
 }
 
-function HowItWorksDiagramInner({ className }: HowItWorksDiagramProps) {
+function HowItWorksDiagramInner({ className, stacked }: HowItWorksDiagramProps & { stacked: boolean }) {
+  const infrastructure = [
+    { Icon: Aws, label: 'AWS' },
+    { Icon: Azure, label: 'Azure' },
+    { Icon: K8S, label: 'K8s' },
+    { Icon: GoogleCloud, label: 'GCP' },
+    { Icon: Postgres, label: 'Databases' },
+  ];
+
+  if (stacked) return (
+    <Stack>
+      <UsersBox />
+      <LLMModelsBox />
+      <MCPServerBox />
+      <MissionControlBox />
+      <div className="flex w-full items-start justify-between">
+        <div id="infrastructure">
+          <BoxNode title="Infrastructure" className="bg-slate-500" bodyClassName="bg-slate-100"><IconGrid items={infrastructure} /></BoxNode>
+        </div>
+        <GitIaCBox />
+      </div>
+      <p className="m-0 flex items-center gap-1.5 rounded border border-solid border-red-300 bg-red-100 px-2 py-1 text-xs font-semibold text-red-700"><FaBan className="h-3 w-3" /> LLMs have no direct access to infrastructure</p>
+      <StackArrow start="llmModels" end="mcpServer" color="#4f46e5" strokeWidth={3} headSize={4} />
+      <StackArrow start="mcpServer" end="missionControl" color="#3b82f6" strokeWidth={3} headSize={4} />
+      <Xarrow start="infrastructure" end="missionControl" color="#2563eb" strokeWidth={4} headSize={3} path="straight" startAnchor="top" endAnchor={{ position: 'bottom', offset: { x: -75 } }} dashness={{ strokeLen: 10, nonStrokeLen: 5, animation: 1 }} />
+      <Xarrow start="missionControl" end="gitIaC" color="#16a34a" strokeWidth={4} headSize={3} path="straight" startAnchor={{ position: 'bottom', offset: { x: 75 } }} endAnchor="top" dashness={{ strokeLen: 10, nonStrokeLen: 5, animation: 1 }} />
+      <Xarrow start="gitIaC" end="infrastructure" color="#16a34a" strokeWidth={2} headSize={5} path="straight" startAnchor="left" endAnchor="right" />
+    </Stack>
+  );
+
   return (
     <div className={`${className || ''} relative flex flex-col items-center gap-16 py-8`}>
       {/* Users row */}
       <UsersBox />
 
       {/* Main row: Infrastructure | Mission Control | Git/IaC */}
-      <div className="flex items-center gap-16">
+      <div className="flex items-center gap-12">
         <div id="infrastructure">
           <BoxNode
             title="Infrastructure"
@@ -275,13 +305,7 @@ function HowItWorksDiagramInner({ className }: HowItWorksDiagramProps) {
             badge={{ position: 'top', offset: { y: -10 }, element: <DownArrow className="text-emerald-500" /> }}
           >
             <IconGrid
-              items={[
-                { Icon: Aws, label: 'AWS' },
-                { Icon: Azure, label: 'Azure' },
-                { Icon: K8S, label: 'K8s' },
-                { Icon: GoogleCloud, label: 'GCP' },
-                { Icon: Postgres, label: 'Databases' },
-              ]}
+              items={infrastructure}
             />
           </BoxNode>
         </div>
@@ -368,7 +392,7 @@ function HowItWorksDiagramInner({ className }: HowItWorksDiagramProps) {
 export default function HowItWorksDiagram(props: HowItWorksDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <HowItWorksDiagramInner {...props} />}
+      {() => <ResponsiveFrame label="How Mission Control works">{stacked => <HowItWorksDiagramInner {...props} stacked={stacked} />}</ResponsiveFrame>}
     </BrowserOnly>
   );
 }

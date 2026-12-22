@@ -1,0 +1,112 @@
+---
+title: JMeter
+description: Run Apache JMeter load tests from Canary Checker with the exec check and the JMeter command line.
+sidebar_custom_props:
+  icon: jmeter
+---
+
+# <Icon name="jmeter" /> JMeter
+
+The Canary Checker image does not include [Apache JMeter](https://jmeter.apache.org/), and Canary Checker no longer has a `jmeter` check type. Use the [`exec`](../reference/exec) check to run the JMeter CLI in non-GUI mode instead.
+
+## Install JMeter
+
+JMeter is not available as a `deps` package, so the script in this example gets the pieces it needs as follows:
+
+- Java: the script uses the `java` binary that is already on `PATH`. When none exists, it runs `deps install openjdk21`, which downloads Temurin 21 into `/tmp/opt` and links `java` into `/tmp/bin`.
+- JMeter: the script downloads the pinned `apache-jmeter-5.6.3.tgz` release from the Apache archive with `curl` and unpacks it into `/tmp`.
+
+The script skips both downloads when the files exist, so later runs in the same pod reuse them. To avoid the downloads after a pod restart, build a custom image. Create a file named `Dockerfile` and add the following content:
+
+```dockerfile title="Dockerfile"
+FROM flanksource/canary-checker:<tag>
+ARG JMETER_VERSION=5.6.3
+RUN deps install openjdk21 --bin-dir /usr/bin --app-dir /opt \
+ && curl -fsSL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz" | tar -xz -C /opt \
+ && ln -s "/opt/apache-jmeter-${JMETER_VERSION}/bin/jmeter" /usr/bin/jmeter
+```
+
+Replace `<tag>` with the Canary Checker version you run. When you use the custom image, replace the install lines in the script with a call to `jmeter`.
+
+## Run a JMeter test plan
+
+JMeter exits with code `0` even when samples fail, so the check cannot rely on the exit code. The script generates the JMeter HTML dashboard, which includes a `statistics.json` file, and prints the totals from that file as one JSON line. `test.expr` fails the check when any sample fails or the 95th percentile response time is too high.
+
+Create a file named `jmeter.yaml` and add the following Canary. The `checkout` field clones the repository that contains the test plan, and the script runs from the root of that repository:
+
+```yaml title="jmeter.yaml"
+apiVersion: canaries.flanksource.com/v1
+kind: Canary
+metadata:
+  name: jmeter
+spec:
+  schedule: "@every 1h"
+  exec:
+    - name: jmeter-api-load
+      description: Run the JMeter test plan and check the error rate and response time
+      checkout:
+        url: github.com/acme/load-tests
+        branch: main
+      script: |
+        set -euo pipefail
+        export PATH="/tmp/bin:$PATH"
+        JMETER_VERSION=5.6.3
+        JMETER_HOME="/tmp/apache-jmeter-${JMETER_VERSION}"
+        WORK=/tmp/jmeter-run
+
+        if ! command -v java >/dev/null; then
+          deps install openjdk21 --bin-dir /tmp/bin --app-dir /tmp/opt
+        fi
+        if [ ! -x "$JMETER_HOME/bin/jmeter" ]; then
+          curl -fsSL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz" | tar -xz -C /tmp
+        fi
+
+        rm -rf "$WORK"
+        mkdir -p "$WORK"
+        "$JMETER_HOME/bin/jmeter" -n -t plans/api.jmx \
+          -l "$WORK/results.jtl" -j "$WORK/jmeter.log" \
+          -e -o "$WORK/report" > "$WORK/jmeter-output.txt"
+
+        jq -c '.Total | {
+          samples: .sampleCount,
+          errors: .errorCount,
+          p95Millis: (.pct2ResTime | floor)
+        }' "$WORK/report/statistics.json"
+      artifacts:
+        - path: /tmp/jmeter-run/results.jtl
+        - path: /tmp/jmeter-run/jmeter.log
+      test:
+        expr: |
+          int(results.stdout.JSON().samples) > 0 &&
+          int(results.stdout.JSON().errors) == 0 &&
+          int(results.stdout.JSON().p95Millis) < 800
+      display:
+        expr: |
+          string(int(results.stdout.JSON().samples)) + ' samples, ' +
+          string(int(results.stdout.JSON().errors)) + ' errors, p95 ' +
+          string(int(results.stdout.JSON().p95Millis)) + ' ms'
+```
+
+This example:
+
+1. Uses `checkout` to clone `github.com/acme/load-tests`, which holds `plans/api.jmx`. Replace the URL and the plan path with your own.
+2. Installs Java and JMeter when they are missing, as described in [Install JMeter](#install-jmeter).
+3. Runs `jmeter -n -t plans/api.jmx` in non-GUI mode. The `-l` flag writes the raw results file, `-j` writes the JMeter log, and `-e -o` generates the HTML dashboard in a directory that does not exist yet. The output redirect keeps the JMeter console text out of `results.stdout`.
+4. Uses `jq` to read the `Total` row from `statistics.json` and prints the sample count, the error count, and the 95th percentile response time in milliseconds as one JSON line.
+5. Archives the raw results file and the JMeter log with `artifacts`. Artifacts need artifact storage, see [artifacts](/docs/installation/artifacts). Remove the `artifacts` field if you do not use artifact storage.
+6. Fails in `test.expr` when the run has no samples, when any sample fails, or when the 95th percentile reaches 800 ms.
+7. Formats the dashboard text in `display.expr` from the same fields.
+
+## Pass properties to JMeter
+
+Use JMeter command-line flags in the `jmeter` command to replace the options of the removed check.
+
+| Removed `jmeter` field | JMeter flag |
+| ---------------------- | ----------- |
+| `jmx` | `-t <file>`, with the test plan in the repository that `checkout` clones |
+| `properties` | `-J<name>=<value>` for each local JMeter property |
+| `systemProperties` | `-D<name>=<value>` for each Java system property |
+| `host`, `port` | `-H <host>` and `-P <port>` for the proxy server |
+| `responseDuration` | A threshold on `p95Millis`, or on a field you add to the `jq` output, in `test.expr` |
+
+For example, add `-Jthreads=10 -Jduration=60` to the `jmeter` command and read them in the plan with `${__P(threads,1)}` and `${__P(duration,30)}`.

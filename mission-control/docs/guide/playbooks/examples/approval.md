@@ -1,5 +1,6 @@
 ---
 title: Playbook Approval
+description: Example playbook that scales a Kubernetes deployment after an admin or a member of the DevOps team approves it.
 ---
 
 # Introduction
@@ -14,9 +15,9 @@ metadata:
 spec:
   description: Scale deployment
   configs:
-    - type: Kubernetes::Deployment
-      tags:
-        environment: staging
+    - types:
+        - Kubernetes::Deployment
+      tagSelector: environment=staging
   parameters:
     - name: replicas
       label: The new desired number of replicas.

@@ -1,3 +1,9 @@
+---
+title: When to use Mission Control
+sidebar_label: Overview
+description: What Mission Control does, where it came from, and when it is or is not a good fit for your team.
+---
+
 Flanksource Mission Control is a source-open, Kubernetes-native Internal Developer Platform (IDP) that empowers platform teams to improve GitOps adoption and enables developers to gain deeper insights into their systems' state. With Mission Control, you can also easily discover and run GitOps compliant playbooks for day-2 operations.
 
 Background

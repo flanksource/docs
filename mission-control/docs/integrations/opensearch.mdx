@@ -20,9 +20,7 @@ Mission Control integrates with Opensearch and Elasticsearch to monitor your sea
 **Use cases:**
 - Execute search queries against Opensearch/Elasticsearch indices and validate results
 - Monitor cluster health and index availability
-- Alert when expected documents are missing or counts change unexpectedly
-- Validate log ingestion pipelines are working correctly
-- Check that critical indices contain recent data
+- Alert when the number of matching documents differs from the number you expect
 
 ### Opensearch Example
 
@@ -52,14 +50,15 @@ spec:
       query: |
         {
           "query": {
-            "range": {
-              "@timestamp": {
-                "gte": "now-5m"
-              }
+            "bool": {
+              "must": [
+                { "match": { "level": "ERROR" } },
+                { "range": { "@timestamp": { "gte": "now-5m" } } }
+              ]
             }
           }
         }
-      results: 1  # Expect at least 1 result
+      results: 0  # The check fails unless exactly this many documents match
 ```
 
 ### Elasticsearch Example

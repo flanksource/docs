@@ -56,7 +56,7 @@ A rule with one of these actions omits `resource` and `target`. These rules neve
 
 The Kubernetes proxy reaches only the cluster Mission Control runs in. It authenticates as Mission Control's own service account, and impersonates `mission-control-writer` when the subject has `kubernetes-proxy:write`, otherwise `mission-control-reader` when it has `kubernetes-proxy:read`. Otherwise the request is refused. The cluster's RBAC decides what each Kubernetes user may do.
 
-Every proxy request is checked as the subject making it, so a token's limit and a deny binding apply to the next request. Downloading a kubeconfig needs either action, and its credential is an [personal access token](/docs/guide/permissions/personal-access-tokens#kubeconfig-downloads) bound to the shipped `kubernetes-proxy` Role.
+Every proxy request is checked as the subject making it, so a token's limit and a deny binding apply to the next request. Downloading a kubeconfig needs either action, and its credential is a [personal access token](/docs/guide/permissions/personal-access-tokens#kubeconfig-downloads) bound to the shipped `kubernetes-proxy` Role.
 
 ## What each operation checks
 

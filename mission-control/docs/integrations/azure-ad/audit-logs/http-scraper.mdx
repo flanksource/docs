@@ -21,9 +21,9 @@ The simplest approach: poll the Microsoft Graph API directly using the [HTTP scr
     <li>Works with any Entra ID P1/P2 tenant immediately</li>
   </ComparisonBox.Pros>
   <ComparisonBox.Cons>
-    <li>You need sub-minute latency (use <a href="./event-hub">Event Hub</a> instead)</li>
+    <li>You need sub-minute latency (use <a href="/docs/integrations/azure-ad/audit-logs/event-hub">Event Hub</a> instead)</li>
     <li>You have &gt;999 sign-ins per polling interval (no auto-pagination)</li>
-    <li>Logs are already forwarded to a backend (use <a href="./logs-scraper">Logs Scraper</a>)</li>
+    <li>Logs are already forwarded to a backend (use <a href="/docs/integrations/azure-ad/audit-logs/logs-scraper">Logs Scraper</a>)</li>
     <li>You're hitting Graph API rate limits across multiple scrapers</li>
   </ComparisonBox.Cons>
 </ComparisonBox>
@@ -43,16 +43,15 @@ The simplest approach: poll the Microsoft Graph API directly using the [HTTP scr
 
 ## Field Mapping: Sign-In Logs
 
-| Graph API Field | Mission Control Field | Description |
+| Graph API Field | Access log field | Description |
 |---|---|---|
-| `id` | `id` | Unique sign-in event ID |
+| `userPrincipalName`, `userId` | `user` | Aliases that identify the user who signed in |
+| `appId` | `external_config_id.external_id` | App registration that the user signed in to |
 | `createdDateTime` | `created_at` | When the sign-in occurred |
-| `userPrincipalName` | `user` (alias) | User who signed in |
-| `appDisplayName` | `config_name` | Application signed into |
-| `ipAddress` | `ip` | Client IP address |
-| `status.errorCode` | `status` | `0` = success, non-zero = failure |
-| `location` | `metadata.location` | City/country from IP geolocation |
-| `conditionalAccessStatus` | `metadata.conditionalAccess` | Conditional access policy result |
+| `ipAddress` | `properties.ip` | Client IP address |
+| `status.errorCode` | `properties.status` | `0` = success, non-zero = failure |
+
+The access log is recorded only if the user and the app registration are already in the catalog. To scrape both, see [Entra ID](/docs/integrations/azure-ad/getting-started#apps-and-roles).
 
 ## Sign-In Logs
 
@@ -105,13 +104,18 @@ spec:
               'location': e.?location.orValue({}),
               'conditionalAccessStatus': e.?conditionalAccessStatus.orValue('')
             },
-            'config_access': [{
+            'access_logs': [{
               'user': [e.userPrincipalName, e.userId],
-              'config_name': e.appDisplayName,
-              'config_type': 'Azure::EnterpriseApplication',
-              'status': e.status.errorCode == 0 ? 'success' : 'failure',
-              'ip': e.?ipAddress.orValue(''),
-              'created_at': e.createdDateTime
+              'external_config_id': {
+                'config_type': 'Azure::AppRegistration',
+                'external_id': e.appId,
+                'scraper_id': 'all'
+              },
+              'created_at': e.createdDateTime,
+              'properties': {
+                'ip': e.?ipAddress.orValue(''),
+                'status': e.status.errorCode == 0 ? 'success' : 'failure'
+              }
             }]
           }).toJSON()
 ```
@@ -119,7 +123,7 @@ spec:
 <details>
 <summary>Example sign-in log output</summary>
 
-After scraping, each sign-in event produces a config item and a `config_access` record:
+After scraping, each sign-in event produces a config item and an [access log](/docs/guide/audit/access-logs):
 
 ```json
 {
@@ -138,13 +142,15 @@ After scraping, each sign-in event produces a config item and a `config_access` 
     "location": { "city": "Sydney", "countryOrRegion": "AU" },
     "conditionalAccessStatus": "success"
   },
-  "config_access": [{
+  "access_logs": [{
     "user": ["jane.doe@contoso.com", "a1b2c3d4-e5f6-7890-abcd-ef1234567890"],
-    "config_name": "Payments API",
-    "config_type": "Azure::EnterpriseApplication",
-    "status": "success",
-    "ip": "203.0.113.42",
-    "created_at": "2025-01-15T14:32:00Z"
+    "external_config_id": {
+      "config_type": "Azure::AppRegistration",
+      "external_id": "11112222-3333-4444-5555-666677778888",
+      "scraper_id": "all"
+    },
+    "created_at": "2025-01-15T14:32:00Z",
+    "properties": { "ip": "203.0.113.42", "status": "success" }
   }]
 }
 ```

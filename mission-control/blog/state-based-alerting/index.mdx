@@ -318,37 +318,20 @@ spec:
   kubernetes:
     - name: check-deployment-rollout
       description: "Monitor deployment rollout state"
+      kind: Deployment
+      apiVersion: apps/v1
+      namespaceSelector:
+        name: default
       resource:
-        apiVersion: apps/v1
-        kind: Deployment
-        name: nginx-deployment
-        namespace: default
-      results:
-      - name: Available
-        selector: $.status.conditions[?(@.type=="Available")].status
-        condition: Equal
-        error: "False"
-      - name: Progressing
-        selector: $.status.conditions[?(@.type=="Progressing")].status
-        condition: Equal
-        error: "False"
-      - name: ProgressingReason
-        selector: $.status.conditions[?(@.type=="Progressing")].reason
-        condition: Equal
-        error: "ProgressDeadlineExceeded"
-      - name: ErrorMessage
-        selector: $.status.conditions[?(@.type=="Progressing")].message
-        display: true
+        name: failing-deployment
+      healthy: true
 ```
+
 This Canary check:
+
 1. Runs every 30 seconds (`interval: 30`).
-2. Targets the `Deployment` named `nginx-deployment` in the `default` namespace.
-3. Defines results based on JSONPath selectors applied to the Deployment's status:
-    - Checks if the `Available` condition status is `False`.
-    - Checks if the `Progressing` condition status is `False`.
-    - Checks if the `Progressing` condition reason is `ProgressDeadlineExceeded`.
-    - Captures the `Progressing` condition message for display (`display: true`).
-An alert is triggered if any condition marked with `error:` is met.
+2. Targets the `Deployment` named `failing-deployment` in the `default` namespace.
+3. Fails when `is-healthy` reports that the Deployment isn't healthy (`healthy: true`). The failure message includes the health, status, and message of the Deployment.
 
 Use `kubectl` to apply the Canary resource definition to your cluster:
 

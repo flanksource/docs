@@ -7,6 +7,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Matches the dark pages, so no white shows before or around them. */
+html.fs-dark-page,
+html.fs-dark-page body {
+  background-color: #07090e;
+}
+
 :root {
   --gray-50: #f9fafb;
   --gray-100: #f3f4f6;
@@ -979,4 +985,188 @@ html[data-theme='dark'] .header-github-link:before {
 .group:hover .hoverable-box {
   transform: scale(1.05);
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1)) brightness(1.05);
+}
+
+/* Dark marketing pages (common/src/components/flanksource/marketing): Infima styles links, headings and paragraphs through these variables. */
+.fs-dark {
+  --ifm-link-color: currentColor;
+  --ifm-link-hover-color: currentColor;
+  --ifm-link-hover-decoration: none;
+  --ifm-heading-color: currentColor;
+  --ifm-heading-margin-bottom: 0;
+  --ifm-paragraph-margin-bottom: 0;
+  --ifm-font-color-base: #e6eaf2;
+  color-scheme: dark;
+}
+
+.fs-grid {
+  background-image: linear-gradient(#11161f 1px, transparent 1px), linear-gradient(90deg, #11161f 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Product explainers (common/src/components/flanksource/products/gavel-proxy). */
+.fs-focus:focus-visible {
+  outline: 2px solid #f59e5b;
+  outline-offset: 2px;
+}
+
+.fs-packet {
+  position: absolute;
+  top: -11px;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 9999px;
+  background: currentColor;
+  box-shadow: 0 0 12px currentColor;
+  animation: fs-travel 1s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.fs-packet-back {
+  animation-direction: reverse;
+}
+
+.fs-flow {
+  stroke-dasharray: 5 9;
+  animation: fs-flow 1.4s linear infinite;
+}
+
+.fs-draw {
+  animation: fs-draw 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.fs-pulse {
+  animation: fs-pulse 1.1s ease-out;
+}
+
+.fs-pop {
+  animation: fs-pop 0.5s ease-out;
+}
+
+.fs-type {
+  display: inline-block;
+  vertical-align: bottom;
+  animation: fs-type 0.9s steps(36) both;
+}
+
+.fs-appear {
+  animation: fs-appear 0.35s ease-out 0.25s both;
+}
+
+.fs-caret {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  margin-left: 4px;
+  vertical-align: -3px;
+  background: #c3cad8;
+  animation: fs-blink 1s steps(1) 4;
+}
+
+.fs-removed {
+  transition: opacity 0.8s ease;
+}
+
+.fs-settled .fs-removed {
+  opacity: 0.8;
+}
+
+.fs-settled .fs-removed .fs-line {
+  text-decoration: line-through;
+}
+
+/* The explainers number their own steps, so drop the circles and rails that docs lists get. */
+ol.fs-steps > li {
+  margin: 0;
+  line-height: 1.4;
+  padding: 0;
+  min-height: 0;
+}
+
+ol.fs-steps > li::before,
+ol.fs-steps > li:not(:last-of-type)::after {
+  content: none;
+}
+
+ol.fs-steps > li > * {
+  transform: none;
+  margin-bottom: 0 !important;
+  font-weight: inherit;
+}
+
+@keyframes fs-travel {
+  from { left: 0; }
+  to { left: 100%; }
+}
+
+@keyframes fs-flow {
+  to { stroke-dashoffset: -14; }
+}
+
+@keyframes fs-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes fs-pulse {
+  from { box-shadow: 0 0 0 0 currentColor; }
+  to { box-shadow: 0 0 0 12px transparent; }
+}
+
+@keyframes fs-type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes fs-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fs-blink {
+  50% { opacity: 0; }
+}
+
+@keyframes fs-pop {
+  from { transform: translateY(8px); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-packet {
+    display: none;
+  }
+
+  .fs-flow,
+  .fs-draw,
+  .fs-pulse,
+  .fs-type,
+  .fs-appear,
+  .fs-caret,
+  .fs-pop {
+    animation: none;
+  }
+
+  .fs-removed {
+    transition: none;
+  }
+}
+
+/* Diagrams use small text on wide screens. Stacked on a phone, they have room for readable text. */
+.fs-stacked {
+  --fs-diagram-text: 11px;
+}
+
+.fs-stacked :is([class~='text-[8px]'], [class~='text-[9px]'], [class~='text-[10px]'], [class~='text-[11px]']) {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.markdown iframe {
+  max-width: 100%;
 }

@@ -21,7 +21,8 @@ spec:
     config:
       - event: created
   configs:
-    - type: Kubernetes::Pod
+    - types:
+        - Kubernetes::Pod
   actions:
     - name: Send notification
       exec:
@@ -51,7 +52,6 @@ Expressions support the following functions in addition to the standard <CommonL
 | `failure()` | Execute if any previous actions failed                       |
 | `skip()`    | Skip execution of this action                               |
 | `success()` | Execute only if all previous actions succeeded (default)     |
-| `timeout()` | Execute only if any previous actions timed out               |
 
 
 **Examples**
@@ -67,12 +67,12 @@ Expressions have access to the following variables and functions:
 | --- | --- | --- |
 | `config` | Configuration object passed to the playbook | [`ConfigItem`](/docs/reference/config-db) |
 | `check` | Canary Check object passed to the playbook | [`Check`](/docs/reference/canary-checker/check) |
-| `params` | User-provided parameters for the playbook | `map[string]string` |
+| `params` | User-provided parameters for the playbook | `map[string]any` |
 | `user.id` | Unique identifier of the user who triggered the action | `string` |
 | `user.name` | Full name of the user who triggered the action | `string` |
 | `user.email` | Email address of the user who triggered the action | `string` |
 | `action.name` | Name of the current action | `string` |
-| `action.status` | Current status of the action (`scheduled`, `running`, `succeeded`, `failed`, `skipped`, or `cancelled`) | `string` |
+| `action.status` | Current status of the action (`scheduled`, `running`, `completed`, `failed`, `skipped`, `sleeping`, `waiting`, or `waiting_children`) | `string` |
 | `action.scheduled_time` | Timestamp when the action was scheduled | `string` |
 | `action.start_time` | Timestamp when the action execution began | `string` |
 

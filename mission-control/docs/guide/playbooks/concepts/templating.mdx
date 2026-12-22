@@ -7,7 +7,7 @@ sidebar_custom_props:
 import Context from '@site/docs/reference/playbooks/context.mdx'
 
 
-You can use templating to access data from your configs, health checks, and components. Templates allow you to create reusable playbooks by
+You can use templating to access data from your configs, health checks, and components. Templates allow you to create reusable playbooks that, for example:
 
 * Get the namespace of a Kubernetes deployment.
 * Get the name of a config.
@@ -30,26 +30,8 @@ For example, to get the namespace of a Kubernetes deployment, you would use the 
 
 The following playbook scales a Kubernetes deployment to a specified number of replicas.
 
-```yaml  title='scale-deployment.yaml'
-apiVersion: mission-control.flanksource.com/v1
-kind: Playbook
-metadata:
-  name: scale-deployment
-spec:
-  description: Scale deployment
-  configs:
-    - type: Kubernetes::Deployment
-  parameters:
-    - name: replicas
-      label: The new desired number of replicas.
-  actions:
-    - name: 'scale deployment'
-      exec:
-        //highlight-next-line
-        script: kubectl scale \
-         --replicas={{.params.replicas}} \
-         --namespace={{.config.tags.namespace}} \
-          deployment {{.config.name}}
+```yaml title="scale-deployment.yaml" file=<rootDir>/modules/mission-control/fixtures/playbooks/scale-deployment.yaml
+
 ```
 
 This playbook:

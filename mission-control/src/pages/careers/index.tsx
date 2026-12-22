@@ -1,117 +1,25 @@
 import React from 'react';
-import Layout from '@theme/Layout';
-import Navigation from '@site/src/components/flanksource/Navigation';
-import Link from '@docusaurus/Link';
+import { FaArrowRight } from 'react-icons/fa';
+import SiteLink from '@site/src/components/flanksource/SiteLink';
+import SiteShell from '@site/src/components/flanksource/marketing/SiteShell';
+import { Eyebrow, Heading, Section } from '@site/src/components/flanksource/marketing/ui';
 
 export default function CareersPage() {
-  return (
-    <Layout
-      noHeader
-      title="Careers at Flanksource"
-      description="Join our team and help build the future of cloud-native infrastructure"
-    >
-      <Navigation />
-
-      {/* Hero Section */}
-      <div style={{
-        background: '#f8f9fa',
-        padding: '80px 0 60px',
-        textAlign: 'center'
-      }}>
-        <div className="container">
-          <div style={{
-            color: '#2563EB',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-            marginBottom: '1rem'
-          }}>
-            CAREERS
-          </div>
-          <h1 style={{
-            fontSize: '56px',
-            fontWeight: 700,
-            color: '#1a1a1a',
-            marginBottom: 0,
-            lineHeight: 1.2
-          }}>
-            Join Our Team
-          </h1>
-        </div>
-      </div>
-
-      {/* Jobs Section */}
-      <div style={{
-        maxWidth: '1200px',
-        margin: '60px auto',
-        padding: '0 40px'
-      }}>
-        <div style={{
-          color: '#2563EB',
-          fontSize: '0.875rem',
-          fontWeight: 600,
-          letterSpacing: '0.1em',
-          textTransform: 'uppercase',
-          marginBottom: '1rem'
-        }}>
-          JOBS
-        </div>
-        <h2 style={{
-          fontSize: '32px',
-          fontWeight: 700,
-          color: '#1a1a1a',
-          marginBottom: '2rem'
-        }}>
-          Current openings
-        </h2>
-
-        {/* Job Card */}
-        <Link
-          to="/careers/kubernetes-site-reliability-engineer"
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            background: 'white',
-            border: '1px solid #e5e7eb',
-            borderRadius: '8px',
-            padding: '32px',
-            marginBottom: '20px',
-            textDecoration: 'none',
-            transition: 'box-shadow 0.2s',
-            color: 'inherit'
-          }}
-          className="job-card"
-        >
-          <h4 style={{
-            fontSize: '1.5rem',
-            fontWeight: 600,
-            margin: 0,
-            color: '#1a1a1a'
-          }}>
-            Site Reliability Engineer
-          </h4>
-          <span style={{
-            color: '#6b7280',
-            fontSize: '1.5rem'
-          }}>
-            →
-          </span>
-        </Link>
-      </div>
-
-      <style>{`
-        .job-card:hover {
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        @media (max-width: 768px) {
-          .hero-title {
-            font-size: 36px !important;
-          }
-        }
-      `}</style>
-    </Layout>
-  );
+  return <SiteShell title="Careers" description="Open positions at Flanksource, a remote-first team that builds Mission Control and tools for agentic delivery." canonical="https://flanksource.com/careers">
+    <Section grid>
+      <Eyebrow>Careers</Eyebrow>
+      <Heading as="h1" className="mt-4 md:!text-[60px]">Join our team</Heading>
+      <p className="mt-6 max-w-[620px] text-lg leading-relaxed text-ink-400">We're a remote-first team that builds Mission Control and the tools behind it.</p>
+    </Section>
+    <Section>
+      <h2 className="m-0 text-2xl font-semibold">Current openings</h2>
+      <SiteLink href="/careers/kubernetes-site-reliability-engineer" className="mt-6 flex items-center justify-between gap-6 rounded-xl border border-solid border-ink-700 bg-ink-900 p-6 no-underline transition-colors hover:border-ide md:p-8">
+        <span>
+          <b className="block text-xl font-semibold text-ink-100">Kubernetes Site Reliability Engineer</b>
+          <span className="mt-1 block text-ink-400">Remote</span>
+        </span>
+        <FaArrowRight aria-hidden="true" className="shrink-0 text-ide" />
+      </SiteLink>
+    </Section>
+  </SiteShell>;
 }

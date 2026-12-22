@@ -1,5 +1,6 @@
 ---
 title: SQL
+description: Run queries against PostgreSQL, MySQL and SQL Server and create a catalog item from each row.
 sidebar_position: 18
 sidebar_custom_props:
   icon: database
@@ -56,7 +57,7 @@ The SQL scraper executes queries against relational databases and creates config
 <CustomScraper connection="sql" rows={[
   {
     "field": "driver",
-    "description": "Database driver: `postgres`, `mysql`, or `sqlserver`",
+    "description": "The scraper ignores this field. The URL scheme of the connection, such as `postgres://`, `mysql://` or `sqlserver://`, selects the driver",
     "scheme": "string",
   },
   {
@@ -79,12 +80,13 @@ Transform scripts modify the scraped data before creating config items. Availabl
 
 | Type | Description |
 |------|-------------|
-| `javascript` | JavaScript with lodash (`_`) available |
+| `javascript` | JavaScript with Underscore (`_`) available |
 | `expr` | CEL expressions |
-| `jsonpath` | JSONPath expressions |
 | `gotemplate` | Go template syntax |
 
-When `full: true` is set, scripts receive the entire config structure and can return multiple config items with changes, relationships, and access data.
+A script runs once for each row, and `config` holds that row. If the query returns a single column, `config` holds the value of that column. The script must return a JSON array of items. To process all rows in one script, aggregate them into a single JSON column, as the following example does.
+
+When `full: true` is set in `spec`, each item can carry `changes`, access data, users, groups and roles next to its `config`.
 
 ```yaml title="transform-example.yaml"
 apiVersion: configs.flanksource.com/v1
@@ -92,43 +94,44 @@ kind: ScrapeConfig
 metadata:
   name: app-configs
 spec:
+  full: true
   sql:
     - connection: connection://postgres/production
       type: Application
       id: $.app_id
       name: $.app_name
       transform:
-        full: true
-        script:
-          javascript: |+
-            // Transform each row into a full config item
-            var results = [];
-            for (var i = 0; i < config.rows.length; i++) {
-              var row = config.rows[i];
-              results.push({
-                id: row.app_id,
-                name: row.app_name,
-                config: {
-                  version: row.version,
-                  environment: row.environment,
-                  settings: JSON.parse(row.settings_json)
-                },
-                changes: row.changes || [],
-                aliases: [row.app_code, row.legacy_id]
-              });
-            }
-            JSON.stringify(results)
+        javascript: |+
+          // Transform each row into a full config item
+          var results = [];
+          for (var i = 0; i < config.rows.length; i++) {
+            var row = config.rows[i];
+            results.push({
+              id: row.app_id,
+              name: row.app_name,
+              config: {
+                version: row.version,
+                environment: row.environment,
+                settings: JSON.parse(row.settings_json)
+              },
+              changes: row.changes || [],
+              aliases: [row.app_code, row.legacy_id]
+            });
+          }
+          JSON.stringify(results)
       query: |
+        SELECT json_build_object('rows', json_agg(t)) as data FROM (
         SELECT
-          app_id,
+          app_id::text as app_id,
           app_name,
           app_code,
-          legacy_id,
+          legacy_id::text as legacy_id,
           version,
           environment,
           settings_json,
           (
             SELECT json_agg(json_build_object(
+              'external_change_id', change_id::text,
               'change_type', change_type,
               'summary', description,
               'created_at', changed_at,
@@ -139,6 +142,7 @@ spec:
             AND changed_at > NOW() - INTERVAL '24 hours'
           ) as changes
         FROM apps
+        ) t
 ```
 
 ## Changes
@@ -149,9 +153,9 @@ To scrape change history from your database, use `full: true` and include a `cha
 
 | Field | Description | Type |
 |-------|-------------|------|
-| `external_change_id` | Unique identifier for the change | `string` |
-| `action` | Action type: `create`, `update`, `delete` | `string` |
-| `change_type` | Category of change (e.g., `ConfigUpdate`, `SchemaChange`) | `string` |
+| `external_change_id` | Unique identifier for the change. Required | `string` |
+| `action` | Action to take on the config item, such as `delete` or `ignore` | `string` |
+| `change_type` | Category of change (e.g., `ConfigUpdate`, `SchemaChange`). Required | `string` |
 | `summary` | Human-readable description | `string` |
 | `severity` | Severity level: `info`, `low`, `medium`, `high`, `critical` | `string` |
 | `source` | Origin of the change | `string` |
@@ -233,12 +237,12 @@ spec:
             parent: true
 
           # Dynamic relationships via CEL expression
-          - filter: config_type == 'Database::Table' && has(config.foreign_keys)
+          - filter: config_type == 'Database::Table' && config.foreign_keys != null
             expr: |
-              config.foreign_keys.map(fk, {
+              config.foreign_keys.JSONArray().map(fk, {
                 "type": "Database::Table",
-                "external_id": fk.referenced_table_id
-              })
+                "external_id": string(fk.referenced_table_id)
+              }).toJSON()
       query: |
         SELECT
           t.table_id,
@@ -322,27 +326,27 @@ Scrape IAM/RBAC data to track who has access to your configurations. This enable
 | Field | Description |
 |-------|-------------|
 | `name` | Display name of the user |
-| `account_id` | Unique account identifier |
+| `account_id` | Parent account of the user, such as a tenant or project ID |
 | `user_type` | Type of user (e.g., `human`, `service`, `system`) |
 | `email` | Email address |
-| `aliases` | Alternative identifiers |
+| `aliases` | Identifiers that access records use to refer to the user |
 
 **Group**
 | Field | Description |
 |-------|-------------|
 | `name` | Group name |
-| `account_id` | Unique group identifier |
+| `account_id` | Parent account of the group |
 | `group_type` | Type of group (e.g., `role`, `team`, `department`) |
-| `aliases` | Alternative identifiers |
+| `aliases` | Identifiers that access records use to refer to the group |
 
 **Role**
 | Field | Description |
 |-------|-------------|
 | `name` | Role name |
-| `account_id` | Unique role identifier |
+| `account_id` | Parent account of the role |
 | `role_type` | Type of role (e.g., `database`, `application`, `admin`) |
 | `description` | Role description |
-| `aliases` | Alternative identifiers |
+| `aliases` | Identifiers that access records use to refer to the role |
 
 ### Scraping Users and Roles
 
@@ -358,55 +362,43 @@ spec:
       type: Postgres::Database
       id: $.database_name
       transform:
-        full: true
-        script:
-          javascript: |+
-            var db = config.database;
-            var result = {
-              id: db.name,
-              name: db.name,
-              config: {
-                version: db.version,
-                encoding: db.encoding
-              },
-              // Users from database roles
-              users: db.users.map(function(u) {
-                return {
-                  name: u.username,
-                  account_id: u.username,
-                  user_type: u.is_service ? 'service' : 'human',
-                  email: u.email,
-                  aliases: [u.oid]
-                };
-              }),
-              // Groups (role groups)
-              groups: db.role_groups.map(function(g) {
-                return {
-                  name: g.group_name,
-                  account_id: g.group_name,
-                  group_type: 'role_group',
-                  aliases: [g.oid]
-                };
-              }),
-              // Roles
-              roles: db.roles.map(function(r) {
-                return {
-                  name: r.role_name,
-                  account_id: r.role_name,
-                  role_type: 'database_role',
-                  description: r.description,
-                  aliases: [r.oid]
-                };
-              }),
-              // User-group memberships
-              user_groups: db.memberships.map(function(m) {
-                return {
-                  user: m.user_id,
-                  group: m.group_id
-                };
-              })
-            };
-            JSON.stringify([result])
+        javascript: |+
+          var db = config;
+          var result = {
+            id: db.name,
+            name: db.name,
+            config: {
+              version: db.version,
+              encoding: db.encoding
+            },
+            // Users from database roles
+            users: db.users.map(function(u) {
+              return {
+                name: u.username,
+                user_type: u.is_service ? 'service' : 'human',
+                email: u.email,
+                aliases: [u.username, u.oid]
+              };
+            }),
+            // Groups (role groups)
+            groups: db.role_groups.map(function(g) {
+              return {
+                name: g.group_name,
+                group_type: 'role_group',
+                aliases: [g.group_name, g.oid]
+              };
+            }),
+            // Roles
+            roles: db.roles.map(function(r) {
+              return {
+                name: r.role_name,
+                role_type: 'database_role',
+                description: r.description,
+                aliases: [r.role_name, r.oid]
+              };
+            })
+          };
+          JSON.stringify([result])
       query: |
         SELECT json_build_object(
           'name', current_database(),
@@ -436,15 +428,10 @@ spec:
               'description', pg_catalog.shobj_description(oid, 'pg_authid')
             ))
             FROM pg_roles
-          ),
-          'memberships', (
-            SELECT json_agg(json_build_object(
-              'user_id', m.member::regrole::text,
-              'group_id', m.roleid::regrole::text
-            ))
-            FROM pg_auth_members m
           )
         ) as database
+        FROM pg_database
+        WHERE datname = current_database()
 ```
 
 ## Config Access & Access Logs
@@ -486,55 +473,54 @@ spec:
       type: Application
       id: $.app_id
       transform:
-        full: true
-        script:
-          javascript: |+
-            var results = [];
-            for (var i = 0; i < config.rows.length; i++) {
-              var row = config.rows[i];
-              results.push({
-                id: row.app_id,
-                name: row.app_name,
-                config: row.settings,
-                // Access permissions
-                access: row.permissions.map(function(p) {
-                  return {
-                    user: p.user_id,
-                    role: p.role_id
-                  };
-                }),
-                // Access logs from audit table
-                access_logs: row.access_logs.map(function(log) {
-                  return {
-                    user: log.user_id,
-                    created_at: log.accessed_at,
-                    mfa: log.mfa_used,
-                    properties: {
-                      ip_address: log.ip_address,
-                      action: log.action,
-                      user_agent: log.user_agent
-                    }
-                  };
-                })
-              });
-            }
-            JSON.stringify(results)
+        javascript: |+
+          var results = [];
+          for (var i = 0; i < config.rows.length; i++) {
+            var row = config.rows[i];
+            results.push({
+              id: row.app_id,
+              name: row.app_name,
+              config: row.settings,
+              // Access permissions
+              access: (row.permissions || []).map(function(p) {
+                return {
+                  user: p.user_id,
+                  role: p.role_id
+                };
+              }),
+              // Access logs from audit table
+              access_logs: (row.access_logs || []).map(function(log) {
+                return {
+                  user: log.user_id,
+                  created_at: log.accessed_at,
+                  mfa: log.mfa_used,
+                  properties: {
+                    ip_address: log.ip_address,
+                    action: log.action,
+                    user_agent: log.user_agent
+                  }
+                };
+              })
+            });
+          }
+          JSON.stringify(results)
       query: |
+        SELECT json_build_object('rows', json_agg(t)) as data FROM (
         SELECT
-          a.app_id,
+          a.app_id::text as app_id,
           a.app_name,
           a.settings,
           (
             SELECT json_agg(json_build_object(
-              'user_id', p.user_id,
-              'role_id', p.role_id
+              'user_id', p.user_id::text,
+              'role_id', p.role_id::text
             ))
             FROM app_permissions p
             WHERE p.app_id = a.app_id
           ) as permissions,
           (
             SELECT json_agg(json_build_object(
-              'user_id', l.user_id,
+              'user_id', l.user_id::text,
               'accessed_at', l.accessed_at,
               'mfa_used', l.mfa_used,
               'ip_address', l.ip_address,
@@ -546,6 +532,7 @@ spec:
             AND l.accessed_at > NOW() - INTERVAL '7 days'
           ) as access_logs
         FROM applications a
+        ) t
 ```
 
 ## Comprehensive Example
@@ -562,7 +549,8 @@ spec:
   full: true
   retention:
     changes:
-      count: 100
+      - name: Deployment
+        count: 100
     staleItemAge: 7d
   sql:
     - connection: connection://postgres/production
@@ -574,26 +562,27 @@ spec:
         managed-by: config-db
       tags:
         - name: team
-          jsonpath: $.team_name
+          jsonpath: $.config.team_name
         - name: criticality
-          jsonpath: $.criticality
+          jsonpath: $.config.criticality
       transform:
-        full: true
+        # With a transform script, `config` here is the whole item that
+        # the script returns, so the scraped fields are under `config.config`.
 
         # Assign locations based on region
         locations:
           - type: Application
-            filter: config.region != ''
+            filter: config.config.region != ''
             values:
-              - "{{.config.region}}"
-              - "{{.config.datacenter}}"
+              - "{{.config.config.region}}"
+              - "{{.config.config.datacenter}}"
 
         # Create aliases for lookups
         aliases:
           - type: Application
             values:
-              - "{{.config.app_code}}"
-              - "{{.config.legacy_id}}"
+              - "{{.config.config.app_code}}"
+              - "{{.config.config.legacy_id}}"
 
         # Define relationships
         relationship:
@@ -602,16 +591,16 @@ spec:
             type:
               value: Organization
             name:
-              expr: config.org_name
+              expr: config.config.org_name
             parent: true
 
           # Link to dependent services
-          - filter: config_type == 'Application' && has(config.dependencies)
+          - filter: config_type == 'Application' && config.config.dependencies != null
             expr: |
-              config.dependencies.map(dep, {
+              config.config.dependencies.map(dep, {
                 "type": "Application",
-                "external_id": dep.app_id
-              })
+                "external_id": string(dep.app_id)
+              }).toJSON()
 
         # Map and filter changes
         changes:
@@ -623,86 +612,86 @@ spec:
           exclude:
             - change_type == 'HEALTHCHECK'
 
-        script:
-          javascript: |+
-            var results = [];
-            for (var i = 0; i < config.rows.length; i++) {
-              var row = config.rows[i];
-              results.push({
-                id: row.app_id,
-                name: row.app_name,
-                config: {
-                  version: row.version,
-                  environment: row.environment,
-                  settings: JSON.parse(row.settings_json || '{}'),
-                  region: row.region,
-                  datacenter: row.datacenter,
-                  app_code: row.app_code,
-                  legacy_id: row.legacy_id,
-                  org_name: row.org_name,
-                  dependencies: row.dependencies,
-                  team_name: row.team_name,
-                  criticality: row.criticality
-                },
-                // Changes from audit log
-                changes: (row.changes || []).map(function(c) {
-                  return {
-                    external_change_id: c.change_id,
-                    change_type: c.change_type,
-                    summary: c.description,
-                    severity: c.severity || 'info',
-                    created_by: c.changed_by,
-                    created_at: c.changed_at,
-                    details: c.details
-                  };
-                }),
-                // Users with access
-                users: (row.users || []).map(function(u) {
-                  return {
-                    name: u.display_name,
-                    account_id: u.user_id,
-                    user_type: u.user_type,
-                    email: u.email
-                  };
-                }),
-                // Roles
-                roles: (row.roles || []).map(function(r) {
-                  return {
-                    name: r.role_name,
-                    account_id: r.role_id,
-                    role_type: 'application',
-                    description: r.description
-                  };
-                }),
-                // Access permissions
-                access: (row.permissions || []).map(function(p) {
-                  return {
-                    user: p.user_id,
-                    role: p.role_id
-                  };
-                }),
-                // Recent access logs
-                access_logs: (row.access_logs || []).map(function(l) {
-                  return {
-                    user: l.user_id,
-                    created_at: l.accessed_at,
-                    mfa: l.mfa_used,
-                    properties: {
-                      ip: l.ip_address,
-                      action: l.action
-                    }
-                  };
-                })
-              });
-            }
-            JSON.stringify(results)
+        javascript: |+
+          var results = [];
+          for (var i = 0; i < config.rows.length; i++) {
+            var row = config.rows[i];
+            results.push({
+              id: row.app_id,
+              name: row.app_name,
+              config: {
+                version: row.version,
+                environment: row.environment,
+                settings: JSON.parse(row.settings_json || '{}'),
+                region: row.region,
+                datacenter: row.datacenter,
+                app_code: row.app_code,
+                legacy_id: row.legacy_id,
+                org_name: row.org_name,
+                dependencies: row.dependencies,
+                team_name: row.team_name,
+                criticality: row.criticality
+              },
+              // Changes from audit log
+              changes: (row.changes || []).map(function(c) {
+                return {
+                  external_change_id: c.change_id,
+                  change_type: c.change_type,
+                  summary: c.description,
+                  severity: c.severity || 'info',
+                  created_by: c.changed_by,
+                  created_at: c.changed_at,
+                  details: c.details
+                };
+              }),
+              // Users with access
+              users: (row.users || []).map(function(u) {
+                return {
+                  name: u.display_name,
+                  user_type: u.user_type,
+                  email: u.email,
+                  aliases: [u.user_id]
+                };
+              }),
+              // Roles
+              roles: (row.roles || []).map(function(r) {
+                return {
+                  name: r.role_name,
+                  role_type: 'application',
+                  description: r.description,
+                  aliases: [r.role_id]
+                };
+              }),
+              // Access permissions
+              access: (row.permissions || []).map(function(p) {
+                return {
+                  user: p.user_id,
+                  role: p.role_id
+                };
+              }),
+              // Recent access logs
+              access_logs: (row.access_logs || []).map(function(l) {
+                return {
+                  user: l.user_id,
+                  created_at: l.accessed_at,
+                  mfa: l.mfa_used,
+                  properties: {
+                    ip: l.ip_address,
+                    action: l.action
+                  }
+                };
+              })
+            });
+          }
+          JSON.stringify(results)
 
       query: |
+        SELECT json_build_object('rows', json_agg(row_data)) as data FROM (
         SELECT
-          a.app_id,
+          a.app_id::text as app_id,
           a.app_name,
           a.app_code,
-          a.legacy_id,
+          a.legacy_id::text as legacy_id,
           a.version,
           a.environment,
           a.settings_json,
@@ -722,7 +711,7 @@ spec:
           -- Recent changes
           (
             SELECT json_agg(json_build_object(
-              'change_id', c.change_id,
+              'change_id', c.change_id::text,
               'change_type', c.change_type,
               'description', c.description,
               'severity', c.severity,
@@ -737,8 +726,8 @@ spec:
 
           -- Users with access
           (
-            SELECT json_agg(DISTINCT json_build_object(
-              'user_id', u.user_id,
+            SELECT json_agg(DISTINCT jsonb_build_object(
+              'user_id', u.user_id::text,
               'display_name', u.display_name,
               'user_type', u.user_type,
               'email', u.email
@@ -751,7 +740,7 @@ spec:
           -- Available roles
           (
             SELECT json_agg(json_build_object(
-              'role_id', r.role_id,
+              'role_id', r.role_id::text,
               'role_name', r.role_name,
               'description', r.description
             ))
@@ -762,8 +751,8 @@ spec:
           -- Permission assignments
           (
             SELECT json_agg(json_build_object(
-              'user_id', p.user_id,
-              'role_id', p.role_id
+              'user_id', p.user_id::text,
+              'role_id', p.role_id::text
             ))
             FROM app_permissions p
             WHERE p.app_id = a.app_id
@@ -772,7 +761,7 @@ spec:
           -- Access audit logs
           (
             SELECT json_agg(json_build_object(
-              'user_id', l.user_id,
+              'user_id', l.user_id::text,
               'accessed_at', l.accessed_at,
               'mfa_used', l.mfa_used,
               'ip_address', l.ip_address,
@@ -788,6 +777,7 @@ spec:
         LEFT JOIN organizations o ON o.org_id = a.org_id
         LEFT JOIN teams t ON t.team_id = a.team_id
         WHERE a.is_active = true
+        ) row_data
 ```
 
 ## See Also

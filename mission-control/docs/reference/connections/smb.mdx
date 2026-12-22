@@ -10,9 +10,14 @@ SMB (Server Message Block) / CIFS (Common Internet File System) connections enab
 ## Used By
 
 - [Folder Health Check](/docs/reference/canary-checker) - Check file existence and age on Windows shares
-- [File Scraper](/docs/guide/config-db/scrapers/file) - Scrape configuration files from SMB shares
 
-<Fields connection="smb"/>
+<Fields rows={[
+  {field: "server", scheme: "EnvVar", required: true, description: "SMB server hostname"},
+  {field: "share", scheme: "string", required: true, description: "Share name. The folder check takes the share from its own `path`"},
+  {field: "username", scheme: "EnvVar", required: true, description: "Username"},
+  {field: "password", scheme: "EnvVar", required: true, description: "Password"},
+  {field: "port", scheme: "EnvVar", description: "Server port. Defaults to 445"},
+]}/>
 
 ## Example
 
@@ -23,9 +28,11 @@ metadata:
   name: windows-share
 spec:
   smb:
-    server: fileserver.example.com
+    server:
+      value: fileserver.example.com
     share: backups
-    port: 445
+    port:
+      value: "445"
     username:
       valueFrom:
         secretKeyRef:
@@ -38,4 +45,4 @@ spec:
           key: password
 ```
 
-For domain authentication, use the format `DOMAIN\\username` for the username field.
+For domain authentication, set `username` in the `username@domain` format.

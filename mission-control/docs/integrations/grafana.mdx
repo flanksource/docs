@@ -39,7 +39,7 @@ spec:
       url: http://prometheus:9090  # Same Prometheus used by Grafana
       query: up{job="grafana"}
       test:
-        expr: results[0] == 1
+        expr: results[0].value == 1.0
 ```
 
 ### Elasticsearch Data Source
@@ -58,12 +58,15 @@ spec:
       query: |
         {
           "query": {
-            "range": {
-              "@timestamp": { "gte": "now-5m" }
+            "bool": {
+              "must": [
+                { "match": { "level": "ERROR" } },
+                { "range": { "@timestamp": { "gte": "now-5m" } } }
+              ]
             }
           }
         }
-      results: 1
+      results: 0  # The check fails unless exactly this many documents match
 ```
 
 ### Grafana HTTP Endpoint
@@ -80,10 +83,8 @@ spec:
       url: http://grafana:3000/api/health
       responseCodes:
         - 200
-      responseContent:
-        jsonPath:
-          path: $.database
-          value: ok
+      test:
+        expr: json.database == 'ok'
 ```
 
 ## Dashboards
@@ -104,8 +105,10 @@ Enable dashboards during Helm installation:
 
 ```bash
 helm install mission-control flanksource/mission-control \
-  --set grafanaDashboards=true \
-  --set serviceMonitor=true
+  --set canary-checker.grafanaDashboards=true \
+  --set grafana.scrapeMetricsDashboard.enabled=true \
+  --set global.serviceMonitor.enabled=true \
+  --set canary-checker.serviceMonitor=true
 ```
 
 This creates ConfigMaps that Grafana's sidecar can auto-discover. See [Prometheus Integration](/docs/integrations/prometheus#exposed-metrics) for the metrics these dashboards visualize.

@@ -29,7 +29,7 @@ You must configure your GitHub Actions workflow to run when the [workflow_dispat
   {field: "username", description: "The account owner of the repository (case insensitive)", scheme: "string", required: true},
   {field: "repo", description: "The name of the repository without the `.git` extension", scheme: "string", required: true},
   {field: "token", description: "GitHub personal access token", scheme: "[EnvVar](/docs/reference/env-var)", required: true},
-  {field: "workflows", description: "List of workflows to invoke", scheme: "[`[]Workflow`](#github-workflow)", required: true}
+  {field: "workflows", description: "List of workflows to invoke", scheme: "[`[]Workflow`](#github-workflow)"}
 
 ]}/>
 
@@ -38,7 +38,7 @@ You must configure your GitHub Actions workflow to run when the [workflow_dispat
 | Field   | Description                                             | Type     | Required | Templatable |
 | ------- | ------------------------------------------------------- | -------- | -------- | ----------- |
 | `id`    | Workflow id or the workflow file name (eg release.yaml) | `string` | `true`   |             |
-| `ref`   | Branch name of the tag name                             | `string` |          | `true`      |
+| `ref`   | Branch or tag to run the workflow on. GitHub rejects a request without one | `string` |          | `true`      |
 | `input` | Input keys and values, in JSON, configured in the workflow file | `json`   |          | `true`      |
 
 ## Templating

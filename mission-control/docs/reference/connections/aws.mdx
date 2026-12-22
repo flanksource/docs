@@ -14,7 +14,18 @@ AWS connections enable integration with Amazon Web Services for health checks, c
 - [S3 Folder Check](/docs/reference/canary-checker) - Check S3 bucket contents
 - [Playbook Actions](/docs/guide/playbooks/actions) - Execute AWS-related automation
 
-<Fields connection="aws"/>
+A `Connection` resource accepts these fields under `spec.aws`:
+
+<Fields rows={[
+  {field: "accessKey", scheme: "EnvVar", description: "Access key ID. Omit it together with `secretKey` to use the instance or pod identity"},
+  {field: "secretKey", scheme: "EnvVar", description: "Secret access key"},
+  {field: "region", scheme: "string", description: "AWS region"},
+  {field: "assumeRole", scheme: "string", description: "ARN of the role to assume"},
+  {field: "url", scheme: "EnvVar", description: "Custom AWS endpoint"},
+  {field: "insecureTLS", scheme: "bool", description: "Skip TLS certificate verification"},
+  {field: "sessionToken", scheme: "EnvVar", description: "Session token. Health checks and scrapers don't read it from a connection"},
+  {field: "profile", scheme: "string", description: "AWS profile. Health checks and scrapers don't read it from a connection"},
+]}/>
 
 ## Authentication Methods
 
@@ -36,7 +47,8 @@ metadata:
 spec:
   interval: 30
   cloudwatch:
-    - connection: connection://aws/production
+    - name: cloudwatch
+      connection: connection://default/aws-production
       region: us-east-1
 ```
 
@@ -54,7 +66,8 @@ metadata:
 spec:
   interval: 30
   cloudwatch:
-    - accessKey:
+    - name: cloudwatch
+      accessKey:
         valueFrom:
           secretKeyRef:
             name: aws-credentials

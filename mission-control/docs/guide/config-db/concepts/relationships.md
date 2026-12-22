@@ -32,7 +32,7 @@ spec:
   kubernetes:
     - clusterName: local-kind-cluster
       transform:
-        //highlight-start
+        # highlight-start
         relationship:
           # Link a service to a deployment
           - filter: config_type == "Kubernetes::Service"
@@ -41,7 +41,7 @@ spec:
             name:
               expr: |
                 has(config.spec.selector) && has(config.spec.selector.name) ? config.spec.selector.name : ''
-         //highlight-end
+        # highlight-end
 ```
 
 :::warning Directionality matters
@@ -70,7 +70,7 @@ spec:
       transform:
         relationship:
           - filter: config_type == 'Kubernetes::Pod'
-            //highlight-start
+            # highlight-start
             expr: |
               config.spec.volumes.
                 filter(item, has(item.persistentVolumeClaim)).
@@ -79,5 +79,5 @@ spec:
                   "name": item.persistentVolumeClaim.claimName
                 }).
                 toJSON()
-            //highlight-end
+            # highlight-end
 ```

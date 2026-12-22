@@ -16,9 +16,9 @@ export function FeatureBody({ title, subtitle, url, id, children }) {
       >
         {title}
       </p>
-      <p className="mt-6 text-lg  text-gray-600">
+      <div className="mt-6 text-lg  text-gray-600">
         {children}
-      </p>
+      </div>
       <LearnMore url={url} className="mt-3" />
     </>
   )

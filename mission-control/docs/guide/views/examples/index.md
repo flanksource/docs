@@ -1,5 +1,6 @@
 ---
 title: Examples
+description: Example views for common tasks that you can adapt for your own dashboards.
 sidebar_custom_props:
   icon: material-symbols:auto-stories
 ---

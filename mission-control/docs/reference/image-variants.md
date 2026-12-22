@@ -5,25 +5,30 @@ sidebar_custom_props:
   icon: settings
 ---
 
-Canary checker comes with 2 image variants:
+Canary checker comes with 3 image variants. The `minimal` image is the default.
 
 ## [Slim](https://github.com/flanksource/canary-checker/blob/master/build/slim/Dockerfile)
 
-- [arkade](https://github.com/alexellis/arkade)
-
+- [`deps`](https://github.com/flanksource/deps)
+- git
 - jq
 - yq
 - python3
 
 ## [Minimal](https://github.com/flanksource/canary-checker/blob/master/build/minimal/Dockerfile)
 
-- [arkade](https://github.com/alexellis/arkade)
+- [`deps`](https://github.com/flanksource/deps)
+- git
 - kubectl
+- [helm](https://helm.sh/)
+- [flux](https://fluxcd.io/)
+- [bun](https://bun.sh/)
+- [`uv`](https://docs.astral.sh/uv/)
 - [stern](https://github.com/stern/stern)
 - [fblog](https://github.com/brocode/fblog)
 - jq
 - yq
-- [sops](https://github.com//mozilla/sops)
+- [sops](https://github.com/getsops/sops)
 - PowerShell 7
   - powershell-yaml
 - python3
@@ -37,12 +42,13 @@ Canary checker comes with 2 image variants:
 
 Everything in the minimal image plus:
 
-- OpenJDK Temurin 21
-- [Robot Framework](https://robotframework.org/)
-- [dsq](https://github.com/multiprocessio/dsq)
+- OpenJDK 21
+- [k6](https://k6.io/)
+- [Benthos](https://www.benthos.dev/)
+- `pip`, `pipx`, and `pipenv`
 
-You can choose which variant to use in the helm chart using:
+You can choose which variant to use in the Helm chart with `image.type`:
 
 ```bash
-helm install flanksource/canary-checker --set image.type=full
+helm install canary-checker flanksource/canary-checker --set image.type=full
 ```

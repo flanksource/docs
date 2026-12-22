@@ -1,5 +1,5 @@
 ---
-description: Events that fire when health checks pass or fail
+description: Send a notification when a health check passes or fails with the check.passed and check.failed events.
 title: Health Checks
 ---
 
@@ -25,15 +25,15 @@ spec:
     - check.failed
   filter: check.type == 'http'
   title: API HTTP Check {{.check.name}} failing
-  body: |
+  template: |
     ## Check Failed
-    Error: {{.status.error}}
-    Failed at {{.status.created_at}}
+    Error: {{.check_status.error}}
+    Failed at {{.check_status.created_at}}
   to:
     email: alerts@acme.com
 ```
 
-![](./slack-notification-unhealthy-check.png)
+![Slack notification that a health check is unhealthy, with the connection error and labels](./slack-notification-unhealthy-check.png)
 
 ## Default Templates
 

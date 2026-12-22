@@ -27,7 +27,7 @@ Connections provide a secure, reusable way to authenticate against external syst
 | **File Storage**      | [SFTP](./sftp), [SMB](./smb)                                                                                                                   |
 | **AI Providers**      | [OpenAI](./openai), [Anthropic](./anthropic), [Ollama](./ollama)                                                                              |
 | **Notifications**     | [Slack](./slack), [Discord](./discord), [Telegram](./telegram), [SMTP](./smtp), [Ntfy](./ntfy), [Pushbullet](./pushbullet), [Pushover](./pushover) |
-| **Generic**           | [HTTP](./http)                                                                                                                                 |
+| **Generic**           | [HTTP](./http), [Facet](./facet)                                                                                                               |
 
 ## Creating Connections
 
@@ -165,8 +165,6 @@ metadata:
 spec:
   type: opensearch
   url:
-    value: $(password)
-  password:
     valueFrom:
       secretKeyRef:
         name: opensearch-credentials
@@ -179,7 +177,6 @@ spec:
 | Field          | Description                                       | Scheme                                     | Required |
 |----------------|---------------------------------------------------|-------------------------------------------|----------|
 | `url`          | URL in templatable form                           | <CommonLink to="secrets">*EnvVar*</CommonLink> |          |
-| `port`         | Port number                                       | <CommonLink to="secrets">*EnvVar*</CommonLink> |          |
 | `type`         | Type of datasource (postgres, mysql, etc.)        | string                                     |          |
 | `username`     | Username for authentication                       | <CommonLink to="secrets">*EnvVar*</CommonLink> |          |
 | `password`     | Password for authentication                       | <CommonLink to="secrets">*EnvVar*</CommonLink> |          |

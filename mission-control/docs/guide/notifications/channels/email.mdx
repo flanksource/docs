@@ -35,7 +35,7 @@ smtp://`username`:`password`@`host`:`port`/?from=`fromAddress`&to=`recipient1`[,
 {
   field: "port",
   description: "SMTP server port, common ones are 25, 465, 587 or 2525",
-  default: "25",
+  default: "587",
   urlPart: "port"
 },
 {
@@ -45,6 +45,14 @@ smtp://`username`:`password`@`host`:`port`/?from=`fromAddress`&to=`recipient1`[,
     "from"
   ],
   default: "",
+  required: true
+},
+{
+  field: "to",
+  description: "Comma-separated list of recipient email addresses",
+  aliases: [
+    "ToAddresses"
+  ],
   required: true
 },
 {
@@ -95,8 +103,8 @@ smtp://`username`:`password`@`host`:`port`/?from=`fromAddress`&to=`recipient1`[,
 },
 {
   field: "useHTML",
-  description: "Whether the message being sent is in HTML",
-  default: false,
+  description: "Has no effect. Mission Control always converts the message to HTML",
+  default: true,
   required: false
 },
 {

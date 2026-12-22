@@ -1,18 +1,9 @@
-import Layout from '@theme/Layout';
 import React from 'react';
+import Pricing from '@site/src/components/flanksource/Pricing';
+import SiteShell from '@site/src/components/flanksource/marketing/SiteShell';
 
-import Pricing from '../../../../common/src/components/flanksource/Pricing';
-
-function PricingPage() {
-  return (
-    <Layout
-      noHeader
-      title="Pricing"
-      description="Pricing for Flanksource Mission Control, offering flexible plans to suit your Kubernetes platform engineering needs."
-    >
-      <Pricing />
-    </Layout>
-  );
+export default function PricingPage() {
+  return <SiteShell title="Pricing" description="Compare the Starter, Standard and Enterprise plans for Flanksource Mission Control: users, checks, resources, hosting and support." canonical="https://flanksource.com/pricing">
+    <Pricing />
+  </SiteShell>;
 }
-
-export default PricingPage;

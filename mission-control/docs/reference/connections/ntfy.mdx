@@ -17,7 +17,7 @@ ntfy connections enable sending push notifications via the ntfy pub/sub notifica
     field: 'host',
     required: true,
     scheme: 'string',
-    description: 'ntfy server URL (e.g., https://ntfy.sh or self-hosted)'
+    description: 'Hostname of the ntfy server, without `https://` (for example, `ntfy.sh`)'
   },
   {
     field: 'topic',
@@ -27,13 +27,15 @@ ntfy connections enable sending push notifications via the ntfy pub/sub notifica
   },
   {
     field: 'username',
+    required: true,
     scheme: 'EnvVar',
-    description: 'Username for authentication (if required)'
+    description: 'Username for authentication. Use an empty value for a server without authentication'
   },
   {
     field: 'password',
+    required: true,
     scheme: 'EnvVar',
-    description: 'Password for authentication (if required)'
+    description: 'Password for authentication. Use an empty value for a server without authentication'
   },
 ]}/>
 
@@ -49,8 +51,12 @@ metadata:
   name: ntfy-alerts
 spec:
   ntfy:
-    host: https://ntfy.sh
+    host: ntfy.sh
     topic: my-alerts-topic
+    username:
+      value: ""
+    password:
+      value: ""
 ```
 
 </div>
@@ -66,7 +72,7 @@ metadata:
   name: ntfy-private
 spec:
   ntfy:
-    host: https://ntfy.internal.example.com
+    host: ntfy.internal.example.com
     topic: infrastructure-alerts
     username:
       valueFrom:

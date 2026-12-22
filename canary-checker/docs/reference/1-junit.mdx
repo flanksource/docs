@@ -15,7 +15,7 @@ Use a JUnit check to run a Kubernetes pod and ingest JUnit XML reports from `tes
 ```
 
 <HealthCheck name="junit" edition="standard"  rows={[
-  {field: "spec", description: "Pod specification", scheme: '[Spec](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#podspec-v1-core) ', required: true},
+  {field: "spec", description: "Pod specification", scheme: '[Spec](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.34/#podspec-v1-core) ', required: true},
   {field: "testResults", description: "Path to JUnit test results", scheme: 'string', required: true},
   {field: "timeout", description: " Timeout in minutes to wait for specified container to finish its job", scheme: 'int', default: '5'},
   {

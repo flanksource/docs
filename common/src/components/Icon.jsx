@@ -61,9 +61,9 @@ export default function Icon({ name, height = 22, className, url, children, ...p
   if (!IconSVG) {
     return <Iconify icon={name} {...props} height={20} width={20}/>
   }
-  let img = <div className="inline-block spacing-x-2"><IconSVG className={clsx("align-middle", className)} name={name} size={height} {...props} />
+  let img = <span className="inline-block spacing-x-2"><IconSVG className={clsx("align-middle", className)} name={name} size={height} {...props} />
     <span >{children}</span>
-  </div>
+  </span>
 
 
   if (url != null) {

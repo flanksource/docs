@@ -1,5 +1,6 @@
 ---
 title: AWS EKS
+description: Install the Mission Control agent on an AWS EKS cluster, including prerequisites.
 slug: /installation/saas/eks
 sidebar_custom_props:
   icon: aws-eks-cluster
@@ -23,7 +24,7 @@ To install and run Mission Control you need to have the following prerequisites:
 <AwsIam
   chart="mission-control-agent"
   values={{
-    'upstream.agent': 'YOUR_LOCAL_NAME',
+    'upstream.agentName': 'YOUR_LOCAL_NAME',
     'upstream.username': 'token',
     'upstream.password': '',
     'upstream.host': ''

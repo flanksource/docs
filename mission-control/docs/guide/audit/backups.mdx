@@ -1,5 +1,6 @@
 ---
 title: Backups
+description: Audit backup health, storage locations, retention and restores, and check them against your recovery point and recovery time objectives.
 sidebar_position: 5
 sidebar_custom_props:
   icon: mdi:backup-restore
@@ -61,7 +62,7 @@ Use [scraper transforms](/docs/guide/config-db/concepts/transform) to extract ba
 
 ## Backup Events from Changes
 
-Track backup-related events by mapping [change types](/docs/guide/config-db/concepts/changes) in your scraper. You can map CloudTrail events like `CreateDBSnapshot`, `DeleteDBSnapshot`, and `RestoreDBInstanceFromDBSnapshot` to named change types for clearer audit reporting:
+The AWS scraper records backup-related CloudTrail events with named [change types](/docs/guide/config-db/concepts/changes), without any mapping. For example, `CreateDBSnapshot` becomes `BackupCompleted`, and `RestoreDBInstanceFromDBSnapshot` becomes `BackupRestored`. Add `RDSBackups` to `include` to also record each RDS snapshot:
 
 ```yaml title="backup-change-tracking.yaml"
 apiVersion: configs.flanksource.com/v1
@@ -77,19 +78,9 @@ spec:
           - DescribeInstances
           - GetObject
       include:
-        - RDSInstance
+        - RDS
+        - RDSBackups
         - S3Bucket
-      transform:
-        changes:
-          mapping:
-            - filter: >
-                change.change_type == 'CloudTrail' &&
-                change.summary.contains("CreateDBSnapshot")
-              type: BackupCreated
-            - filter: >
-                change.change_type == 'CloudTrail' &&
-                change.summary.contains("RestoreDBInstanceFromDBSnapshot")
-              type: BackupRestored
 ```
 
 ## Restore Testing

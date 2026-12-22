@@ -1,22 +1,24 @@
 ---
 title: Azure DevOps
-description: Connect to Azure DevOps for repository access, pipeline automation, and work item management
+description: Connect to Azure DevOps for config scraping and repository access
 sidebar_custom_props:
   icon: azure-devops
 ---
 
-Azure DevOps connections enable integration with Azure DevOps Services and Server for Git repository access, pipeline automation, and work item management.
+Azure DevOps connections enable integration with Azure DevOps Services for config scraping and Git repository access.
 
 ## Used By
 
 - [Azure DevOps Config Scraper](/docs/guide/config-db/scrapers/azure-devops) - Scrape Azure DevOps configurations
-- [Azure DevOps Pipeline Action](/docs/guide/playbooks/actions/azure_devops_pipeline) - Trigger pipelines
 - [GitOps Action](/docs/guide/playbooks/actions/gitops) - Commit changes to repositories
 
 <Fields rows={[
-  {field: "url", description: "Azure DevOps organization URL", scheme: "string", required: true},
-  {field: "personalAccessToken", description: "Azure DevOps personal access token", scheme: "EnvVar", required: true}
-]} />
+  {field: "organization", scheme: "string", required: true, description: "Azure DevOps organization name"},
+  {field: "personalAccessToken", scheme: "EnvVar", required: true, description: "Personal access token"},
+  {field: "url", scheme: "string", description: "Git repository URL, for features that load files from the connection"},
+]}/>
+
+Mission Control always connects to `dev.azure.com`, so you can't use this connection with Azure DevOps Server.
 
 ## Examples
 
@@ -30,32 +32,11 @@ metadata:
   name: azure-devops
 spec:
   azureDevops:
-    url: https://dev.azure.com/my-organization
+    organization: my-organization
     personalAccessToken:
       valueFrom:
         secretKeyRef:
           name: azure-devops-credentials
-          key: token
-```
-
-</div>
-</details>
-
-<details summary="Azure DevOps Server (On-Premises)">
-<div>
-
-```yaml title="azure-devops-server.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Connection
-metadata:
-  name: azure-devops-server
-spec:
-  azureDevops:
-    url: https://tfs.mycompany.com/tfs/DefaultCollection
-    personalAccessToken:
-      valueFrom:
-        secretKeyRef:
-          name: tfs-credentials
           key: token
 ```
 

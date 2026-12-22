@@ -1,50 +1,32 @@
-/**
- * Copyright (c) Facebook, Inc. and its affiliates.
- *
- * This source code is licensed under the MIT license found in the
- * LICENSE file in the root directory of this source tree.
- */
-
 import React from 'react';
 import {translate} from '@docusaurus/Translate';
 import {PageMetadata} from '@docusaurus/theme-common';
-import {useLocation} from '@docusaurus/router';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import NotFoundContent from '@theme/NotFound/Content';
-import Navigation from '@site/src/components/flanksource/Navigation';
+import SiteShell from '@site/src/components/flanksource/marketing/SiteShell';
+import {ButtonLink, Eyebrow, Heading, Section} from '@site/src/components/flanksource/marketing/ui';
 
-export default function Index() {
-  const title = translate({
-    id: 'theme.NotFound.title',
-    message: 'Page Not Found',
-  });
+const title = translate({id: 'theme.NotFound.title', message: 'Page Not Found'});
 
-  const location = useLocation();
-
-  // Pages that use custom Navigation component (non-docs marketing/product pages)
-  const customNavPaths = [
-    '/mission-control',
-    '/canary-checker',
-    '/pricing',
-    '/about',
-    '/contact',
-    '/services',
-    '/dns-sync',
-    '/batch-runner',
-  ];
-
-  // Check if current path matches a custom nav page
-  const useCustomNav = customNavPaths.some(path =>
-    location.pathname.startsWith(path)
-  );
-
-  return (
-    <>
+export default function NotFound() {
+  const {oss} = useDocusaurusContext().siteConfig.customFields;
+  if (oss) {
+    return <>
       <PageMetadata title={title} />
-      <Layout noHeader={useCustomNav}>
-        {useCustomNav && <Navigation />}
-        <NotFoundContent />
-      </Layout>
-    </>
-  );
+      <Layout><NotFoundContent /></Layout>
+    </>;
+  }
+  return <SiteShell title={title} description="This page doesn't exist." canonical="https://flanksource.com/404.html">
+    <Section grid>
+      <Eyebrow>404</Eyebrow>
+      <Heading as="h1" className="mt-4">We can't find this page</Heading>
+      <p className="mb-8 mt-5 text-lg text-ink-400">It may have moved. Try the documentation, or tell us what you're looking for.</p>
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink href="/docs">Read the docs</ButtonLink>
+        <ButtonLink href="/">Go to the home page</ButtonLink>
+        <ButtonLink href="/contact" variant="secondary">Contact us</ButtonLink>
+      </div>
+    </Section>
+  </SiteShell>;
 }

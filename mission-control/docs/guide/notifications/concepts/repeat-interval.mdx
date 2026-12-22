@@ -42,5 +42,5 @@ After the 2-hour interval passes, if Deployment C also becomes unhealthy for the
 | Time   | Deployment | Status     | Action Taken                                       |
 |--------|------------|------------|----------------------------------------------------|
 | 10:00  | A          | Unhealthy  | Notification sent _(first in group)_                 |
-| 10:15  | B          | Unhealthy  | Supressed due to repeat interval _(grouped with A for 12h)_ |
+| 10:15  | B          | Unhealthy  | Suppressed due to repeat interval _(grouped with A for 12h)_ |
 | 12:10  | C          | Unhealthy  | Notification sent _(repeat interval expired)_ Includes A, B, and C in the message _(group is still active since groupByInterval is 12h)_ |

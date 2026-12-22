@@ -1,11 +1,11 @@
 ---
 title: GitLab
-description: Connect to GitLab for repository access, issue management, and pipeline automation
+description: Connect to GitLab for repository access and merge requests
 sidebar_custom_props:
   icon: gitlab
 ---
 
-GitLab connections enable integration with GitLab repositories and APIs for GitOps workflows, issue management, and merge request automation.
+GitLab connections enable integration with GitLab repositories for GitOps workflows and merge request automation.
 
 ## Used By
 
@@ -13,9 +13,11 @@ GitLab connections enable integration with GitLab repositories and APIs for GitO
 - [Playbook Actions](/docs/guide/playbooks/actions) - Execute GitLab-related automation
 
 <Fields rows={[
-  {field: "url", description: "GitLab API URL (defaults to https://gitlab.com)", scheme: "string"},
-  {field: "personalAccessToken", description: "GitLab personal access token for authentication", scheme: "EnvVar", required: true}
-]} />
+  {field: "personalAccessToken", scheme: "EnvVar", required: true, description: "GitLab personal access token"},
+  {field: "url", scheme: "string", description: "Git repository URL, for features that load files from the connection"},
+]}/>
+
+For a self-hosted GitLab server, the GitOps action takes the server address from the repository URL that you set on the action.
 
 ## Examples
 
@@ -29,27 +31,6 @@ metadata:
   name: gitlab
 spec:
   gitlab:
-    personalAccessToken:
-      valueFrom:
-        secretKeyRef:
-          name: gitlab-credentials
-          key: token
-```
-
-</div>
-</details>
-
-<details summary="Self-Hosted GitLab">
-<div>
-
-```yaml title="gitlab-self-hosted.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Connection
-metadata:
-  name: gitlab-self-hosted
-spec:
-  gitlab:
-    url: https://gitlab.mycompany.com
     personalAccessToken:
       valueFrom:
         secretKeyRef:

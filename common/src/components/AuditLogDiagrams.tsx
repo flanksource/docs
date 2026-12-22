@@ -1,10 +1,11 @@
 import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
+import ResponsiveFrame, { DownArrow, Stack } from './diagrams/ResponsiveFrame';
 import {
   AzureAd,
   AzureLogAnalytics,
-  MissionControlWhite,
+  MissionControl,
   Http,
   AzureServiceBus,
 } from '@flanksource/icons/mi';
@@ -53,7 +54,7 @@ function MissionControlPill({ id }: { id: string }) {
   return (
     <div id={id} className="flex flex-col items-center gap-2 px-4 py-3 rounded-xl border-2 shadow-lg"
       style={{ borderColor: COLORS.accent, backgroundColor: COLORS.background }}>
-      <MissionControlWhite className="w-8 h-8" style={{ color: COLORS.primary }} />
+      <MissionControl className="w-8 h-8" />
       <span className="text-xs font-bold" style={{ color: COLORS.muted }}>Mission Control</span>
     </div>
   );
@@ -103,9 +104,19 @@ function ArrowLabel({ text }: { text: string }) {
 
 // --- HTTP Scraper Diagram (left-to-right) ---
 
-function HttpDiagramInner({ className }: { className?: string }) {
+function HttpDiagramInner({ className, stacked }: { className?: string; stacked: boolean }) {
   const prefix = useId();
   const id = (name: string) => `${prefix}-${name}`;
+
+  if (stacked) return (
+    <Stack>
+      <EntraSourceBox id={id('entra')} />
+      <DiagramNode id={id('scraper')} icon={Http} label="HTTP Scraper" />
+      <MissionControlPill id={id('mc')} />
+      <DownArrow start={id('entra')} end={id('scraper')} {...primaryArrowProps} labels={{ middle: <ArrowLabel text="MS Graph" /> }} />
+      <DownArrow start={id('scraper')} end={id('mc')} {...primaryArrowProps} />
+    </Stack>
+  );
 
   return (
     <div className={`${className || ''} relative flex items-center justify-center gap-16 py-6`}>
@@ -130,16 +141,28 @@ function HttpDiagramInner({ className }: { className?: string }) {
 export function HttpScraperDiagram({ className }: { className?: string }) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <HttpDiagramInner className={className} />}
+      {() => <ResponsiveFrame label="Sign-in logs through the HTTP scraper">{stacked => <HttpDiagramInner className={className} stacked={stacked} />}</ResponsiveFrame>}
     </BrowserOnly>
   );
 }
 
 // --- Logs Scraper Diagram (left-to-right) ---
 
-function LogsDiagramInner({ className }: { className?: string }) {
+function LogsDiagramInner({ className, stacked }: { className?: string; stacked: boolean }) {
   const prefix = useId();
   const id = (name: string) => `${prefix}-${name}`;
+
+  if (stacked) return (
+    <Stack>
+      <EntraSourceBox id={id('entra')} />
+      <DiagramNode id={id('backend')} icon={AzureLogAnalytics} label="Log Analytics" />
+      <DiagramNode id={id('scraper')} icon={HiShieldCheck} label="Logs Scraper" />
+      <MissionControlPill id={id('mc')} />
+      <DownArrow start={id('entra')} end={id('backend')} {...primaryArrowProps} labels={{ middle: <ArrowLabel text="Export" /> }} />
+      <DownArrow start={id('backend')} end={id('scraper')} {...primaryArrowProps} />
+      <DownArrow start={id('scraper')} end={id('mc')} {...primaryArrowProps} />
+    </Stack>
+  );
 
   return (
     <div className={`${className || ''} relative flex items-center justify-center gap-16 py-6`}>
@@ -169,16 +192,28 @@ function LogsDiagramInner({ className }: { className?: string }) {
 export function LogsScraperDiagram({ className }: { className?: string }) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <LogsDiagramInner className={className} />}
+      {() => <ResponsiveFrame label="Sign-in logs through the logs scraper">{stacked => <LogsDiagramInner className={className} stacked={stacked} />}</ResponsiveFrame>}
     </BrowserOnly>
   );
 }
 
 // --- Event Hub Streaming Diagram (left-to-right) ---
 
-function EventHubDiagramInner({ className }: { className?: string }) {
+function EventHubDiagramInner({ className, stacked }: { className?: string; stacked: boolean }) {
   const prefix = useId();
   const id = (name: string) => `${prefix}-${name}`;
+
+  if (stacked) return (
+    <Stack>
+      <EntraSourceBox id={id('entra')} />
+      <DiagramNode id={id('hub')} icon={AzureServiceBus} label="Event Hub" />
+      <DiagramNode id={id('consumer')} icon={HiShieldCheck} label="Bridge Consumer" />
+      <MissionControlPill id={id('mc')} />
+      <DownArrow start={id('entra')} end={id('hub')} {...primaryArrowProps} />
+      <DownArrow start={id('hub')} end={id('consumer')} {...primaryArrowProps} labels={{ middle: <ArrowLabel text="Stream" /> }} />
+      <DownArrow start={id('consumer')} end={id('mc')} {...primaryArrowProps} />
+    </Stack>
+  );
 
   return (
     <div className={`${className || ''} relative flex items-center justify-center gap-16 py-6`}>
@@ -208,7 +243,7 @@ function EventHubDiagramInner({ className }: { className?: string }) {
 export function EventHubDiagram({ className }: { className?: string }) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <EventHubDiagramInner className={className} />}
+      {() => <ResponsiveFrame label="Sign-in logs through Event Hub">{stacked => <EventHubDiagramInner className={className} stacked={stacked} />}</ResponsiveFrame>}
     </BrowserOnly>
   );
 }

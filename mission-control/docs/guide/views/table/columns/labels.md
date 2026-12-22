@@ -1,5 +1,6 @@
 ---
 title: Labels
+description: Reference for the labels column type, which shows key and value labels and supports include and exclude filters.
 sidebar_custom_props:
   icon: mdi:label
 ---

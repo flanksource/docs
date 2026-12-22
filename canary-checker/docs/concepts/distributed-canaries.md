@@ -1,5 +1,6 @@
 ---
 title: Distributed Canaries
+description: Define a health check once and run it on many agents to monitor services from different locations, clusters and network segments.
 sidebar_custom_props:
   icon: network
 sidebar_position: 6
@@ -82,7 +83,7 @@ spec:
     - name: payment-gateway
       url: https://api.payment-provider.com/health
       responseCodes: [200]
-      maxResponseTime: 500
+      thresholdMillis: 500
   agentSelector:
     - 'eu-*' # All EU agents
     - 'us-*' # All US agents

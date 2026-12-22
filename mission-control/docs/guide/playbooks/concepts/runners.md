@@ -1,48 +1,19 @@
 ---
 title: Runners
+description: Choose whether playbook actions run on the main instance or on an agent.
 sidebar_custom_props:
   icon: arcticons:bluelineconsole
 ---
 
-Playbook runners offer the flexibility to designate where actions are executed. By default, actions run on the main instance, but a set of agents can also be provided and one of them will be chosen at random.
+Playbook runners offer the flexibility to designate where actions are executed. By default, actions run on the main instance, but you can also provide a list of agents. The first agent in the list that exists runs the action. Use `local` for the main instance.
 This enables a playbook action to access environment specific information such as kubernetes secrets, connection details, environment variables, without having to share those to the main instance.
 
 Runners can be set at the playbook or action level.
 
 ## Runs On
 
-```yaml title='delete-namespace.yaml'
-apiVersion: mission-control.flanksource.com/v1
-kind: Playbook
-metadata:
-  name: delete-namespace
-spec:
-  runsOn:
-    - local # Main instance
-    - aws # agent 1
-    - azure # agent 2
-  description: Deletes namespace from all the agents and the host
-  configs:
-    - type: Kubernetes::Namespace
-  actions:
-    - name: Delete the namespace on the host
-      exec:
-        script: kubectl delete namespace {{.config.name}}
-    - name: Delete the namespace on the AWS agent
-      runsOn:
-        - 'aws'
-      exec:
-        script: kubectl delete namespace {{.config.name}}
-    - name: Delete the namespace on the Azure agent
-      runsOn:
-        - 'azure'
-      exec:
-        script: kubectl delete namespace {{.config.name}}
-    - name: Send notification
-      if: 'success()'
-      notification:
-        connection: connection://slack/flanksource
-        title: Namespace {{.config.name}} deleted successfully
+```yaml title="delete-namespace.yaml" file=<rootDir>/modules/mission-control/fixtures/playbooks/runner.yaml
+
 ```
 
 ### Running playbooks on the agent that created a config item
@@ -54,10 +25,14 @@ metadata:
   name: delete-namespace
 spec:
   configs:
-    types:
-      - Kubernetes::Pod
+    - types:
+        - Kubernetes::Pod
   runsOn:
-    - '{{- if .agent }}{{.agent.id}}{{ else }}local{{ end }}'
+    - '{{- if .agent.name }}{{.agent.id}}{{ else }}local{{ end }}'
+  actions:
+    - name: Delete the pod
+      exec:
+        script: kubectl delete pod {{.config.name}} -n {{.config.tags.namespace}}
 ```
 
 ## Templates On
@@ -72,11 +47,6 @@ kind: Playbook
 metadata:
   name: heartbeat
 spec:
-  parameters:
-    - name: check_id
-      type: config
-      properties:
-        filter: heartbeat
   description: Call a heartbeat endpoint
   actions:
     - name: send heartbeat from the agent
@@ -92,5 +62,5 @@ spec:
                 name: canary-checker-heartbeat
                 key: token
         script: |
-          curl -H "Authorization: $HEARTBEAT_TOKEN"  https://httpbin.demo.aws.flanksource.com/bearer
+          curl -H "Authorization: $HEARTBEAT_TOKEN"  https://httpbin.flanksource.com/bearer
 ```

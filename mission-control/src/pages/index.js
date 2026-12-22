@@ -1,18 +1,12 @@
-import Layout from '@theme/Layout';
 import React from 'react';
+import SiteShell from '@site/../common/src/components/flanksource/marketing/SiteShell';
+import { companyData } from '@site/../common/src/components/flanksource/structuredData.mjs';
+import SiteHome from '@site/../common/src/components/flanksource/marketing/Home';
 
-import Home from '../components/flanksource/Home';
-
-function HomePage() {
-  return (
-    <Layout
-      noHeader
-      title="Kubernetes Native Health Check Platform"
-      description="Kubernetes Native Health Check Platform"
-    >
-      <Home />
-    </Layout>
-  );
+export default function HomePage() {
+  return <SiteShell title="Flanksource Software Factory" structuredData={companyData()}
+    description="Flanksource Software Factory helps teams and AI agents build, test, release and operate enterprise software. Explore the fully integrated OIPA implementation."
+    canonical="https://flanksource.com/">
+    <SiteHome />
+  </SiteShell>;
 }
-
-export default HomePage;

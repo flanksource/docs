@@ -21,8 +21,8 @@ If you already forward your Entra ID logs to a log backend (via Azure Monitor Di
     <li>You want to query logs alongside non-Entra data in the same backend</li>
   </ComparisonBox.Pros>
   <ComparisonBox.Cons>
-    <li>No existing log backend — use <a href="./http-scraper">HTTP Scraper</a> instead</li>
-    <li>You need real-time latency — use <a href="./event-hub">Event Hub</a></li>
+    <li>No existing log backend — use <a href="/docs/integrations/azure-ad/audit-logs/http-scraper">HTTP Scraper</a> instead</li>
+    <li>You need real-time latency — use <a href="/docs/integrations/azure-ad/audit-logs/event-hub">Event Hub</a></li>
     <li>You want to avoid maintaining an export pipeline (Diagnostic Settings + consumer)</li>
   </ComparisonBox.Cons>
 </ComparisonBox>
@@ -51,11 +51,12 @@ metadata:
   namespace: mc
 spec:
   schedule: "@every 15m"
+  full: true
   logs:
     - name: entra-signins
       type: OpenSearch
-      opensearch:
-        url: https://opensearch.example.com
+      openSearch:
+        address: https://opensearch.example.com
         index: entra-signins-*
         username:
           valueFrom:
@@ -81,17 +82,19 @@ spec:
           }
       transform:
         expr: |
-          dyn(config).map(e, {
-            'config_type': 'Azure::SignIn',
-            'id': e.id,
-            'name': e.userPrincipalName + ' -> ' + e.appDisplayName,
-            'config_access': [{
-              'user': [e.userPrincipalName, e.userId],
-              'config_name': e.appDisplayName,
-              'config_type': 'Azure::EnterpriseApplication',
-              'status': e.status.errorCode == 0 ? 'success' : 'failure',
-              'ip': e.?ipAddress.orValue(''),
-              'created_at': e.createdDateTime
+          dyn(config.logs).map(e, {
+            'access_logs': [{
+              'user': [e.labels.userPrincipalName, e.labels.userId],
+              'external_config_id': {
+                'config_type': 'Azure::AppRegistration',
+                'external_id': e.labels.appId,
+                'scraper_id': 'all'
+              },
+              'created_at': e.labels.createdDateTime,
+              'properties': {
+                'ip': e.labels.ipAddress,
+                'status': e.labels['status.errorCode'] == '0' ? 'success' : 'failure'
+              }
             }]
           }).toJSON()
 ```

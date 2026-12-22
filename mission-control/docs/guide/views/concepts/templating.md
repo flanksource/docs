@@ -1,8 +1,11 @@
 ---
 title: Variables
+description: Add variables to a view so that people can choose which data its queries fetch.
 sidebar_custom_props:
   icon: mdi:variable
 ---
+
+import ViewsVariablesDiagram from '@site/../common/src/components/ViewsVariablesDiagram'
 
 Variables make views interactive by allowing users to dynamically control which data is fetched. Variables are defined in the `templating` section and their values are substituted into queries using the `$(var.<key>)` syntax.
 
@@ -20,39 +23,7 @@ Variables in Mission Control allow you to:
 
 Mission Control has two ways to filter view data. Both are server-side, but they operate at different stages:
 
-```
-┌─────────────────────────────────────┐
-│  Sources                            │
-│  (configs, prometheus, checks, etc) │
-└──────────────────┬──────────────────┘
-                   │
-                   ▼
-        ┌──────────────────┐
-        │  Execute Queries │ ◀── Variables filter here
-        └────────┬─────────┘     (only matching data is fetched)
-                 │
-                 ▼
-      ┌────────────────────┐
-      │  In-memory SQLite  │
-      │  (joins/merge)     │
-      └──────────┬─────────┘
-                 │
-                 ▼
-┌─────────────────────────────────────┐
-│  PostgreSQL Table                   │
-│  (view_<namespace>_<name>)          │
-└──────────────────┬──────────────────┘
-                   │
-                   ▼
-          ┌────────────────┐
-          │ PostgREST API  │ ◀── Column Filters add WHERE clauses here
-          └───────┬────────┘
-                  │
-                  ▼
-            ┌──────────┐
-            │    UI    │
-            └──────────┘
-```
+<ViewsVariablesDiagram className="mx-auto" />
 
 |                            | Variables                                                  | Column Filters                                           |
 | -------------------------- | ---------------------------------------------------------- | -------------------------------------------------------- |
@@ -236,24 +207,9 @@ queries:
         up{cluster="$(var.cluster)",namespace="$(var.namespace)"}
 ```
 
-### In Custom Merge Queries
-
-```yaml
-merge: |
-  SELECT * FROM configs
-  WHERE cluster = '$(var.cluster)'
-  AND namespace = '$(var.namespace)'
-```
-
-## Using Variables in Mappings
-
-Variables can also be used in column mapping expressions:
-
-```yaml
-mapping:
-  cluster_display: "'$(var.cluster)'"
-  pod_name: 'row.name'
-```
+:::note
+Mission Control substitutes variables only in `queries` and in the config selectors of dependent variables. `merge` and `mapping` can't read them.
+:::
 
 ## Variable Dependency Resolution
 
@@ -403,7 +359,7 @@ spec:
       type: string
       primaryKey: true
     - name: value
-      type: gauge
+      type: decimal
 
   queries:
     pods:
@@ -412,12 +368,12 @@ spec:
         tagSelector: 'cluster=$(var.cluster)'
 
     metrics:
+      columns:
+        pod: string
+        value: decimal
       prometheus:
         query: |
           $(var.metric_type)_usage{cluster="$(var.cluster)"}
-        columns:
-          pod: string
-          value: decimal
 
   merge: |
     SELECT p.name as pod, m.value as value
@@ -481,16 +437,13 @@ Variables use simple `$(var.key)` syntax for substitution:
 
 ```yaml
 # In tagSelector
-tagSelector: "cluster=$(var.cluster),env=$(var.env)"
+tagSelector: 'cluster=$(var.cluster),env=$(var.env)'
 
 # In search fields
-search: "$(var.pod_search)"
+search: '$(var.pod_search)'
 
 # In PromQL queries
 query: 'up{cluster="$(var.cluster)"}'
-
-# In merge/custom SQL
-WHERE cluster = '$(var.cluster)'
 ```
 
 Note: String substitution happens before query execution, so values are injected as-is. For dynamic SQL, consider using parameterized queries if dealing with user input.

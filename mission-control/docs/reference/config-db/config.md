@@ -1,7 +1,7 @@
 ---
 title: Config
 sidebar_position: 4
-description: Fields available during lookup and transformation
+description: Fields of a config item that you can use in lookups and transformations.
 ---
 
 | Field             | Description                                                                                              | Scheme              |                                                             |

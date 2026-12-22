@@ -1,5 +1,6 @@
 ---
 title: Logs
+description: Fetch logs from several backends in a playbook, for debugging or to pass to later actions such as AI analysis.
 sidebar_custom_props:
   icon: logs
 
@@ -11,6 +12,10 @@ import Templating from "@site/docs/reference/playbooks/context.mdx"
 # <Icon name="logs"/> Logs Action
 
 The Logs action fetches and queries logs from various backends. Use it to retrieve logs for debugging, analysis, or to pass to downstream actions like AI analysis.
+
+:::info Prerequisites
+The logs action requires an [artifact store](/docs/installation/artifacts). Mission Control saves the retrieved logs as an artifact.
+:::
 
 ```yaml title="kubernetes-logs.yaml" file=<rootDir>/modules/mission-control/fixtures/playbooks/logs/k8s.yaml
 
@@ -38,7 +43,7 @@ Every backend accepts the following fields to filter, parse and deduplicate logs
 <Fields rows={[
   {field: "dedupe.window", description: "Time window for deduplication (e.g., `5m`, `1h`). Logs with identical dedupe fields within this window are merged", scheme: "duration"},
   {field: "dedupe.fields", description: "Fields to use for identifying duplicate log entries (e.g., `['message', 'level']`). Two logs that have an empty value for a field are still deduped", scheme: "[]string"},
-  {field: "match", description: "CEL expressions to filter logs after retrieval. A log is kept if any of the expressions match", scheme: "[[]MatchExpression](/docs/reference/types#match-expression)"},
+  {field: "match", description: "CEL expressions to filter logs after retrieval. A log is kept if any of the expressions match", scheme: "[[]MatchExpression](/docs/reference/types#match-pattern)"},
   {field: "parse", description: "Log format to parse the message with", scheme: "`logfmt` | `klogfmt` | `json` | `syslog` | `autodetect`"},
   {field: "mapping.id", description: "Source field names for the unique log identifier", scheme: "[]string"},
   {field: "mapping.message", description: "Source field names for the log message content", scheme: "[]string"},
@@ -93,12 +98,13 @@ Fetch logs directly from Kubernetes pods using the Kubernetes API. Logs are fetc
 <Fields rows={[
   {field: "connection", description: "Kubernetes connection for cluster access", scheme: "[KubernetesConnection](/docs/reference/connections/kubernetes)"},
   {field: "kubeconfig", description: "Kubeconfig content or path", scheme: "[EnvVar](/docs/reference/env-var)"},
-  {field: "kind", description: "Kind of the resource to fetch logs for e.g. `Pod`, `Deployment`, `StatefulSet`, `DaemonSet`", scheme: "string", templatable: true},
-  {field: "apiVersion", description: "API version of the resource", scheme: "string", templatable: true},
-  {field: "namespace", description: "Namespace of the resource", scheme: "string", templatable: true},
-  {field: "name", description: "Name of the resource", scheme: "string", templatable: true},
+  {field: "eks", description: "Connect to an EKS cluster. Also accepts `gke` and `cnrm`", scheme: "[KubernetesConnection](/docs/reference/connections/kubernetes)"},
+  {field: "kind", description: "Kind of the resource to fetch logs for e.g. `Pod`, `Deployment`, `StatefulSet`, `DaemonSet`", scheme: "string", required: true, templatable: true},
+  {field: "apiVersion", description: "API version of the resource", scheme: "string", required: true, templatable: true},
+  {field: "namespace", description: "Namespace of the resource", scheme: "string", required: true, templatable: true},
+  {field: "name", description: "Name of the resource", scheme: "string", required: true, templatable: true},
   {field: "pods", description: "Include pods matching any of these selectors. Applies when fetching logs at a higher resource level, such as a deployment spanning multiple pods", scheme: "[[]ResourceSelector](/docs/reference/resource-selector)"},
-  {field: "containers", description: "Fetch logs from only these containers", scheme: "[[]MatchExpression](/docs/reference/types#match-expression)"}
+  {field: "containers", description: "Fetch logs from only these containers", scheme: "[[]MatchExpression](/docs/reference/types#match-pattern)"}
 ]}/>
 
 <details summary="Example">
@@ -195,9 +201,10 @@ actions:
   - name: analyze
     if: 'size(getAction("fetch-logs").result.logs) > 0'
     ai:
+      systemPrompt: You are a site reliability engineer who diagnoses problems from logs.
       prompt: |
         Analyze these log entries:
-        {{.actions.fetch-logs.result.logs | toJSON}}
+        {{ (getAction "fetch-logs").result.logs | toJSON }}
 ```
 
 ## Templating

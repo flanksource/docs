@@ -42,7 +42,7 @@ spec:
         sum(rate(http_requests_total{status=~"5.."}[5m]))
         / sum(rate(http_requests_total[5m])) * 100
       test:
-        expr: results[0] < 1  # Less than 1% error rate
+        expr: results[0].value < 1.0  # Less than 1% error rate
 ```
 
 <details summary="Query with Labels">
@@ -59,7 +59,7 @@ spec:
       url: http://prometheus:9090
       query: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100
       test:
-        expr: results[0] > 20  # At least 20% memory available
+        expr: results[0].value > 20.0  # At least 20% memory available
 ```
 </details>
 
@@ -73,20 +73,21 @@ Enable Prometheus scraping via ServiceMonitor:
 
 ```bash
 helm install mission-control flanksource/mission-control \
-  --set serviceMonitor=true
+  --set global.serviceMonitor.enabled=true \
+  --set canary-checker.serviceMonitor=true
 ```
 
 ### Health Check Metrics
 
 | Metric | Type | Description |
 |--------|------|-------------|
-| `canary_check` | Gauge | Pass (1) or fail (0) for each check |
+| `canary_check` | Gauge | Success (0) or failure (1) for each check |
 | `canary_check_success_count` | Counter | Total successful check executions |
 | `canary_check_failed_count` | Counter | Total failed check executions |
 | `canary_check_info` | Gauge | Check metadata (name, namespace, type) |
-| `canary_check_duration` | Histogram | Check execution duration in seconds |
+| `canary_check_duration` | Histogram | Check execution duration in milliseconds |
 
-Labels: `canary_name`, `key`, `name`, `namespace`, `owner`, `severity`, `type`
+Labels: `canary_name`, `canary_namespace`, `key`, `name`, `type`. All of these metrics except `canary_check` also have `endpoint`, `owner`, and `severity`.
 
 ### Notification Metrics
 
@@ -107,7 +108,6 @@ Labels: `canary_name`, `key`, `name`, `namespace`, `owner`, `severity`, `type`
 | `temp_cache_hit` | Counter | Cache lookups found |
 | `temp_cache_miss` | Counter | Cache lookups requiring DB query |
 | `kubernetes_informer_events` | Counter | Kubernetes watch events received |
-| `incremental_scrape_event` | Histogram | Incremental scrape duration |
 
 Labels: `scraper_id`, `kind`, `config_type`
 

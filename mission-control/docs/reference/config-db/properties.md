@@ -1,6 +1,6 @@
 ---
 title: Property
-description: Property fields for config items
+description: Fields of a config item property, including name, text, value and type.
 sidebar_position: 6
 ---
 

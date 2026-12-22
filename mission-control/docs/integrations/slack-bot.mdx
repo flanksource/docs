@@ -1,5 +1,6 @@
 ---
 title: Slack Bot
+description: Set up the Mission Control Slack bot, which answers direct messages and mentions without a public webhook.
 sidebar_custom_props:
   icon: slack
 ---
@@ -23,7 +24,7 @@ Mission Control Assistant is a Slack bot that responds to direct messages and @m
 2. Choose **From scratch**, name the app, and select the workspace.
 3. Select **Create App**.
 
-![](./api.slack.com_apps.png)
+![Slack dialog to name the app and choose a workspace](./api.slack.com_apps.png)
 
 ### Enable Socket Mode
 
@@ -31,7 +32,7 @@ Open **Settings** → **Socket Mode** and turn on **Enable Socket Mode**.
 
 You'll be prompted to generate an app-level token with access to the `connections:write` scope.
 
-![](./app-level-token.png)
+![Slack dialog to generate an app-level token with the connections:write scope](./app-level-token.png)
 
 Store the token value as `SLACK_APP_TOKEN` env var.
 
@@ -85,7 +86,7 @@ Use the Setup MCP flow to get both values.
 2. Select **Create new token**.
 3. In the token details dialog, select **Slack Bot** and copy `MCP_URL` and `MCP_BEARER_TOKEN`.
 
-![](./token-mcp-slack.png)
+![Token created dialog with the Slack Bot tab showing MCP_URL and MCP_BEARER_TOKEN](./token-mcp-slack.png)
 
 ## Deployment
 

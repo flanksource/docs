@@ -47,8 +47,7 @@ The recommended way of installing an agent is generating the Helm/Flux install s
     mode="helm"
     schema={Schema}
     values={{
-      "clusterName": "<Unique name for this agent>",
-      "upstream.agent": "YOUR_LOCAL_NAME",
+      "upstream.agentName": "YOUR_LOCAL_NAME",
       "upstream.username": "token",
       "upstream.password": "",
       "upstream.host": ""
@@ -62,8 +61,7 @@ The recommended way of installing an agent is generating the Helm/Flux install s
     mode="flux"
     schema={Schema}
     values={{
-      "clusterName": "<Unique name for this agent>",
-      "upstream.agent": "YOUR_LOCAL_NAME",
+      "upstream.agentName": "YOUR_LOCAL_NAME",
       "upstream.username": "token",
       "upstream.password": "",
       "upstream.host": ""

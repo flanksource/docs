@@ -1,5 +1,6 @@
 ---
 title: Hardening
+description: Restrict the permissions of the Canary Checker service account with Helm values.
 sidebar_position: 100
 slug: security/hardening
 ---
@@ -7,30 +8,31 @@ slug: security/hardening
 ## Service Account RBAC
 
 Canary Checker, by default, uses a highly permissive service account.
-You can configure the permissions on that service account via the helm values.
+You can configure the permissions on that service account via the Helm values. In the Mission Control chart, Canary Checker's values go under `canary-checker`.
 
 ```yaml title="values.yaml"
-....
-rbac:
-  # Whether to create cluster-wide or namespaced roles
-  cluster_role: false
+canary-checker:
+  serviceAccount:
+    rbac:
+      # Whether to create cluster-wide or namespaced roles
+      clusterRole: false
 
-  # for secret management with valueFrom
-  tokenRequest: true
-  secrets: true
-  configmaps: true
+      # for secret management with valueFrom
+      tokenRequest: true
+      secrets: true
+      configmaps: true
 
-  # for use with kubernetes resource lookups
-  readAll: true
+      # for use with kubernetes resource lookups
+      readAll: true
 
-  # for pod and junit canaries
-  podsCreateAndDelete: true
+      # for junit canaries
+      podsCreateAndDelete: true
+      exec: true
 
-  # for pod canary
-  ingressCreateAndDelete: true
+      ingressCreateAndDelete: false
 
-  # for kubernetes resource check & namespace check
-  namespaceCreateAndDelete: true
+      # for kubernetes resource checks
+      namespaceCreateAndDelete: true
 ```
 
 The first thing to decide on is whether to grant cluster role access or namespace access

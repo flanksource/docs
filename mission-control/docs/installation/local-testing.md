@@ -149,7 +149,7 @@ helm install mission-control  \
  -f values.yaml
 ```
 
-See [values.yaml](/docs/installation/helm#self-hosted) for more options.
+See the [Helm chart reference](/docs/reference/helm/mission-control) for more options.
 
 </Step>
 
@@ -183,7 +183,7 @@ metadata:
 spec:
   interval: 30
   http:
-    - url: https://httpstat.us/200
+    - url: https://httpbin.flanksource.com/status/200
       name: 'httpstat healthy'
 ```
 

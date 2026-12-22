@@ -19,12 +19,12 @@ db:
   storageClass: # optional storage class for PVC volume
   storage: 20Gi
   shmVolume: 256Mi # size of shm memory file to be mounted
-  resources: # resources to assign to the postgres /docs/guide/canary-checker/reference/database pod
+  resources: # resources to assign to the postgres database pod
     requests:
       memory: 4Gi
 ```
 
-The /docs/guide/canary-checker/reference/database password can then be retrieved using
+The database password can then be retrieved using
 
 ```shell
 kubectl get secret incident-commander-postgres -o json | jq -r '.data.POSTGRES_PASSWORD' | base64 -d
@@ -32,16 +32,14 @@ kubectl get secret incident-commander-postgres -o json | jq -r '.data.POSTGRES_P
 
 :::info Connecting
 
-If you ever need to connect to the /docs/guide/canary-checker/reference/database, you can do so by forwarding the port:
+If you ever need to connect to the database, you can do so by forwarding the port:
 
 ```shell
 kubectl port-forward svc/postgres 5432:5432
-psql -U postgres localhost -p 5432 mission_control
+psql -h localhost -p 5432 -U postgres mission_control
 ```
 
 :::
-
-### Updating postgres.conf settings
 
 ## Using an External Database
 
@@ -58,21 +56,26 @@ Database ownership provides the privileges needed to install trusted extensions 
 
 If the database already contains Mission Control objects, ensure that the Mission Control role owns them before running migrations.
 
-Create a secret with the following key:
+Create the secret before you install the chart. Mission Control reads `DB_URL`, and Kratos, which handles login, reads the other keys. If they are missing, the chart generates a password and points Kratos at an in-cluster database that doesn't exist.
 
-- `DB_URL`
+```bash
+kubectl create secret generic incident-commander-postgres \
+  --namespace mission-control \
+  --from-literal=DB_URL='postgres://USER:PASSWORD@HOST:5432/mission_control?sslmode=require' \
+  --from-literal=POSTGRES_HOST=HOST \
+  --from-literal=POSTGRES_PORT=5432 \
+  --from-literal=POSTGRES_USER=USER \
+  --from-literal=POSTGRES_PASSWORD=PASSWORD \
+  --from-literal=DATABASE=mission_control \
+  --from-literal=SSLMODE=require
+```
 
-The following keys are required for kratos:
-
-- `DB_HOST`
-- `DB_NAME`
-- `DB_USERNAME`
-- `DB_PASSWORD`
+URL-encode any special characters in the password when you use it in `DB_URL`.
 
 ```yaml title="values.yaml"
 db:
   create: false
-  secretKeyRef: # auto-generated if it doesn't exist
-    name: mission-control-postgres
+  secretKeyRef:
+    name: incident-commander-postgres
     key: DB_URL
 ```

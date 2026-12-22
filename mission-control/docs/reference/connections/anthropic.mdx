@@ -11,7 +11,11 @@ Anthropic connections enable integration with Anthropic's Claude API for AI-powe
 
 - [AI Action](/docs/guide/playbooks/actions/ai) - Use AI for complex reasoning, code analysis, and technical explanations
 
-<Fields connection="anthropic"/>
+<Fields rows={[
+  {field: "apiKey", scheme: "EnvVar", required: true, description: "Anthropic API key"},
+  {field: "model", scheme: "string", description: "Model to use"},
+  {field: "url", scheme: "EnvVar", description: "Custom API endpoint"},
+]}/>
 
 ## Example
 

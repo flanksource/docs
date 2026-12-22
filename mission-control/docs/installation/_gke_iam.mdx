@@ -1,5 +1,21 @@
 import Domain from '@site/docs/partials/_domain.mdx'
 
+export const serviceAccountValues = `serviceAccount:
+  annotations:
+    iam.gke.io/gcp-service-account: $IAM_SA_NAME@$PROJECT_ID.iam.gserviceaccount.com
+
+canary-checker:
+  serviceAccount:
+    annotations:
+      iam.gke.io/gcp-service-account: $IAM_SA_NAME@$PROJECT_ID.iam.gserviceaccount.com
+
+config-db:
+  serviceAccount:
+    annotations:
+      iam.gke.io/gcp-service-account: $IAM_SA_NAME@$PROJECT_ID.iam.gserviceaccount.com`
+
+{/* Defined here because MDX strips the indentation from text inside a list, which breaks the YAML. */}
+
 ## Choosing an IAM Role
 
 Depending on use case, Mission Control can be associated with the following GCP IAM roles:
@@ -52,7 +68,7 @@ Depending on use case, Mission Control can be associated with the following GCP 
             export ROLE_NAME=roles/viewer
 
             for KSA_NAME in "mission-control-sa" "canary-checker-sa" "config-db-sa"; do
-                gcloud projects add-iam-policy-binding projects/$PROJECT_ID \
+                gcloud projects add-iam-policy-binding $PROJECT_ID \
                     --role=$ROLE_NAME \
                     --member=principal://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/$PROJECT_ID.svc.id.goog/subject/ns/$NAMESPACE/sa/$KSA_NAME \
                     --condition=None
@@ -107,41 +123,30 @@ You can also refer the official docs: https://cloud.google.com/kubernetes-engine
 3. Bind GCP Service Account to IAM Role
 
     ```bash
+    export ROLE_NAME=roles/viewer
+
     gcloud projects add-iam-policy-binding $PROJECT_ID \
-    --member "serviceAccount:$IAM_SA_NAME@PROJECT_ID.iam.gserviceaccount.com" \
+    --member "serviceAccount:$IAM_SA_NAME@$PROJECT_ID.iam.gserviceaccount.com" \
     --role "$ROLE_NAME"
     ```
 4. Create an IAM allow policy that gives the Kubernetes service account access to impersonate the IAM service account:
 
-   The `$KSA_NAME` refers to the Kubernetes service account name. In our case, we need to bind to 3 service accounts: `mission-control`, `canary-checker` and `config-db`
+   The `$KSA_NAME` refers to the Kubernetes service account name. In our case, we need to bind to 3 service accounts: `mission-control-sa`, `canary-checker-sa` and `config-db-sa`
 
    ```bash
     for KSA_NAME in "mission-control-sa" "canary-checker-sa" "config-db-sa"; do
-        gcloud iam service-accounts add-iam-policy-binding IAM_SA_NAME@PROJECT_ID.iam.gserviceaccount.com \
+        gcloud iam service-accounts add-iam-policy-binding $IAM_SA_NAME@$PROJECT_ID.iam.gserviceaccount.com \
             --role roles/iam.workloadIdentityUser \
             --member "serviceAccount:$PROJECT_ID.svc.id.goog[$NAMESPACE/$KSA_NAME]"
     done
    ```
 
-5. Install Mission Control
-    <Helm chart={props.chart} values={props.values} valueFile={`
-    serviceAccount:
-      annotations:
-        iam.gke.io/gcp-service-account=IAM_SA_NAME@PROJECT_ID.iam.gserviceaccount.com
+5. <Domain/>
 
-    canary-checker:
-      serviceAccount:
-        annotations:
-          iam.gke.io/gcp-service-account=IAM_SA_NAME@PROJECT_ID.iam.gserviceaccount.com
+6. Install Mission Control. In the Flux version, replace `$IAM_SA_NAME` and `$PROJECT_ID` with your values.
 
-    config-db:
-      serviceAccount:
-        annotations:
-          iam.gke.io/gcp-service-account=IAM_SA_NAME@PROJECT_ID.iam.gserviceaccount.com
-    `}/>
+    <Helm chart={props.chart} values={props.values} valueFile={serviceAccountValues}/>
 
-
-6. <Domain/>
 </TabItem>
 </Tabs>
 
@@ -176,10 +181,12 @@ gcloud kms keys create mission-control-key \
 ### Bind GCP Service Account to IAM Role
 
 ```bash
-gcloud projects add-iam-policy-binding projects/$PROJECT_ID \
-    --role=roles/cloudkms.cryptoKeyEncrypterDecrypter \
-    --member=principal://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/$PROJECT_ID.svc.id.goog/subject/ns/$NAMESPACE/sa/$KSA_NAME \
-    --condition=None
+for KSA_NAME in "mission-control-sa" "canary-checker-sa" "config-db-sa"; do
+    gcloud projects add-iam-policy-binding $PROJECT_ID \
+        --role=roles/cloudkms.cryptoKeyEncrypterDecrypter \
+        --member=principal://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/$PROJECT_ID.svc.id.goog/subject/ns/$NAMESPACE/sa/$KSA_NAME \
+        --condition=None
+done
 ```
 
 ### Create a Mission Control connection

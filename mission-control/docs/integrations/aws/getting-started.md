@@ -1,5 +1,6 @@
 ---
 title: Getting Started
+description: Scrape AWS resources, CloudTrail changes and cost data into the Mission Control catalog.
 sidebar_position: 0
 sidebar_custom_props:
   icon: getting-started
@@ -58,7 +59,7 @@ values={{
 
 When you go to the catalog now, you can now see all the AWS Resources
 
-<Screenshot img="/img/aws-registry-catalog-scraper.png"/>
+<Screenshot img="/img/aws-registry-catalog-scraper.png" alt="Catalog listing AWS resource types with changes, analysis, and cost"/>
 
 ## Next Steps
 

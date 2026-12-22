@@ -1,5 +1,6 @@
 ---
 title: Change Tracking
+description: Record every configuration change as a diff, with events from sources such as AWS CloudTrail and Kubernetes, for investigations and compliance.
 sidebar_position: 6
 sidebar_custom_props:
   icon: octicon:diff-16
@@ -41,9 +42,9 @@ spec:
           - GetObject
       include:
         - EC2Instance
-        - RDSInstance
-        - IAMUser
-        - IAMRole
+        - RDS
+        - User
+        - Roles
         - SecurityGroup
 ```
 
@@ -53,7 +54,7 @@ Use `cloudtrail.exclude` to filter out high-volume read-only API calls that add 
 
 Mission Control captures Kubernetes events including pod lifecycle changes, resource mutations, and scheduling decisions. This provides a granular audit trail of cluster activity, vital for understanding operational changes and investigating incidents.
 
-Enable event tracking on the [Kubernetes scraper](/docs/guide/config-db/scrapers/kubernetes) using the `event` field. Use `exclusions.reasons` to filter out routine events:
+Enable event tracking on the [Kubernetes scraper](/docs/guide/config-db/scrapers/kubernetes) using the `event` field. Use `exclusions.reason` to filter out routine events:
 
 ```yaml title="k8s-change-tracking.yaml"
 apiVersion: configs.flanksource.com/v1
@@ -66,7 +67,7 @@ spec:
     - clusterName: production
       event:
         exclusions:
-          reasons:
+          reason:
             - SuccessfulCreate
             - Pulling
             - Pulled

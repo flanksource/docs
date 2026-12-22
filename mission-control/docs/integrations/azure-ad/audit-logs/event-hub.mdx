@@ -20,7 +20,7 @@ For real-time, high-volume ingestion, stream Entra logs via Azure Event Hub. Thi
     <li>Decouples Entra from Mission Control (Event Hub buffers events)</li>
   </ComparisonBox.Pros>
   <ComparisonBox.Cons>
-    <li>Minute-level latency is acceptable — use <a href="./http-scraper">HTTP Scraper</a> or <a href="./logs-scraper">Logs Scraper</a></li>
+    <li>Minute-level latency is acceptable — use <a href="/docs/integrations/azure-ad/audit-logs/http-scraper">HTTP Scraper</a> or <a href="/docs/integrations/azure-ad/audit-logs/logs-scraper">Logs Scraper</a></li>
     <li>You want to avoid managing Event Hub + bridge consumer infrastructure</li>
     <li>Additional Azure costs for throughput units are not justified</li>
   </ComparisonBox.Cons>

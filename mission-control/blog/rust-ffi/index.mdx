@@ -1,7 +1,7 @@
 ---
 title: "Overcoming Go's memory constraints with Rust FFI"
 tags: ["golang", "rust", "performance"]
-description: "An experiment with Golang and Rust FFI"
+description: How calling Rust from Go through FFI helped us get past Go memory limits in Mission Control.
 authors: [yash]
 hide_table_of_contents: false
 date: 2025-02-25T10:00
@@ -21,7 +21,7 @@ Finding the cause proved challenging. The application logs provided no clear ind
 
 These circumstances required deeper investigation. We leveraged Go's built-in profiling functionality to generate memory profiles, hoping to uncover clues about the issue.
 
-# Memory Profiling Investigation
+## Memory Profiling Investigation
 
 After running multiple profiles for several hours, the investigation did not yield conclusive results. The only certainty was that the crash occurred instantly, rather than resulting from a gradual memory leak.
 
@@ -48,7 +48,7 @@ Several approaches to mitigate this issue were considered:
 
 None of these options provided an optimal solution.
 
-# Experimenting with FFI
+## Experimenting with FFI
 
 Memory management limitations in Go created a performance bottleneck. Languages with manual memory management, like Rust, presented a potential solution.
 
@@ -100,7 +100,7 @@ The integration of the similar library into Go took minimal effort and compiled 
 
 However, the key success metric would be the memory usage benchmarks. If the combined Go and Rust implementation didn't provide significant memory improvements, the integration would not be worthwhile.
 
-# Moment of truth
+## Moment of truth
 
 After benchmarking both implementations using golang's standard benchmarking, the results were even better than expected.
 
@@ -111,9 +111,9 @@ After benchmarking both implementations using golang's standard benchmarking, th
 | Rust FFI | 349 MB        | 32619 | 2         |
 
 
-## Benchmarking Results and Production Implementation
+### Benchmarking Results and Production Implementation
 
-### Performance Improvements
+#### Performance Improvements
 
 The benchmarking results demonstrated significant improvements in memory efficiency when using Rust. The implementation showed:
 
@@ -121,7 +121,7 @@ The benchmarking results demonstrated significant improvements in memory efficie
 - 5-6% improvement in execution time
 - Dramatic reduction in allocations per operation (from 182 to 2)
 
-### From Experiment to Production
+#### From Experiment to Production
 
 What started as an experimental project quickly gained traction within the team. After sharing the initial results with colleagues, there was immediate interest in exploring this approach for our production codebase.
 
@@ -134,7 +134,7 @@ With support from our technical leadership, particularly Moshe Immerman, we cond
 
 The results exceeded expectations - the memory-related crashes ceased completely while maintaining correct diff generation and reducing overall memory consumption.
 
-### Production Implementation
+#### Production Implementation
 
 The transition from proof of concept to production was straightforward due to our container-based deployment strategy. The primary changes involved:
 

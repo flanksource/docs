@@ -34,7 +34,7 @@ spec:
 :::warning Handling Scrape Lag
 
 `waitFor` re-evaluates the health based on the current state in config-db. 
-However, in some circumstances, there may be a delay between when a change occurs and when it's refelected in config-db,
+However, in some circumstances, there may be a delay between when a change occurs and when it's reflected in config-db,
 potentially resulting in false positives.
 
 `waitForEvalPeriod` forces an incremental scrape of the resource before sending a notification.
@@ -49,6 +49,8 @@ spec:
   events:
     - config.unhealthy
   waitFor: 5m
-  //highlight-next-line
+  # highlight-next-line
   waitForEvalPeriod: 30s
+  to:
+    email: alerts@acme.com
 ```

@@ -10,6 +10,10 @@ vale: ## Download vale locally if necessary
 lint: ## Run all linting (vale + markdownlint)
 	task lint
 
+.PHONY: build
+build: ## Build the Mission Control website
+	npx --yes --package=node@22 -c 'npm --prefix mission-control run build'
+
 .PHONY: vale-changed
 vale-changed: ## Run vale on markdown files changed in current branch
 	task vale:changed

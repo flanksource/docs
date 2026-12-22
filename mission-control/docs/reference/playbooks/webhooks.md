@@ -15,7 +15,7 @@ title: Webhook
 | Field      | Description | Scheme                                         | Required |
 | ---------- | ----------- | ---------------------------------------------- | -------- |
 | `username` | Username    | <CommonLink to="secrets">_EnvVar_</CommonLink> | `true`   |
-| `password` | Path        | <CommonLink to="secrets">_EnvVar_</CommonLink> | `true`   |
+| `password` | Password    | <CommonLink to="secrets">_EnvVar_</CommonLink> | `true`   |
 
 ### Github
 

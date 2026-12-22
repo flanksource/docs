@@ -1,5 +1,6 @@
 ---
 title: Security
+description: 'How Mission Control handles security: authentication, access control, source access and scan results for each project.'
 sidebar_custom_props:
   icon: shield
 ---

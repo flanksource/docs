@@ -13,7 +13,17 @@ GCP connections enable integration with Google Cloud Platform for health checks,
 - [GCS Folder Check](/docs/reference/canary-checker) - Check Cloud Storage buckets
 - [Playbook Actions](/docs/guide/playbooks/actions) - Execute GCP-related automation
 
-<Fields connection="gcp"/>
+A `Connection` resource accepts these fields under `spec.gcp`:
+
+<Fields rows={[
+  {field: "certificate", scheme: "EnvVar", description: "Service account key in JSON format"},
+  {field: "project", scheme: "string", description: "GCP project ID"},
+  {field: "endpoint", scheme: "EnvVar", description: "Custom GCP endpoint"},
+]}/>
+
+:::note
+The `Connection` resource stores the service account key in `certificate`. Inline GCP settings on a check or scraper use `credentials` instead.
+:::
 
 ## Authentication Methods
 
@@ -38,7 +48,7 @@ spec:
     - name: GCS Backup Check
       path: gcs://my-bucket
       gcpConnection:
-        connection: connection://gcp/production
+        connection: connection://default/gcp-production
 ```
 
 </Step>
@@ -82,7 +92,7 @@ metadata:
   namespace: default
 spec:
   gcp:
-    credentials:
+    certificate:
       valueFrom:
         secretKeyRef:
           name: gcp-credentials
@@ -105,7 +115,7 @@ metadata:
 spec:
   gcp:
     project: my-gcp-project
-    credentials:
+    certificate:
       valueFrom:
         secretKeyRef:
           name: gcp-credentials

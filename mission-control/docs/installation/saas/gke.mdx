@@ -1,5 +1,6 @@
 ---
 title: GCP GKE
+description: Install the Mission Control agent on a Google GKE cluster, including prerequisites.
 slug: /installation/saas/gke
 sidebar_custom_props:
   icon: gke
@@ -10,7 +11,7 @@ import TabItem from '@theme/TabItem'
 import GkeIam from '../_gke_iam.mdx'
 import Helm from '@site/src/components/Helm'
 
-# Install Mission Control Agent on an AWS EKS cluster
+# Install Mission Control Agent on a GKE cluster
 
 :::info Prerequisites
 To install and run Mission Control you need to have the following prerequisites:
@@ -23,7 +24,7 @@ To install and run Mission Control you need to have the following prerequisites:
 <GkeIam
   chart="mission-control-agent"
   values={{
-    'upstream.agent': 'YOUR_LOCAL_NAME',
+    'upstream.agentName': 'YOUR_LOCAL_NAME',
     'upstream.username': 'token',
     'upstream.password': '',
     'upstream.host': ''

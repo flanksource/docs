@@ -123,7 +123,7 @@ A filter is a CEL expression that returns a boolean value. Mission Control appli
 | `config.name == "postgresql" && config.type == "Kubernetes::StatefulSet"`                                                                                                                                      | Matches a specific StatefulSet                              |
 | `config.health == "unhealthy" && config.name.endsWith("-canary") && time.Since(timestamp(config.updated_at)) < duration("15m")`                                                                               | Matches recently updated, unhealthy canary config items     |
 | `source_event == 'config.unhealthy' && config.type == 'MissionControl::Canary' && time.InTimeRange(event_time, "06:00", "07:00")`                                                                             | Matches canary unhealthy events in a daily time window      |
-| `config.type == "Kubernetes::Pod" && catalog.traverse(config.id, "Kubernetes::Namespace", "incoming").size > 0 && catalog.traverse(config.id, "Kubernetes::Namespace", "incoming")[0].tags.?env.orValue("") == "prod"` | Matches Pods in namespaces with the `env=prod` tag          |
+| `config.type == "Kubernetes::Pod" && catalog.traverse(config.id, "Kubernetes::Namespace", "incoming").size() > 0 && catalog.traverse(config.id, "Kubernetes::Namespace", "incoming")[0].tags.?env.orValue("") == "prod"` | Matches Pods in namespaces with the `env=prod` tag          |
 
 `time.InTimeRange()` accepts `HH:MM` or `HH:MM:SS` bounds and includes both bounds. It compares the time in the timezone carried by `event_time` without converting it. To match a range that crosses midnight, combine two calls with the `||` operator.
 

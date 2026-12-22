@@ -14,8 +14,8 @@ export function CheckHealthEnv() {
         "description": "canary"
       },
       {
-        "field": "status",
-        "scheme": "[`checkstatus`](#check-status)",
+        "field": "check_status",
+        "scheme": "[`checkstatus`](#checkstatus)",
         "description": "check status"
       },
       {
@@ -338,16 +338,6 @@ export function CheckEnv() {
         "field": "transformed",
         "scheme": "bool",
         "description": "Whether the check has been transformed"
-      },
-      {
-        "field": "last_runtime",
-        "scheme": "`time.Time`",
-        "description": "The last runtime of the check",
-      },
-      {
-        "field": "next_runtime",
-        "scheme": "`time.Time`",
-        "description": "The next runtime of the check",
       },
       {
         "field": "last_transition_time",

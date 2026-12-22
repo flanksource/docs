@@ -28,6 +28,10 @@ Mission Control integrates with GitHub to monitor repositories and trigger workf
 
 Query GitHub repositories and validate results.
 
+:::caution
+The `github` health check is deprecated and will be removed in a future release.
+:::
+
 ```yaml title="github-health-check.yaml"
 apiVersion: canaries.flanksource.com/v1
 kind: Canary
@@ -78,16 +82,18 @@ spec:
   actions:
     - name: trigger-deploy
       github:
-        repo: owner/deployment-repo
+        username: owner
+        repo: deployment-repo
         token:
           valueFrom:
             secretKeyRef:
               name: github-credentials
               key: token
-        workflow: deploy.yml
-        ref: main
-        inputs:
-          environment: "{{.params.environment}}"
+        workflows:
+          - id: deploy.yml
+            ref: main
+            input: |
+              {"environment": "{{.params.environment}}"}
 ```
 
 <details summary="Workflow with Parameters">
@@ -100,19 +106,23 @@ metadata:
 spec:
   on:
     config:
-      - types:
-          - Kubernetes::Deployment
-        changes:
-          - change_type: CREATE
+      - event: created
+        filter: config.type == 'Kubernetes::Deployment'
   actions:
     - name: trigger-integration-tests
       github:
-        repo: owner/test-repo
-        workflow: integration-tests.yml
-        ref: main
-        inputs:
-          namespace: "{{.config.config.metadata.namespace}}"
-          deployment: "{{.config.name}}"
+        username: owner
+        repo: test-repo
+        token:
+          valueFrom:
+            secretKeyRef:
+              name: github-credentials
+              key: token
+        workflows:
+          - id: integration-tests.yml
+            ref: main
+            input: |
+              {"namespace": "{{.config.config.metadata.namespace}}", "deployment": "{{.config.name}}"}
 ```
 </details>
 

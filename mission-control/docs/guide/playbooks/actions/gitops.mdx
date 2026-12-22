@@ -46,7 +46,7 @@ Common use cases:
     {
       field: 'pr',
       description:
-        'Create a Pull Request instead of a commit (Only available for `github` and `gitlab`)',
+        'Create a pull request from `repo.branch` to `repo.base`. Available for GitHub, GitLab, and Azure DevOps. No pull request is created when both branches are the same',
       scheme: '[PullRequest](#pull-request)'
     },
     {
@@ -64,21 +64,21 @@ Common use cases:
 
 ### Repository
 
-<Fields oneOf={["connection", "url"]} rows={[
-  {field: "connection", description: "Connection name to use the credentials for the git repo. When set, `username` and `password` are ignored", scheme: "string"},
-  {field: "url", description: "URL of the git repository", scheme: "string"},
-  {field: "username", description: "Username to authenticate with", scheme: "[EnvVar](/docs/reference/env-var)"},
-  {field: "password", description: "Password or access token to authenticate with", scheme: "[EnvVar](/docs/reference/env-var)"},
+<Fields rows={[
+  {field: "url", description: "URL of the git repository", scheme: "string", required: true},
+  {field: "connection", description: "Connection with the credentials for the git repository. A GitHub, GitLab, or Azure DevOps connection takes precedence over `username` and `password`", scheme: "string"},
+  {field: "username", description: "Username to authenticate with. Overrides the username of an HTTP or Git connection", scheme: "[EnvVar](/docs/reference/env-var)"},
+  {field: "password", description: "Password or access token to authenticate with. Overrides the password of an HTTP or Git connection", scheme: "[EnvVar](/docs/reference/env-var)"},
   {field: "base", description: "Branch to clone. Defaults to `main`", scheme: "string"},
-  {field: "branch", description: "The branch to update. Defaults to base", scheme: "string"},
-  {field: "skipExisting", description: "Do not push to branches that already exist", scheme: "bool"},
-  {field: "force", description: "Overwrite history when pushing", scheme: "bool"},
-  {field: "type", description: "Git repository type", scheme: "`github`, `gitlab`, `azure_devops`, `http`, `git`"}
-
+  {field: "branch", description: "The branch to update. Defaults to `base`", scheme: "string"}
 ]}/>
 
 :::warning
-`force` overwrites the remote branch history. Any commits a collaborator pushed to that branch since the last clone are discarded. Leave `force` unset unless the branch belongs solely to this playbook.
+Mission Control always force-pushes to GitHub, GitLab, and Azure DevOps repositories. If `branch` already exists on the remote, the push overwrites it, including any commits that collaborators pushed. Use a branch that belongs only to this playbook.
+:::
+
+:::note
+The `repo.type`, `repo.force`, `repo.skipExisting`, `pr.tags`, and `pr.autoMerge.rebase` fields are accepted but have no effect.
 :::
 
 ### Commit Detail
@@ -86,17 +86,15 @@ Common use cases:
 | Field     | Description    | Scheme   | Required | Templatable |
 | --------- | -------------- | -------- | -------- | ----------- |
 | `author`  | Author name    | `string` | `true`   | `true`      |
-| `email`   | Author email   | `string` | `true`   |             |
-| `message` | Commit message | `string` | `true`   |             |
+| `email`   | Author email   | `string` | `true`   | `true`      |
+| `message` | Commit message | `string` | `true`   | `true`      |
 
 ### Pull Request
 
-| Field                | Description                                        | Scheme     | Required | Templatable |
-| -------------------- | -------------------------------------------------- | ---------- | -------- | ----------- |
-| `title`              | Title of the Pull request                          | `string`   | `true`   | `true`      |
-| `tags`               | Tags to add to the PR                              | `[]string` |          | `true`      |
-| `autoMerge.enabled`  | Merge the pull request automatically when supported | `bool`     |          |             |
-| `autoMerge.rebase`   | Rebase instead of merging                          | `bool`     |          |             |
+| Field               | Description                                                                         | Scheme   | Required | Templatable |
+| ------------------- | ----------------------------------------------------------------------------------- | -------- | -------- | ----------- |
+| `title`             | Title of the pull request                                                           | `string` | `true`   | `true`      |
+| `autoMerge.enabled` | GitLab only. Creates a merge request that merges automatically when the pipeline succeeds | `bool`   |          |             |
 
 ### Patch
 
@@ -119,16 +117,16 @@ Files create or delete existing files on the git repo.
 | `content` | Content of the file. Use the `$delete` keyword to delete an existing file | `string` | `true`   | `true`      |
 
 ## Custom Origin Annotation
-In the previous example, we demonstrated a playbook that edited Flux-created manifests. However, there was a limitation - it contained hardcoded variables for the git repository, git branch, and kustomization file path. When managing configurations across multiple clusters, this approach would require duplicating the playbook for each cluster due to different git repositories and kustomization paths. The same duplication would be needed even for multiple Flux kustomizations within a single cluster.
+A playbook can hardcode the git repository, git branch, and kustomization file path. When managing configurations across multiple clusters, this approach would require duplicating the playbook for each cluster due to different git repositories and kustomization paths. The same duplication would be needed even for multiple Flux kustomizations within a single cluster.
 
 A more efficient approach is to create a single generic GitOps playbook that works with configurations from any Flux source and kustomization.
 
-When you run a GitOps action against a config resource containing a `config.kubernetes.io/origin` annotation, the following [variables](/docs/reference/playbooks/env-vars) become automatically available:
+When you run a GitOps action against a config resource containing a `config.kubernetes.io/origin` annotation, the following variables become automatically available:
 <Fields
   rows={[
     {
       field: 'git.file',
-      description: `Name of the file that created the config resource the playbook is run against.`,
+      description: `Path, relative to the repository root, of the file that created the config resource the playbook runs against.`,
       scheme: 'string'
     },
     {
@@ -142,14 +140,14 @@ When you run a GitOps action against a config resource containing a `config.kube
       scheme: 'string'
     },
     {
-      field: 'kustomize.path',
+      field: 'git.kustomize.path',
       description:
         'Path of the kustomization file that created the config resource the playbook is run against. This comes from the spec of the kustomization.',
       scheme: 'string'
     }
   ]}
 />
-These env vars are extracted by traversing up the Flux Kustomization and Git Repository that created the config resource the playbook runs against.
+Mission Control extracts these variables by traversing up the Flux Kustomization and Git Repository that created the config resource the playbook runs against.
 
 To tag all the resources with that annotation, add `originAnnotations` to the `buildMetadata` field as shown below:
 
@@ -158,7 +156,7 @@ To tag all the resources with that annotation, add `originAnnotations` to the `b
 ```yaml title='kustomization.yaml'
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-// highlight-next-line
+# highlight-next-line
 buildMetadata: [originAnnotations]
 resources:
 - monitoring
@@ -180,111 +178,13 @@ metadata:
 
 ### Example
 
-<Tabs>
-<TabItem label="Wihout origin annotation" value="without-origin-annotation">
+A playbook that hardcodes the repository, branch, and file path works with only one source:
 
-```yaml title="edit-kubernetes-manifests-gitops.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Playbook
-metadata:
-  name: edit-kubernetes-manifests-gitops
-spec:
-  title: 'Edit Kustomize Resource'
-  icon: flux
-  parameters:
-    - default: 'chore: update $(.config.type)/$(.config.name)'
-      label: Commit Message
-      name: commit_message
-    - default: $(.config.config | toJSON | neat | json | toYAML)
-      label: ""
-      name: yamlInput
-      properties:
-        size: large
-      type: code
-  configs:
-    - labelSelector: 'kustomize.toolkit.fluxcd.io/name'
-  env:
-    - name: file_path
-      value: {{ .config.config | jq `.metadata.annotations["config.kubernetes.io/origin"]` | yaml).path }}
-    - name: kustomization_path
-      value:  {{ (catalog_traverse .config.id  "Kubernetes::Kustomization").Config | json | jq `.spec.path` }}
-    - name: git_url
-      value:  {{ (catalog_traverse .config.id  "Kubernetes::Kustomization/Kubernetes::GitRepository").Config | json | jq `.spec.url` }}
-    - name: git_branch
-      value:  {{ (catalog_traverse .config.id  "Kubernetes::Kustomization/Kubernetes::GitRepository").Config | json | jq `.spec.ref.branch` }}
-  actions:
-    - name: Create Pull Request With Changes
-      gitops:
-        repo:
-          url: '$(.env.git_url)'
-          connection: 'connection://default/github'
-          base: '$(.env.git_branch)'
-          branch: edit-manifest-$(random.Alpha 8)
-        commit:
-          author: '$(.user.name)'
-          email: '$(.user.email)'
-          message: $(.params.commit_message)
-        pr:
-          title: $(.params.commit_message)
-        patches:
-          - path: '$(filepath.Join .env.kustomization_path .env.file_path)'
-            yq: |
-              select(
-                .kind=="$(.config.config | jq `.kind`)" and
-                .metadata.name=="$(.config.config | jq `.metadata.name`)"
-              ) |= $(.params.yamlInput | yaml | toJSON)
+```yaml title="update-flanksource-test.yaml" file=<rootDir>/modules/mission-control/fixtures/playbooks/gitops.yaml
+
 ```
 
-</TabItem>
-
-<TabItem label="With origin annotation" value="with-origin-annotation">
-
-```yaml title="edit-kubernetes-manifests-gitops.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Playbook
-metadata:
-  name: edit-kubernetes-manifests-gitops
-spec:
-  title: 'Edit Kustomize Resource'
-  icon: flux
-  parameters:
-    - default: 'chore: update $(.config.type)/$(.config.name)'
-      label: Commit Message
-      name: commit_message
-    - default: $(.config.config | toJSON | neat | json | toYAML)
-      label: ''
-      name: yamlInput
-      properties:
-        size: large
-      type: code
-  configs:
-    - labelSelector: 'kustomize.toolkit.fluxcd.io/name'
-  actions:
-    - name: Create Pull Request With Changes
-      gitops:
-        repo:
-          url: '$(.env.git.url)'
-          connection: 'connection://default/github'
-          base: '$(.env.git.branch)'
-          branch: edit-manifest-$(random.Alpha 8)
-        commit:
-          author: '$(.user.name)'
-          email: '$(.user.email)'
-          message: $(.params.commit_message)
-        pr:
-          title: $(.params.commit_message)
-        patches:
-          - path: '$(filepath.Join .env.kustomization.path .env.git.file)'
-            yq: |
-              select(
-                .kind=="$(.config.config | jq `.kind`)" and
-                .metadata.name=="$(.config.config | jq `.metadata.name`)"
-              ) |= $(.params.yamlInput | yaml | toJSON)
-```
-
-</TabItem>
-
-</Tabs>
+The playbook at the top of this page reads the repository URL, branch, and file path from `.git`, so it works with any config item that Flux created from a Kustomization.
 
 ## Templating
 

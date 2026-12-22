@@ -1,6 +1,7 @@
 ---
 slug: /guide/table
 title: Table
+description: Show query results in a view as a table, with filters, cards and links to configs and other views.
 sidebar_position: 6
 sidebar_custom_props:
   icon: view-details

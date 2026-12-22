@@ -46,7 +46,7 @@ spec:
   terraform:
     - name: "{{.path}}"  # Uses the state file path as the configuration name
       state:
-        path: "/path/to/terraform/states"  # Directory containing terraform state files
+        local: "/path/to/terraform/states"  # Directory containing terraform state files
 ```
 
 The scraper currently supports AWS resources and can extract relationships based on various ARN attributes including:

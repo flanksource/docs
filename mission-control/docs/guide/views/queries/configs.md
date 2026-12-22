@@ -12,7 +12,7 @@ Config queries fetch configuration items from the Flanksource catalog.
 | --------------- | ------- | ------------------------------------------------------- |
 | `types`         | array   | Config types to query (e.g., `["Kubernetes::Pod"]`)     |
 | `search`        | string  | Free text search (supports `@order=` for sorting)       |
-| `status`        | string  | Filter by status                                        |
+| `statuses`      | array   | Filter by status                                        |
 | `health`        | string  | Filter by health status                                 |
 | `tagSelector`   | string  | Filter by tags (e.g., `environment=prod,team=platform`) |
 | `labelSelector` | string  | Filter by Kubernetes-style labels                       |
@@ -29,10 +29,9 @@ Config queries fetch configuration items from the Flanksource catalog.
 
 Config queries provide these columns:
 
-- `id`, `name`, `type`, `namespace` - Core identifiers
+- `id`, `name`, `type` - Core identifiers. The namespace is in `tags.namespace`
 - `status`, `health` - Current state
 - `created_at`, `updated_at` - Timestamps
 - `config` - Raw configuration (JSON)
 - `properties`, `tags`, `labels` - Metadata
-- `cost_total_1d`, `cost_total_7d`, `cost_total_30d` - Cost data
-- `parent_id`, `parent_name`, `parent_type` - Relationships
+- `parent_id` - ID of the parent config item

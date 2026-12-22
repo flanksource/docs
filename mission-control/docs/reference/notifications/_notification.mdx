@@ -6,7 +6,7 @@ import OnResolved from '../../reference/notifications/_on_resolved.mdx';
     field: "events",
     required: true,
     description: "A list of events that should trigger this notification",
-    scheme: '[[]Event](./events)'
+    scheme: '[[]Event](/docs/guide/notifications/events)'
   },
   {
     field: "to.person",
@@ -31,7 +31,7 @@ import OnResolved from '../../reference/notifications/_on_resolved.mdx';
   {
     field: "to.url",
     description: "Custom notification URL",
-    scheme: "[Channel](./channels)"
+    scheme: "[Channel](/docs/guide/notifications/channels)"
   },
   {
     field: "to.properties",
@@ -40,7 +40,7 @@ import OnResolved from '../../reference/notifications/_on_resolved.mdx';
   },
   {
     field: "repeatInterval",
-    description: "The waiting time to resend a notification after it has been succefully sent.",
+    description: "The waiting time to resend a notification after it has been successfully sent.",
     scheme: "duration"
   },
   {
@@ -55,7 +55,7 @@ import OnResolved from '../../reference/notifications/_on_resolved.mdx';
   },
   {
     field: "groupBy",
-    description: "Group notifications that are in waiting stage based on labels, tags and attributes. Only applicable when `waitFor` is provided. See [Grouping attributes](/docs/guide/notifications/concepts/wait-for#grouping-notifications)",
+    description: "Group notifications that are in waiting stage based on labels, tags and attributes. Only applicable when `waitFor` is provided. See [Grouping attributes](/docs/guide/notifications/concepts/grouping)",
     scheme: "[]string"
   },
   {

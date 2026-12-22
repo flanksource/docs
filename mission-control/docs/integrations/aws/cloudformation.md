@@ -42,13 +42,13 @@ The following properties are tracked for each stack:
 
 ## Configuration
 
-CloudFormation scraping is enabled by default when AWS scraping is configured. Include "cloudformation" in the AWS scraper config to explicitly enable it:
+CloudFormation scraping is enabled by default when AWS scraping is configured. If you set `include`, the scraper collects only the listed resource types, so add "cloudformation" to the list:
 
 ```yaml
 spec:
   aws:
-    - regions: ['us-east-1']
-      includes: ['cloudformation']
+    - region: ['us-east-1']
+      include: ['cloudformation']
 ```
 
 ## Learn More

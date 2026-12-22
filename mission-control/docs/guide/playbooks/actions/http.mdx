@@ -1,5 +1,6 @@
 ---
 title: HTTP
+description: Call an HTTP API or webhook from a playbook with the HTTP action.
 sidebar_custom_props:
   icon: http
 
@@ -12,7 +13,7 @@ import Templating from "@site/docs/reference/playbooks/context.mdx"
 
 HTTP action makes an HTTP request.
 
-```yaml title=http..yaml"  file=<rootDir>/modules/mission-control/fixtures/playbooks/http.yaml
+```yaml title="http.yaml" file=<rootDir>/modules/mission-control/fixtures/playbooks/http.yaml
 ```
 
 <Action rows={[
@@ -22,11 +23,11 @@ HTTP action makes an HTTP request.
 ## HTTP
 
 <Fields rows={[
-  {field: "url", description: "Url to make the request to", scheme: "string", required: true, templatable: true},
+  {field: "url", description: "URL to send the request to. Required unless the connection provides one", scheme: "string", templatable: true},
   {field: "method", description: "HTTP method to use", scheme: "string", default: "GET", templatable: true},
   {field: "headers", description: "Header fields to be used in the request", scheme: "[[]EnvVar](/docs/reference/env-var)", templatable: true},
   {field: "body", description: "Request Body Contents", scheme: "string", templatable: true},
-  {field: "templateBody", description: "When set to true the request body is templated", scheme: "bool"},
+  {field: "templateBody", description: "Has no effect. `body` is always templated", scheme: "bool"},
   {field: "connection", description: "Connection name. e.g. connection://http/google", scheme: "Connection", templatable: true},
   {field: "username", description: "Username to authenticate with", scheme: "[EnvVar](/docs/reference/env-var)", templatable: true},
   {field: "password", description: "Password to authenticate with", scheme: "[EnvVar](/docs/reference/env-var)", templatable: true},
@@ -61,7 +62,7 @@ Accepts every field of an [AWSConnection](/docs/reference/connections/aws), plus
 
 <Fields rows={[
   {field: "insecureSkipVerify", description: "Do not verify the server's certificate chain and host name", scheme: "bool"},
-  {field: "handshakeTimeout", description: "TLS handshake timeout. Defaults to 10 seconds", scheme: "duration"},
+  {field: "handshakeTimeout", description: "TLS handshake timeout in nanoseconds. Defaults to 10 seconds", scheme: "int"},
   {field: "ca", description: "PEM encoded certificate of the CA used to verify the server certificate", scheme: "[EnvVar](/docs/reference/env-var)", templatable: true},
   {field: "cert", description: "PEM encoded client certificate", scheme: "[EnvVar](/docs/reference/env-var)", templatable: true},
   {field: "key", description: "PEM encoded client private key", scheme: "[EnvVar](/docs/reference/env-var)", templatable: true},

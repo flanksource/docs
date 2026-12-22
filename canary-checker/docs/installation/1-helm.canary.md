@@ -39,7 +39,7 @@ The recommended method for installing Canary Checker is using [helm](https://hel
      interval: 30
      http:
        - name: http pass response 200 status code
-         url: https://httpbin.demo.aws.flanksource.com/status/200
+         url: https://httpbin.flanksource.com/status/200
    EOF
    ```
 

@@ -1,5 +1,6 @@
 ---
 title: Logs
+description: Extract configuration changes from logs in Loki, GCP Cloud Logging, OpenSearch, BigQuery and Azure Log Analytics.
 sidebar_position: 13
 sidebar_custom_props:
   icon: logs
@@ -111,6 +112,8 @@ The Logs scraper queries log aggregation systems to extract configuration change
   }
 ]} />
 
+Each entry in `logs` creates one config item that holds the returned log lines, so set `id` and `type` on the entry.
+
 ## Field Mapping
 
 Different log systems use different field names for the same data. For example:
@@ -150,9 +153,12 @@ metadata:
 spec:
   logs:
     # OpenSearch/Elasticsearch logs use @timestamp and message
-    - openSearch:
+    - id: opensearch-app-logs
+      type: Logs::Application
+      openSearch:
         address: https://elasticsearch:9200
         index: app-logs-*
+        query: '{"query": {"match_all": {}}}'
       fieldMapping:
         timestamp: ['@timestamp']
         message: ['message']
@@ -160,7 +166,9 @@ spec:
         id: ['trace.id', 'request_id']
 
     # Loki logs use different field names
-    - loki:
+    - id: loki-app-logs
+      type: Logs::Application
+      loki:
         url: http://loki:3100
         query: '{app="myservice"}'
       fieldMapping:
@@ -191,6 +199,11 @@ spec:
     field: "credentials",
     description: "GCP service account credentials",
     scheme: "[EnvVar](/docs/reference/env-var)"
+  },
+  {
+    field: "connection",
+    description: "GCP connection to use for credentials",
+    scheme: "string"
   }
 ]} />
 
@@ -250,8 +263,11 @@ kind: ScrapeConfig
 metadata:
   name: gcp-audit-logs
 spec:
+  full: true
   logs:
-    - gcpCloudLogging:
+    - id: None
+      type: None
+      gcpCloudLogging:
         project: my-gcp-project
         filter: |
           protoPayload.serviceName="compute.googleapis.com"
@@ -262,11 +278,12 @@ spec:
         expr: |
           dyn(config.logs).map(line, {
             "changes": [{
+              "external_change_id": line.id,
               "change_type": "GCPResourceChange",
-              "external_id": line.resource.labels.instance_id,
+              "external_id": line.host,
               "config_type": "GCP::Instance",
-              "created_at": line.timestamp,
-              "summary": line.protoPayload.methodName
+              "created_at": line.firstObserved,
+              "summary": line.labels.methodName
             }]
           }).toJSON()
 ```
@@ -278,9 +295,13 @@ spec:
 <Fields rows={[
   {
     field: "url",
-    description: "Loki server URL",
-    scheme: "string",
-    required: true
+    description: "Loki server URL. Required if you don't set `connection`",
+    scheme: "string"
+  },
+  {
+    field: "connection",
+    description: "Connection name for the Loki URL and credentials",
+    scheme: "string"
   },
   {
     field: "query",
@@ -383,7 +404,9 @@ metadata:
   name: azure-activity-logs
 spec:
   logs:
-    - azureLogAnalytics:
+    - id: azure-activity-logs
+      type: Logs::Azure
+      azureLogAnalytics:
         connection: connection://azure/production
         workspaceID: 00000000-0000-0000-0000-000000000000
         start: now-24h
@@ -400,9 +423,8 @@ spec:
 <Fields rows={[
   {
     field: "address",
-    description: "OpenSearch cluster address",
-    scheme: "string",
-    required: true
+    description: "OpenSearch cluster address. Required if you don't set `connection`",
+    scheme: "string"
   },
   {
     field: "connection",
@@ -447,7 +469,9 @@ metadata:
   name: opensearch-security-events
 spec:
   logs:
-    - openSearch:
+    - id: opensearch-security-events
+      type: Logs::Security
+      openSearch:
         address: https://opensearch-cluster:9200
         index: security-logs-*
         query: |

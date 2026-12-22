@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Xarrow from 'react-xarrows';
+import ResponsiveFrame, { DownArrow, Group, Stack } from './diagrams/ResponsiveFrame';
 import {
   Aws,
   Azure,
@@ -15,27 +16,7 @@ import {
 import { HiUserGroup, HiShieldCheck, HiKey } from 'react-icons/hi2';
 import { FaHistory } from 'react-icons/fa';
 import BoxNode from './diagrams/BoxNode';
-
-const COLORS = {
-  primary: '#2d7de4',
-  background: '#f7fbfe',
-  accent: '#1069dc',
-  muted: '#62758a',
-};
-
-const primaryArrowProps = {
-  color: COLORS.primary,
-  strokeWidth: 3,
-  headSize: 4,
-  dashness: { strokeLen: 10, nonStrokeLen: 5, animation: 1 },
-} as const;
-
-const secondaryArrowProps = {
-  color: COLORS.muted,
-  strokeWidth: 2,
-  headSize: 3,
-  dashness: { strokeLen: 6, nonStrokeLen: 4, animation: 1 },
-} as const;
+import { COLORS, primaryArrowProps, secondaryArrowProps } from './diagrams/diagramUtils';
 
 interface IconGridProps {
   items: Array<{ Icon: React.ComponentType<{ className?: string }>; label?: string }>;
@@ -187,7 +168,7 @@ function MissionControlCatalogBox({ id }: { id: string }) {
 
 function AuditOutputsBox({ idApp, idViews, idAlerts }: { idApp: string; idViews: string; idAlerts: string }) {
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-4 [.fs-stacked_&]:contents">
       <div id={idApp}>
         <BoxNode
           title="Application CRD"
@@ -250,9 +231,26 @@ interface AuditDiagramProps {
   className?: string;
 }
 
-function AuditDiagramInner({ className }: AuditDiagramProps) {
+function AuditDiagramInner({ className, stacked }: AuditDiagramProps & { stacked: boolean }) {
   const prefix = useId();
   const id = (name: string) => `${prefix}-${name}`;
+
+  if (stacked) return (
+    <Stack>
+      <Group id={id('sources')}>
+        <IdentityProvidersBox id={id('identity')} />
+        <UserLoginsBox id={id('logins')} />
+        <InfrastructureBox id={id('infra')} />
+        <DataSourcesBox id={id('data')} />
+      </Group>
+      <MissionControlCatalogBox id={id('catalog')} />
+      <Group id={id('outputs')}>
+        <AuditOutputsBox idApp={id('app')} idViews={id('views')} idAlerts={id('alerts')} />
+      </Group>
+      <DownArrow start={id('sources')} end={id('catalog')} {...primaryArrowProps} />
+      <DownArrow start={id('catalog')} end={id('outputs')} {...primaryArrowProps} />
+    </Stack>
+  );
 
   return (
     <div className={`${className || ''} relative flex items-start justify-center gap-16 py-8`}>
@@ -323,7 +321,7 @@ function AuditDiagramInner({ className }: AuditDiagramProps) {
 export default function AuditDiagram(props: AuditDiagramProps) {
   return (
     <BrowserOnly fallback={<div className="w-full" />}>
-      {() => <AuditDiagramInner {...props} />}
+      {() => <ResponsiveFrame label="How audit data is collected and reported">{stacked => <AuditDiagramInner {...props} stacked={stacked} />}</ResponsiveFrame>}
     </BrowserOnly>
   );
 }

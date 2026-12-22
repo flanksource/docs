@@ -32,7 +32,7 @@ The retention rules are applied for each unique catalog item. If `changes` is sp
 
 | Field        | Description                                                       | Scheme                                     |
 | ------------ | ----------------------------------------------------------------- | ------------------------------------------ |
-| `name`       | Specify retention rules for changes                               | `string`                                   |
+| `name`       | Config item type that the rule applies to                         | `string`                                   |
 | `createdAge` | Age after a config item is created it will be deleted             | [Duration](/docs/reference/types#duration) |
 | `updatedAge` | Age after a config item last updated, that it will be deleted     | [Duration](/docs/reference/types#duration) |
 | `deletedAge` | Age after a config item is soft deleted, will it be hard deleted. | [Duration](/docs/reference/types#duration) |
@@ -44,20 +44,20 @@ metadata:
   name: kubernetes-scraper
 spec:
   retention:
-  // highlight-start
+    # highlight-start
     types:
       - name: Kubernetes::Pod
         deletedAge: 7d # keep deleted pods around for 7 days
-      - name: Kubernetes::Replicaset
+      - name: Kubernetes::ReplicaSet
         deletedAge: 60m # we don't care about replicasets remove then quickly
-  // highlight-end
+  # highlight-end
   kubernetes:
-    clusterName: local
+    - clusterName: local
 ```
 
 ### Stale Config Items
 
-With some scrapers (particularly custom scrapers), there is no defined event or field update to mark an item as deleted, in these cases `stateItemAge` will cleanup items that have not been scraped for specified period
+With some scrapers (particularly custom scrapers), there is no defined event or field update to mark an item as deleted, in these cases `staleItemAge` will cleanup items that have not been scraped for specified period
 
 ```yaml title="kubernetes-scraper.yaml"
 apiVersion: configs.flanksource.com/v1
@@ -66,10 +66,10 @@ metadata:
   name: kubernetes-scraper
 spec:
   retention:
-    //highlight-next-line
+    # highlight-next-line
     staleItemAge: 30m
   kubernetes:
-    clusterName: local
+    - clusterName: local
 ```
 
 ## Changes
@@ -89,11 +89,11 @@ metadata:
   name: kubernetes-scraper
 spec:
   retention:
-  // highlight-start
+    # highlight-start
     changes:
       - name: PullSucceeded
         age: 7d # Only keep one week of PullSucceeded changes
-  // highlight-end
+  # highlight-end
   kubernetes:
-    clusterName: local
+    - clusterName: local
 ```

@@ -1,5 +1,6 @@
 ---
 title: JIT Access With Expiry
+description: Example playbook that creates a temporary cluster role binding with kubectl and removes it after eight hours.
 ---
 
 ```yaml title="test-cluster-role-binding.yaml"

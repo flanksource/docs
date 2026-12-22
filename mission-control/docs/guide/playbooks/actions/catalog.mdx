@@ -1,5 +1,6 @@
 ---
 title: Catalog
+description: Save the output of a playbook, such as an audit or review, as a config item that you can search and link to other resources.
 sidebar_custom_props:
   icon: config-db
 
@@ -33,7 +34,7 @@ spec:
         scraper: mission-control/audits
         type: 'SecurityAudit::Report'
         config_class: Report
-        config: '{{ getAction "audit" | .result.stdout }}'
+        config: '{{ (getAction "audit").result.stdout }}'
         health: healthy
         tags:
           cluster: '{{.config.name}}'

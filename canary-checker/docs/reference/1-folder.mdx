@@ -23,7 +23,7 @@ The Folder check verifies folder contents by size, age, and count. Folder-based 
 <HealthCheck name="folder" edition="standard" rows={[
   {
     field: 'path',
-    description: "Local path or remote folder path. Supported remote paths are `smb://`, UNC paths, `s3://`, and `gcs://`. For SFTP, set `sftpConnection` and use the remote path.",
+    description: "Local path or remote folder path. Supported remote paths are UNC paths for SMB (`\\\\server\\share\\folder`), `s3://`, and `gcs://`. For SFTP, set `sftpConnection` and use the remote path.",
     required: true
   },
   {
@@ -32,7 +32,7 @@ The Folder check verifies folder contents by size, age, and count. Folder-based 
     scheme: "bool"
   },
   {    field: 'sftpConnection',description: "SFTP connection details. Use this field with a remote `path`.", scheme: "[SFTP](#sftp)"  },
-  { field: "gcpConnection", description: "Connection details for GCP", scheme: "[GCP](#gcp)" },
+  { field: "gcpConnection", description: "Connection details for GCP", scheme: "[GCP](#gcs)" },
 {field: "awsConnection", description: "AWS Access credentials", scheme: "[S3](#s3)" },
   {field: "smbConnection", description: "SMB connection details", scheme: "[SMB](#smb)"},
     {
@@ -81,6 +81,35 @@ The following example checks a local folder for files matching `pg-backups-.*.zi
 
 ```yaml title="postgres-backup-check.yaml" file=<rootDir>/modules/canary-checker/fixtures/datasources/folder_with_filter.yaml
 ```
+
+## Templated Paths
+
+The `path` field supports Go template expressions, which is particularly useful for S3 and GCS
+bucket checks. Instead of scanning an entire bucket prefix on every check run, you can narrow
+the listing to a specific date-partitioned or environment-scoped prefix.
+
+```yaml title="templated-s3-path.yaml"
+apiVersion: canaries.flanksource.com/v1
+kind: Canary
+metadata:
+  name: daily-backup-check
+spec:
+  schedule: "@every 1h"
+  folder:
+    - name: check-todays-backups
+      path: 's3://my-bucket/backups/{{.properties.env}}/{{ now.Format "2006/01/02" }}/'
+      filter:
+        maxAge: 24h
+      minCount: 1
+      minSize: 10mb
+```
+
+:::tip Performance
+Templated paths can dramatically improve S3 check performance. A fixed path like `s3://bucket/backups/`
+lists **all** objects under that prefix, which can take minutes for buckets with millions of objects.
+A templated path like `s3://bucket/backups/{{ now.Format "2006/01/02" }}/` narrows the `ListObjects`
+call to a single date partition.
+:::
 
 ## Result Variables
 
@@ -141,7 +170,14 @@ The following fields are available in `test`, `display`, and `transform` [expres
 
 ### SMB
 
-<Fields connection="smb" />
+<Fields rows={[
+  {field: "username", scheme: "EnvVar", description: "Username. For domain authentication, use the `username@domain` format"},
+  {field: "password", scheme: "EnvVar", description: "Password"},
+  {field: "connection", scheme: "Connection", description: "Connection that supplies the username, password, and port"},
+  {field: "port", scheme: "int", description: "Server port. Defaults to 445"},
+]}/>
+
+The check takes the server and share names from `path`.
 
 <div className="mt-5"/>
 <details summary="SMB / CIFS" >

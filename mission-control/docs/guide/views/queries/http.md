@@ -105,7 +105,6 @@ The `body` field supports Go templating, allowing dynamic request payloads:
 Template variables available in the body:
 
 - `$(var.<name>)` - View template variables
-- Environment variables via `$(ENV_VAR_NAME)`
 
 ## Response Size Limits
 

@@ -14,40 +14,12 @@ PostgreSQL connections enable integration with PostgreSQL databases for health c
 - [Postgres Scraper](/docs/guide/config-db/scrapers/postgres) - Scrape database configurations
 
 <Fields rows={[
-  {
-    field: 'host',
-    description: 'Database server hostname or IP address',
-    scheme: 'EnvVar',
-    required: true
-  },
-  {
-    field: 'database',
-    description: 'Database name to connect to',
-    scheme: 'EnvVar',
-    required: true
-  },
-  {
-    field: 'username',
-    description: 'Database user for authentication',
-    scheme: 'EnvVar',
-    required: true
-  },
-  {
-    field: 'password',
-    description: 'Database password for authentication',
-    scheme: 'EnvVar',
-    required: true
-  },
-  {
-    field: 'port',
-    description: 'Database server port (default: 5432)',
-    scheme: 'int'
-  },
-  {
-    field: 'insecureTLS',
-    description: 'Skip TLS certificate verification',
-    scheme: 'bool'
-  }
+  {field: "host", scheme: "EnvVar", description: "Server hostname, or `host:port` for a port other than 5432"},
+  {field: "database", scheme: "EnvVar", description: "Database name"},
+  {field: "username", scheme: "EnvVar", description: "Database user"},
+  {field: "password", scheme: "EnvVar", description: "Database password"},
+  {field: "url", scheme: "EnvVar", description: "Connection URL. If you omit it, Mission Control builds one from `host`, `database`, `username`, and `password`"},
+  {field: "insecureTLS", scheme: "bool", description: "Connect without TLS. Adds `sslmode=disable` to the URL"},
 ]}/>
 
 ## Example
@@ -62,7 +34,6 @@ spec:
   postgres:
     host:
       value: postgres.example.com
-    port: 5432
     database:
       value: payments
     username:

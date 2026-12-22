@@ -165,7 +165,7 @@ function IntegrationsBox({ id }: { id: string }) {
   return (
     <div id={id}>
       <BoxNode
-        title="40+ Integrations"
+        title="Integrations"
         className="bg-slate-500"
         bodyClassName="bg-slate-50"
         border="solid"

@@ -22,80 +22,19 @@ Mission Control integrates with Azure DevOps to monitor pipelines and trigger bu
 **Use cases:**
 - Monitor pipeline run status and detect failures
 - Track build duration and identify slow pipelines
-- Filter pipeline status by branch, variables, or naming patterns
+- Filter pipeline status by branch, variables, or name pattern
 
 ### Pipeline Status Check
 
 Monitor Azure DevOps pipeline runs and validate their status.
 
-```yaml title="ado-pipeline-check.yaml"
-apiVersion: canaries.flanksource.com/v1
-kind: Canary
-metadata:
-  name: ado-pipeline
-spec:
-  interval: 300
-  azureDevops:
-    - name: production-deploy
-      organization: your-org
-      project: your-project
-      personalAccessToken:
-        valueFrom:
-          secretKeyRef:
-            name: ado-credentials
-            key: token
-      pipeline: Production-Deploy
-      branch: main
-      result: succeeded
+```yaml title="ado-pipeline-check.yaml" file=<rootDir>/modules/canary-checker/fixtures/azure/devops.yaml
+
 ```
 
-<details summary="Pipeline Duration Threshold">
+The check looks at the pipelines in `project` whose names match the `pipeline` regular expression. For each one, it looks at the latest run, and skips the pipeline if the run doesn't match `variables`. It fails if a matching run didn't succeed or took longer than `thresholdMillis`. `branch` limits the check to runs from the listed branches.
 
-```yaml title="ado-duration-check.yaml"
-apiVersion: canaries.flanksource.com/v1
-kind: Canary
-metadata:
-  name: ado-build-time
-spec:
-  interval: 600
-  azureDevops:
-    - name: build-duration
-      organization: your-org
-      project: your-project
-      personalAccessToken:
-        valueFrom:
-          secretKeyRef:
-            name: ado-credentials
-            key: token
-      pipeline: CI-Build
-      thresholdMillis: 600000  # Alert if build takes > 10 minutes
-```
-</details>
-
-<details summary="Pattern Matching">
-
-```yaml title="ado-pattern-check.yaml"
-apiVersion: canaries.flanksource.com/v1
-kind: Canary
-metadata:
-  name: ado-release-pipelines
-spec:
-  interval: 300
-  azureDevops:
-    - name: release-status
-      organization: your-org
-      project: your-project
-      personalAccessToken:
-        valueFrom:
-          secretKeyRef:
-            name: ado-credentials
-            key: token
-      pipelinePattern: "^Release-.*"  # Monitor all release pipelines
-      result: succeeded
-```
-</details>
-
-
+Set `personalAccessToken` with `value`, or set `connection` to an Azure DevOps connection. The check doesn't read `valueFrom` references.
 
 ---
 
@@ -106,6 +45,8 @@ spec:
 - Automate deployments based on events
 
 ### Basic Pipeline Trigger
+
+Set `pipeline.id` to the numeric ID of the pipeline.
 
 ```yaml title="ado-playbook-action.yaml"
 apiVersion: mission-control.flanksource.com/v1
@@ -125,35 +66,19 @@ spec:
   actions:
     - name: trigger-deploy
       azureDevopsPipeline:
-        organization: your-org
+        org: your-org
         project: your-project
-        personalAccessToken:
+        token:
           valueFrom:
             secretKeyRef:
               name: ado-credentials
               key: token
-        pipeline: Deploy-Pipeline
+        pipeline:
+          id: "<pipeline-id>"
         parameters:
-          environment: "{{.params.environment}}"
+          templateParameters:
+            environment: "{{.params.environment}}"
 ```
-
-<details summary="Pipeline with Version">
-
-```yaml title="ado-versioned-pipeline.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Playbook
-metadata:
-  name: rollback-deployment
-spec:
-  actions:
-    - name: trigger-rollback
-      azureDevopsPipeline:
-        organization: your-org
-        project: your-project
-        pipeline: Rollback-Pipeline
-        version: "{{.config.config.metadata.labels.version}}"
-```
-</details>
 
 ---
 
@@ -179,6 +104,8 @@ spec:
             key: token
       projects:
         - your-project
+      pipelines:
+        - "*"
 ```
 
 ## Next Steps

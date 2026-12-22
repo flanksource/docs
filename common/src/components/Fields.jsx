@@ -1,7 +1,10 @@
 import React from 'react'
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 import ReactMarkdown from 'react-markdown'
+import DocLink from '@theme/MDXComponents/A'
 import useBaseUrl from '@docusaurus/useBaseUrl';
+
+const LINKS = { a: ({ node, ...props }) => <DocLink {...props} /> }
 
 let schemes = {
   envvar: '[EnvVar](/docs/reference/env-var)',
@@ -16,7 +19,7 @@ let schemes = {
   '[]jsonpathorstring': '`[]string` or [[]JSONPath](https://jsonpath.com/)',
   jsonpath: '[JSONPath](https://jsonpath.com/)',
   size: '[Size](/docs/reference/types#size)',
-  "[]metric": '[[]Metric](/docs/guides/canary-checker/concepts/metrics#custom-metrics)',
+  "[]metric": '[[]Metric](/docs/guide/canary-checker/concepts/metrics#custom-metrics)',
   agent: '[Agent](/docs/reference/types#agent)',
   resourceselector: '[ResourceSelector](/docs/reference/resource-selector)',
   resourceselectors: '[[]ResourceSelector](/docs/reference/resource-selector)',
@@ -691,7 +694,7 @@ export default function Fields({ common = [], rows = [], oneOf, anyOf, connectio
               </td>
               <td>
                 {typeof (row.description) === 'string' ? (
-                  <ReactMarkdown>
+                  <ReactMarkdown components={LINKS}>
                     {(row.description ? row.description : '') +
                       (row.default ? `. Defaults to \`${row.default}\`` : '')}
                   </ReactMarkdown>
@@ -700,7 +703,7 @@ export default function Fields({ common = [], rows = [], oneOf, anyOf, connectio
               <td>
                 {row.anyOf && <code>{row.anyOf.join(' | ')}</code>}
                 {!row.anyOf && row.scheme && (
-                  <ReactMarkdown>
+                  <ReactMarkdown components={LINKS}>
                     {useSchemeUrl(row.scheme, oss)}
                   </ReactMarkdown>
                 )}

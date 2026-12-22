@@ -1,0 +1,4 @@
+.dev.vars
+.vitest/
+.wrangler/
+node_modules/
