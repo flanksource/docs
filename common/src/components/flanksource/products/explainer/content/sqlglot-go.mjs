@@ -68,8 +68,8 @@ const migrate = {
     ],
   },
   aside: {
-    kind: 'code', title: 'schema/items.hcl', icon: 'file', language: 'tsx', changed: [12, 13, 14, 15],
-    code: ['table "items" {', '  schema = schema.public', '', '  column "id" {', '    type = integer', '    null = false', '  }', '  column "label" {', '    type = text', '    null = false', '  }', '  column "notes" {', '    type = text', '    null = true', '  }', '}'],
+    kind: 'code', title: 'schema/items.hcl', icon: 'file', language: 'tsx', changed: [14, 15, 16, 17],
+    code: ['schema "public" {}', '', 'table "items" {', '  schema = schema.public', '', '  column "id" {', '    type = integer', '    null = false', '  }', '  column "label" {', '    type = text', '    null = false', '  }', '  column "notes" {', '    type = text', '    null = true', '  }', '}'],
   },
 };
 

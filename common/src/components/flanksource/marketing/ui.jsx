@@ -74,34 +74,35 @@ function PanelLabel({ children }) {
 }
 
 export function OipaMock({ rounded = 'rounded-t-2xl border-b-0' }) {
-  return <figure aria-label="Mission Control for OIPA: a value trace, a failing domain test and an agent's verified change"
+  return <figure aria-label="Mission Control for OIPA: an example premium trace, a failing domain test and an agent's verified change"
     className={`m-0 w-full overflow-hidden border border-solid border-ide-line bg-ink-925 text-left ${rounded}`}>
     <div className="flex items-center gap-2 border-0 border-b border-solid border-ink-700 px-4 py-3" aria-hidden="true">
       <i className="h-2.5 w-2.5 rounded-full bg-ink-600" /><i className="h-2.5 w-2.5 rounded-full bg-ink-600" /><i className="h-2.5 w-2.5 rounded-full bg-ink-600" />
-      <span className="ml-4 truncate font-fira text-xs text-ink-500">mission-control / oipa / uat / policy 4471-A / activity: Premium Recalc</span>
+      <span className="ml-4 truncate font-fira text-xs text-ink-500">mission-control / oipa / GenerateGroupCustomerBill</span>
+      <span className="ml-auto shrink-0 font-fira text-xs text-ink-400">Example</span>
     </div>
     <div className="flex flex-wrap text-sm">
       <div className="flex min-w-0 flex-[1_1_230px] flex-col gap-1.5 border-0 border-solid border-ink-700 p-[18px] md:border-r">
         <PanelLabel>Trace · where did this value come from?</PanelLabel>
-        <TraceRow label="Policy input" detail="salary · date" />
-        <TraceRow label="Effective rule" detail="plan override" />
-        <TraceRow label="MathVariable" detail="Premium ✗" failed />
-        <TraceRow label="CopyBook" detail="RateTable" />
-        <TraceRow label="SQL" detail="AsPolicy · 38 ms" />
+        <TraceRow label="Base premium" detail="1,425.00 · not read" />
+        <TraceRow label="SelectedPremiumMV" detail="starts at 0" />
+        <TraceRow label="Premium override" detail="skipped" />
+        <TraceRow label="Premium credit" detail="12.42" />
+        <TraceRow label="NetPremiumMV" detail="−12.42 ✗" failed />
       </div>
       <div className="flex min-w-0 flex-[2_1_420px] flex-col gap-3 border-0 border-solid border-ink-700 px-[22px] py-[18px] md:border-r">
-        <PanelLabel>Domain test · premium-recalc.test.yaml</PanelLabel>
+        <PanelLabel>Domain test · preview-group-premium.fixture.md</PanelLabel>
         <div className="rounded-lg border border-solid border-ink-700 bg-ink-950 px-4 py-3.5 font-fira text-[13px] leading-[1.75] text-ink-300">
-          <div><span className="text-ide">given</span> policy with salary 42,000 effective 2027-01-01</div>
-          <div><span className="text-ide">when</span> activity Premium Recalc runs</div>
-          <div><span className="text-ide">then</span> MathVariable Premium = <span className="text-ink-100">[EXPECTED]</span></div>
-          <div className="mt-1.5 text-[#FB7457]">✗ got [ACTUAL] · rule override at plan level</div>
+          <div><span className="text-ide">given</span> a base premium of 1,425.00 and a credit of 12.42</div>
+          <div><span className="text-ide">when</span> the group premium is previewed</div>
+          <div><span className="text-ide">then</span> net premium = <span className="text-ink-100">1,412.58</span></div>
+          <div className="mt-1.5 text-[#FB7457]">✗ got −12.42 · the selected premium starts at zero</div>
         </div>
       </div>
       <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-2.5 p-[18px]">
-        <PanelLabel>Agent · scoped to UAT</PanelLabel>
-        <p className="m-0 rounded-lg border border-solid border-ink-700 px-3 py-2.5 leading-normal text-ink-300">Found the plan override that replaces the rate lookup. Proposed change in a Git sandbox.</p>
-        <p className="m-0 rounded-lg border border-solid border-[#1F3D33] bg-[#0C1A15] px-3 py-2.5 text-[#A7F3D0]">✓ Domain test passes<br />✓ AI review: 0 findings</p>
+        <PanelLabel>Agent · in a Git sandbox</PanelLabel>
+        <p className="m-0 rounded-lg border border-solid border-ink-700 px-3 py-2.5 leading-normal text-ink-300">The calculation starts from zero, not from the base premium. Proposed a one-line change.</p>
+        <p className="m-0 rounded-lg border border-solid border-[#1F3D33] bg-[#0C1A15] px-3 py-2.5 text-[#A7F3D0]">✓ The rejection was reproduced first<br />✓ 5 of 5 premium cases pass</p>
       </div>
     </div>
   </figure>;

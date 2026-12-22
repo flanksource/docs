@@ -17,6 +17,7 @@ const pdf = {
   screen: {
     kind: 'vscode', title: 'Report.tsx - reports - Visual Studio Code', project: 'REPORTS', folder: 'reports', branch: 'main', file: 'Report.tsx', fileIcon: 'react', language: 'tsx', mode: 'TypeScript JSX', path: 'Report.tsx', files: FILES, changed: [],
     code: [
+      "import { BulletList, Document, Header, Page, Section, StatCard } from '@flanksource/facet';", '',
       'export default function Report({ data }) {', '  return (', '    <Document>', '      <Header title={data.service} subtitle={data.period} />', '      <Page>', '        <Section title="Key metrics">', '          <div className="grid grid-cols-3 gap-4">',
       '            {data.metrics.map(metric => <StatCard key={metric.label} {...metric} />)}', '          </div>', '        </Section>', '        <Section title="What changed">', '          <BulletList items={data.changes} />', '        </Section>', '      </Page>', '    </Document>', '  );', '}',
     ],

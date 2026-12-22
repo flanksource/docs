@@ -42,7 +42,7 @@ function Editions() {
     <div className="flex max-w-[760px] flex-col gap-3.5">
       <Eyebrow>Software Factory in practice</Eyebrow>
       <Heading>Mission Control for OIPA</Heading>
-      <p className="m-0 text-lg leading-relaxed text-ink-400">{product('mc-oipa').summary} Trace an incorrect premium to a plan override, reproduce it in a test and rerun the same policy after the fix.</p>
+      <p className="m-0 text-lg leading-relaxed text-ink-400">{product('mc-oipa').summary} Trace a wrong premium to the line that set it, reproduce it in a test and rerun the same case after the fix.</p>
     </div>
     <OipaMock rounded="rounded-2xl" />
     <div className="grid gap-4 md:grid-cols-3">
@@ -107,7 +107,7 @@ function IdpBand() {
 function Closing({ demoHref }) {
   return <Section grid innerClassName="flex flex-col items-center gap-7 text-center">
     <div className="flex flex-wrap items-center justify-center gap-5 text-sm text-ink-400">
-      <span className="font-fira text-xs text-ink-500">BUILT WITH OUR OPEN SOURCE</span>
+      <span className="font-fira text-xs text-ink-500">BUILT WITH OUR OWN TOOLS</span>
       {['clicky', 'uir', 'facet', 'sqlglot-go', 'telltale'].map(id => {
         const item = product(id);
         return <SiteLink key={id} href={item.href} className="flex items-center gap-1.5 text-ink-400 no-underline hover:text-white"

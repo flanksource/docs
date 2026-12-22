@@ -34,6 +34,7 @@ export default function SiteFooter() {
       <SiteLink href="/terms" className="text-[#8A94A7] no-underline hover:text-white">Terms</SiteLink>
       <CookieSettings className="text-[#8A94A7] hover:text-white" />
       <SiteLink href="https://www.linkedin.com/company/flanksource/" target="_blank" rel="noopener noreferrer" className="text-[#8A94A7] no-underline hover:text-white">LinkedIn</SiteLink>
+      <p className="m-0 basis-full">Oracle is a registered trademark of Oracle and/or its affiliates. Mission Control for OIPA is a Flanksource product, not an Oracle product.</p>
     </div>
   </footer>;
 }

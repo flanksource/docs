@@ -103,7 +103,7 @@ function Home() {
 
         <Feature
           subtitle="Integrations"
-          title="Batteries included with 30+ check types"
+          title="Batteries included with 25+ check types"
           image={<Integrations />}
           url={docs.start}>
           Canary checker is a single binary with most checks bundled and not requiring an external installation.

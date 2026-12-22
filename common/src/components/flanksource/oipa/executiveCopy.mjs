@@ -11,10 +11,11 @@ export const hero = {
 
 export const summary = {
   title: 'Example release summary',
+  note: 'From a demo. We added the fault to a test rule on purpose, and the policy data is made up.',
   rows: [
     ['diff', 'What changed', `One line of the premium calculation. It now starts from the ${dollars(BASE)} base premium, not from zero.`, ''],
     ['compare', 'Effect on the reported policy', `Was refused at ${dollars(before.net)}. Now accepted at ${dollars(base.net)}.`, ''],
-    ['org', 'Where it applies', 'Group life, when the customer’s bill is generated', ''],
+    ['org', 'Where it applies', 'Group life: the premium preview for a customer’s bill', ''],
     ['checklist', 'Policy tests', `${CASES.length} of ${CASES.length} passed`, 'ok', [
       'The original refusal was reproduced first',
       `No override: accepted at ${dollars(base.net)}`,
@@ -62,7 +63,7 @@ export const people = ['Someone who can agree the right result', 'The person who
 
 export const faqs = [
   { question: 'Does this replace our current OIPA tools?', answer: 'It’s designed to work beside them. Use a trial to compare one real problem with how your team handles it today, and see where it adds something useful.' },
-  { question: 'Can it change production on its own?', answer: 'No. An agent’s change has to pass your tests, and an accepted change still goes through your review and release process.' },
+  { question: 'Can it change production on its own?', answer: 'Not through Mission Control. An agent’s change has to pass your tests, and an accepted change still goes through your review and release process. These controls don’t cover someone who already has direct access to your servers or database, so keep that access limited.' },
   { question: 'What is recorded?', answer: 'Test results stay with the version they checked. For a record of who did what, agree which actions you need to keep, then check the coverage, storage and retention in your own installation during the trial.' },
   { question: 'Who runs it after the trial?', answer: 'Name an owner before you start. Include the setup and upkeep in your comparison, so the decision covers the whole cost.' },
   { question: 'What results have other insurers had?', answer: 'We don’t have OIPA results to publish yet. That’s why we suggest measuring one of your own cases first.' },

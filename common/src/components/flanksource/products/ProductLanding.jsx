@@ -17,8 +17,8 @@ const AREA = {
   'sqlglot-go': { tone: 'ide', label: 'Software Factory' },
   telltale: { tone: 'ide', label: 'Software Factory' },
   clicky: { tone: 'ide', label: 'Software Factory' },
-  gomplate: { tone: 'neutral', label: 'Open source' },
-  deps: { tone: 'neutral', label: 'Open source' },
+  gomplate: { tone: 'neutral', label: 'Developer tools' },
+  deps: { tone: 'neutral', label: 'Developer tools' },
 };
 
 const KIND_STYLE = {
@@ -59,6 +59,7 @@ function SubNav({ product, tone, label, nav }) {
         product.steps && [product.stepsEyebrow, 'workflow'],
         product.gateway && [product.commandLine.eyebrow, 'command-line'],
         ['Features', 'features'],
+        product.setup && ['Install', 'install'],
       ].filter(Boolean).map(([text, id]) => <a key={id} href={`#${id}`} className="text-ink-300 no-underline hover:text-white">{text}</a>)}
       {product.repo && <a href={product.repo} target="_blank" rel="noopener noreferrer" className="ml-auto font-fira text-xs text-ink-400 no-underline hover:text-white">{product.repo.replace('https://', '')}</a>}
     </div>
@@ -172,6 +173,19 @@ function Features({ product, tone }) {
   </Section>;
 }
 
+function Setup({ setup, tone }) {
+  return <Section id="install" innerClassName="grid items-center gap-10 !py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <div className="flex flex-col items-start gap-3.5">
+      <Eyebrow tone={tone}>Install</Eyebrow>
+      <p className="m-0 text-[17px] leading-relaxed text-ink-400">{setup.needs}</p>
+      <ButtonLink href={setup.link.href} variant="secondary" size="sm">{setup.link.label}</ButtonLink>
+    </div>
+    <pre className="m-0 min-w-0 overflow-x-auto whitespace-pre-wrap break-words rounded-[14px] border border-solid border-ink-700 bg-ink-925 p-5 font-fira text-[13px] leading-6 text-ink-100">
+      {setup.commands.map(command => <div key={command} className={command.startsWith('#') ? 'text-ink-400' : ''}>{command}</div>)}
+    </pre>
+  </Section>;
+}
+
 function Closing({ product }) {
   return <Section innerClassName="flex flex-col items-center gap-6 text-center">
     <Heading className="max-w-[860px]">{product.closing.title}</Heading>
@@ -205,6 +219,7 @@ export function ProductLanding({ id, explainer = null, nav = [] }) {
     {product.steps && <Steps product={product} tone={tone} />}
     {product.gateway && <CommandLine product={product} tone={tone} />}
     <Features product={product} tone={tone} />
+    {product.setup && <Setup setup={product.setup} tone={tone} />}
     <Closing product={product} />
   </>;
 }

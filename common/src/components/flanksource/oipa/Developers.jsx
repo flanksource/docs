@@ -34,6 +34,7 @@ export default function OipaDevelopers() {
     <OipaHero eyebrow={`${product('mc-oipa').name} · for developers`} title="Why is a $12.42 credit bigger than a $1,425 premium?" visual={<RejectedForm />}
       actions={<><ButtonLink href="#how-it-works">See how to find out</ButtonLink><ButtonLink href={href} variant="secondary" onClick={() => trackOipa('oipa_demo_click', 'developers', 'demo')}>{content.cta.label}</ButtonLink></>}>
       <p className="m-0 text-lg leading-[1.55] text-ink-400">It isn’t, but OIPA rejected the premium anyway. Reproduce the error, trace the number to the line that set it, and prove your fix.</p>
+      <p className="m-0 text-sm text-ink-400">This is a demo. We added the fault to a test rule on purpose, and the data is made up. The trace and results are real.</p>
     </OipaHero>
     <Explainer content={story} tone="ide" />
     <Section id="lineage" grid innerClassName="flex flex-col gap-10">

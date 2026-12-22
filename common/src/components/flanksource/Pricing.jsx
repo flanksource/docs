@@ -110,7 +110,7 @@ const Pricing = () => {
         { name: 'Prometheus', starter: true, standard: true, enterprise: true, tooltip: 'Query Prometheus metrics and monitor your existing Prometheus-based monitoring infrastructure' },
         { name: 'SQL / Mongo / Redis / Elasticsearch', starter: true, standard: true, enterprise: true, tooltip: 'Monitor database health, query performance, and data integrity across various database systems' },
         { name: 'Kubernetes', starter: true, standard: true, enterprise: true, tooltip: 'Monitor Kubernetes cluster health, pod status, resource usage, and API server availability' },
-        { name: 'Github / Azure DevOps', starter: true, standard: true, enterprise: true, tooltip: 'Monitor repository health, CI/CD pipeline status, and development workflow metrics' }
+        { name: 'Azure DevOps', starter: true, standard: true, enterprise: true, tooltip: 'Monitor repository health, CI/CD pipeline status, and development workflow metrics' }
       ]
     },
     {
@@ -130,9 +130,7 @@ const Pricing = () => {
       features: [
         { name: 'File / S3 / GCS / SFTP / SMB / CIFS', starter: true, standard: true, enterprise: true, tooltip: 'Verify file presence, integrity, and accessibility across various storage systems and protocols' },
         { name: 'Exec', starter: true, standard: true, enterprise: true, tooltip: 'Execute custom scripts and commands to perform complex health checks and validations' },
-        { name: 'JUnit', starter: true, standard: true, enterprise: true, tooltip: 'Run JUnit test suites as health checks to validate application functionality' },
-        { name: 'AWS EC2', starter: true, standard: true, enterprise: true, tooltip: 'Monitor EC2 instance health, perform system checks, and validate AWS infrastructure' },
-        { name: 'Kubernetes Pod/Ingress', starter: true, standard: true, enterprise: true, tooltip: 'Test pod functionality, ingress routing, and Kubernetes application health' }
+        { name: 'JUnit', starter: true, standard: true, enterprise: true, tooltip: 'Run JUnit test suites as health checks to validate application functionality' }
       ]
     },
     {
@@ -142,7 +140,7 @@ const Pricing = () => {
       features: [
         { name: 'AWS', starter: true, standard: true, enterprise: true, tooltip: 'Discover and catalog AWS resources including EC2, RDS, Lambda, S3, and more' },
         { name: 'Azure', starter: true, standard: true, enterprise: true, tooltip: 'Automatically inventory Azure resources and services across your subscriptions' },
-        { name: 'GCP (coming soon)', starter: true, standard: true, enterprise: true, tooltip: 'Google Cloud Platform resource discovery and cataloging (coming soon)' },
+        { name: 'GCP', starter: true, standard: true, enterprise: true, tooltip: 'Discover and catalog Google Cloud resources such as GKE, Cloud SQL and storage buckets' },
         { name: 'Kubernetes', starter: true, standard: true, enterprise: true, tooltip: 'Catalog Kubernetes resources including pods, services, deployments, and custom resources' },
         { name: 'Custom (SQL / HTTP)', starter: true, standard: true, enterprise: true, tooltip: 'Create custom resource catalogs using SQL queries or HTTP API endpoints' },
         { name: 'CI/CD (Azure DevOps / Github)', starter: true, standard: true, enterprise: true, tooltip: 'Track CI/CD pipelines, repositories, and deployment artifacts' },
@@ -178,7 +176,7 @@ const Pricing = () => {
       icon: <FaServer className="w-5 h-5" />,
       tooltip: 'Choose how you want to deploy Mission Control - in our cloud, your own infrastructure, or bring your own cloud for maximum control.',
       features: [
-        { name: 'Cloud', starter: true, standard: true, enterprise: true, tooltip: 'Fully managed SaaS deployment hosted and maintained by Flanksource' },
+        { name: 'Cloud, with an agent in your cluster (hybrid)', starter: true, standard: true, enterprise: true, tooltip: 'Flanksource hosts Mission Control. An agent in your cluster runs checks and keeps cloud credentials inside your network' },
         { name: 'Self-Hosted', starter: false, standard: true, enterprise: true, tooltip: 'Deploy Mission Control in your own infrastructure with full control and customization' },
         { name: 'Bring Your Own Cloud', starter: false, standard: true, enterprise: true, tooltip: 'Deploy in your cloud account with Flanksource managing the platform for you' }
       ]
@@ -269,7 +267,7 @@ const Pricing = () => {
                     }`}
                 >
                   Annual
-                  <span className="ml-2 text-sm bg-green-100 text-green-800 px-2 py-1 rounded">Save 10%</span>
+                  <span className="ml-2 text-sm bg-green-100 text-green-800 px-2 py-1 rounded">2 months free</span>
                 </button>
               </div>
             </div>

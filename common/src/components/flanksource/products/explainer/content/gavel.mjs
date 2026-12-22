@@ -17,7 +17,7 @@ const rerun = {
     kind: 'terminal', icon: 'terminal', title: 'app: zsh', folder: 'app', branch: 'fix-login',
     lines: [
       cmd(0, 'gavel test'),
-      spin(1, 2, 'go test -json -v -timeout=4m30s -p=3 ./...'),
+      spin(1, 2, 'go test -json -v -p=3 ./...'),
       out(2, ['red', '✗ '], 'gotest 1 packages'),
       out(2, ['red', 'Test failures (1)']),
       out(2, ['red', '✗ '], ['bright', 'TestRedirect']),
@@ -54,7 +54,7 @@ const browser = {
 
 const fixtures = {
   id: 'fixtures', label: 'Checks as files', icon: 'checklist', title: 'Write down what “done” means',
-  result: 'A fixture is a file you can review and commit. Attach the same checks to a TODO and gavel todo check reruns them outside the coding session.',
+  result: 'A fixture is a file you can review and commit. Attach the same checks to a TODO and gavel todos check reruns them outside the coding session.',
   parties: [party('file', 'Fixture', 'Markdown or YAML', 'markdown', 'client'), party('gavel', 'gavel', 'runs each check', 'terminal', 'proxy'), party('command', 'Command', 'any program', 'play', 'storage')],
   steps: [
     step('file', 'file', 'markdown', 'Describe the checks', 'One table row for each check: a name, a command and a condition.', '2 rows'),

@@ -10,7 +10,7 @@ const agent = {
     step('captain', 'captain', 'git', 'Set up the workspace', 'Each run gets its own Git worktree, away from your checkout.', 'worktree: new'),
     step('captain', 'agent', 'agent', 'Choose the model', 'Name the model, and whether it runs as an agent, a CLI or an API call.', 'agent:sonnet'),
     step('captain', 'agent', 'gear', 'Give it tools', 'Any script can be a tool, with typed input and a safety hint.', 'get_issue'),
-    step('captain', 'agent', 'lock', 'Set the permissions', 'It can edit files and run Go tests, but it can’t push.', 'git push: deny'),
+    step('captain', 'agent', 'lock', 'Set the permissions', 'It can edit files and run Go tests, but a direct git push is refused.', 'git push: deny'),
     step('agent', 'captain', 'checklist', 'Verify every turn', 'Your checks run after each turn and decide whether it’s done or needs another, up to three.', 'go vet, go test'),
   ],
   screen: {
@@ -38,7 +38,7 @@ const verify = {
   parties: [party('agent', 'Agent', 'works in turns', 'agent', 'private'), party('captain', 'captain', 'acts on the verdict', 'gear', 'proxy'), party('checks', 'Your checks', 'commands or a judge', 'checklist', 'storage')],
   steps: [
     step('agent', 'captain', 'diff', 'A turn ends', 'The agent says it’s done. captain doesn’t take its word for it.', 'turn 1'),
-    step('captain', 'checks', 'play', 'Verify it', 'Checks run after every turn: commands, a fixture file or a second model as judge.', 'go vet, go test'),
+    step('captain', 'checks', 'play', 'Verify it', 'Checks run after every turn: commands, a Gavel fixture or a second model as judge.', 'go vet, go test'),
     step('checks', 'captain', 'bug', 'Get the verdict', 'One check failed, so the verdict carries the reason.', 'failed: TestRedirect'),
     step('captain', 'agent', 'sync', 'Failed: start a new turn', 'The same session continues, with the failing output as its next instruction.', 'turn 2'),
     step('checks', 'captain', 'check', 'Verify again', 'The new turn gets its own verdict.', 'passed'),
@@ -69,13 +69,13 @@ const verify = {
 
 const compare = {
   id: 'compare', label: 'Compare models', icon: 'compare', title: 'Same prompt, two models, side by side',
-  result: 'Every run is recorded with its tokens and cost. Some costs are estimates based on list prices, and captain says which. Group them by model, session, day or tool.',
+  result: 'Every run is recorded, so you can read the answers side by side. captain cost covers Claude sessions. Some of its costs are estimates based on list prices, and captain says which.',
   parties: [party('prompt', 'review.prompt', 'one task', 'file', 'client'), party('captain', 'captain', 'starts both runs', 'gear', 'proxy'), party('models', 'Models', 'run in parallel', 'agent', 'private')],
   steps: [
     step('prompt', 'captain', 'compare', 'Name the models', 'Repeat -M for each one you want to try.', '-M … -M …'),
     step('captain', 'models', 'play', 'Run them together', 'Each model gets the same request and limits.', '2 runs'),
     step('models', 'captain', 'history', 'Record both', 'captain keeps the conversation, tool calls and result.', 'sessions'),
-    step('captain', 'prompt', 'cost', 'Compare the cost', 'See what each model used.', 'captain cost'),
+    step('captain', 'prompt', 'cost', 'Compare the answers', 'Read both runs, and see what the Claude run cost.', 'captain history'),
   ],
   screen: {
     kind: 'terminal', icon: 'terminal', title: 'app: zsh', folder: 'app', branch: 'main',
@@ -96,14 +96,14 @@ const sessions = {
     step('history', 'captain', 'eye', 'See what happened', 'Read the conversation and every tool call.', 'sessions get'),
     step('captain', 'agent', 'sync', 'Resume it', 'The same agent carries on with the conversation it already had.', '--resume'),
     step('captain', 'agent', 'comment', 'Or chat with it', 'Start a run in your browser, then queue your next message while the agent works.', '--ui'),
-    step('agent', 'history', 'history', 'Keep it all', 'Resumed turns and chats go into the same history, with their cost.', 'recorded'),
+    step('agent', 'history', 'history', 'Keep it all', 'Resumed turns and chats go into the same history.', 'recorded'),
   ],
   screen: {
     kind: 'terminal', icon: 'terminal', title: 'app: zsh', folder: 'app', branch: 'fix-login',
     lines: [
       cmd(0, 'captain sessions list --all --q fix-login'), cmd(1, 'captain sessions get SESSION_ID'),
       cmd(2, 'captain prompt run review.prompt --resume SESSION_ID'), out(3, ['dim', '# or start one you can chat with in the browser']), cmd(3, 'captain prompt run review.prompt --ui'),
-      cmd(4, 'captain cost --group-by session'),
+      cmd(4, 'captain history --summary'),
     ],
   },
   aside: {

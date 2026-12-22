@@ -28,6 +28,7 @@ export default function OipaLanding() {
       actions={<><ButtonLink href="/oipa/for-developers">For developers</ButtonLink><ButtonLink href="/oipa/for-executives" variant="secondary">For executives</ButtonLink></>}>
       <p className="m-0 text-lg leading-[1.55] text-ink-300">{oipa.summary}</p>
       <p className="m-0 text-lg leading-[1.55] text-ink-400">{oipa.example}</p>
+      <p className="m-0 text-sm text-ink-400">The premium example on these pages is a demo: we added the fault to a test rule on purpose.</p>
     </OipaHero>
     <Problems />
     <Section id="kernel" grid innerClassName="flex flex-col gap-10">

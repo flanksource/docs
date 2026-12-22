@@ -9,6 +9,7 @@
     "intro": "Keep fast tests local. Send expensive suites and linters to your own runners or Gavel Cloud. Inspect failures and rerun just the checks that failed.",
     "repo": "https://github.com/flanksource/gavel",
     "cta": { "label": "View on GitHub", "href": "https://github.com/flanksource/gavel" },
+    "secondary": { "text": "Ask about Gavel Cloud", "href": "/contact?topic=gavel-cloud" },
     "install": "gavel test --lint --fixtures",
     "screen": {
       "icon": "terminal",
@@ -39,8 +40,8 @@
     "steps": [
       {
         "icon": "chrome", "title": "Point to the problem in Chrome",
-        "body": "Select a page element and send a comment to a live Claude or Codex session. Capture a TODO with a screenshot when you want to track the fix.",
-        "example": "“The Save button disappears on small screens.”"
+        "body": "Select a page element and send a comment to a live Claude or Codex session. Capture a TODO with a screenshot when you want to track the fix. Build the extension from the Gavel repository, then load it in Chrome’s developer mode.",
+        "example": "pnpm --dir pr/ui \\\n  --filter @flanksource/gavel-extension build\n# chrome://extensions, Load unpacked:\n# extension/dist"
       },
       {
         "icon": "layers", "title": "Share test slots across worktrees",
@@ -61,13 +62,17 @@
       { "icon": "sync", "title": "Rerun only failures", "body": "--failed replays the last failures, --baseline shows only new ones, --changed narrows to your edits." },
       { "icon": "checklist", "title": "Executable fixtures", "body": "Turn YAML, JSON or Markdown into repeatable checks. Assert command output with CEL or add an AI review against a checklist." },
       { "icon": "actions", "title": "GitHub Action", "body": "Runs test and lint in CI, uploads JSON and HTML reports, and posts a sticky summary on the pull request." },
-      { "icon": "agent", "title": "AI-assisted PR fixes", "body": "gavel pr status --ai-fix fixes failing checks, pushes, and polls until the PR is green." }
+      { "icon": "agent", "title": "AI-assisted PR fixes", "body": "gavel pr ai-fix fixes failing checks and review comments, pushes, and repeats until the PR is green or it reaches its limit." }
     ],
+    "setup": {
+      "commands": ["# macOS on Apple silicon. Change the file name for Linux or Intel.","curl -fsSL https://github.com/flanksource/gavel/releases/latest/download/gavel_darwin_arm64.tar.gz | tar -xz","sudo install gavel /usr/local/bin/"],
+      "needs": "Tests, linters and fixtures need only the tools your repository already uses. TODOs and browser feedback need PostgreSQL.",
+      "link": { "label": "All downloads", "href": "https://github.com/flanksource/gavel/releases/latest" }
+    },
     "closing": {
       "title": "Try it in your repository",
-      "text": "After installing Gavel, review the checks with --dry-run, then run them together."
-    },
-    "license": "Open source"
+      "text": "Review the checks with --dry-run, then run them together."
+    }
   },
   "clicky": {
     "slug": "clicky",
@@ -84,7 +89,7 @@
       "title": "clicky",
       "lines": [
         { "kind": "cmd", "text": "entity-demo stack --help" },
-        { "kind": "out", "text": "Aliases:\n  stack, stacks, svc\n\nAvailable Commands:\n  create   Create a stack\n  delete   Delete a stack\n  get      Get a stack by ID\n  list     List stack resources\n  pause    Pause stacks by id or by filter\n  restart  Restart a stack" },
+        { "kind": "out", "text": "Aliases:\n  stack, stacks, svc\n\nAvailable Commands:\n  create      Create a stack\n  delete      Delete a stack\n  get         Get a stack by ID\n  list        List stack resources\n  update      Update a stack\n  …" },
         { "kind": "cmd", "text": "curl -X POST localhost:8080/api/v1/stack/stk-001/restart" },
         { "kind": "note", "text": "The same handler, over HTTP." }
       ]
@@ -108,7 +113,7 @@
       },
       {
         "title": "Hand it to an assistant",
-        "body": "mcp serve exposes operations as tools with groups, approval defaults and destructive hints, so an assistant calls the handlers your CLI already runs.",
+        "body": "mcp serve exposes operations as tools with groups, suggested approval modes and destructive hints, so an assistant calls the handlers your CLI already runs.",
         "example": "entity-demo mcp serve"
       }
     ],
@@ -119,8 +124,8 @@
       { "title": "Typed entity CRUD", "body": "List, get, create, update and delete become subcommands and GET, POST, PUT and DELETE routes." },
       { "title": "Actions and bulk actions", "body": "Row verbs like restart <id> become commands, POST routes and selection-toolbar buttons." },
       { "title": "Filters and lookups", "body": "Typed flags, shell completion and a lookup endpoint that drives the UI filter bar. Filters turn raw flag values into what your backend expects." },
-      { "title": "MCP tools for AI", "body": "Operations become tools with groups, approval defaults and destructive hints. Reads run at once, writes ask for approval." },
-      { "title": "Pretty output, any format", "body": "pretty tags render structs as tables, trees, JSON, YAML, CSV, Markdown, HTML, PDF or Excel." }
+      { "title": "MCP tools for AI", "body": "Operations become tools with groups, suggested approval modes and hints that mark reads and destructive writes. Your assistant decides when to ask you." },
+      { "title": "Pretty output, any format", "body": "pretty tags render structs as tables, trees, JSON, YAML, CSV, Markdown or HTML. Import the PDF or Excel package to add those." }
     ],
     "closing": {
       "title": "Build a CLI that is also an API.",
@@ -154,7 +159,7 @@
       "title": "ceval",
       "lines": [
         { "kind": "cmd", "text": "ceval -f pods.yaml -e \"pods\n  .filter(p, k8s.cpuAsMillicores(p.cpu) >= 250)\n  .map(p, {'pod': p.name, 'mCPU': k8s.cpuAsMillicores(p.cpu)})\"" },
-        { "kind": "out", "text": "[\n  {\"mCPU\": 250,  \"pod\": \"api-7d9f\"},\n  {\"mCPU\": 1500, \"pod\": \"worker-5c2a\"}\n]" },
+        { "kind": "out", "text": "[\n  {\n    \"mCPU\": 250,\n    \"pod\": \"api-7d9f\"\n  },\n  {\n    \"mCPU\": 1500,\n    \"pod\": \"worker-5c2a\"\n  }\n]" },
         { "kind": "note", "text": "Output from cmd/ceval, the evaluator in the repository." }
       ]
     },
@@ -180,7 +185,7 @@
       },
       {
         "title": "JavaScript",
-        "body": "Set the Javascript field once the js extension is registered. gomplate compiles each program against the shared function library and caches it between calls.",
+        "body": "Set the Javascript field once the js extension is registered. Scripts can call the shared function library. Go templates and CEL programs are cached between calls; JavaScript runs from source each time.",
         "example": "gomplate.Register(js.Extension())"
       }
     ],
@@ -204,7 +209,7 @@
     "slug": "deps",
     "name": "Deps",
     "title": "deps: cross-platform dependency manager",
-    "description": "Install binaries and runtimes reproducibly from GitHub, GitLab, Maven and URLs, with lock files and checksum verification. Use it as a CLI, a GitHub Action or an embeddable Go library.",
+    "description": "Install binaries and runtimes from GitHub, GitLab, Maven and URLs, with lock files and checksum verification. Use it as a CLI, a GitHub Action or an embeddable Go library.",
     "eyebrow": "BINARY AND RUNTIME PACKAGE MANAGER",
     "headline": "Install any tool. Reproducibly.",
     "intro": "deps goes beyond simple binary installation. It provides flexible package management, runtime auto-installation for Node.js, Python, Java and PowerShell scripts, and embeds directly into your Go applications.",
@@ -214,10 +219,11 @@
     "terminal": {
       "title": "deps",
       "lines": [
-        { "kind": "cmd", "text": "deps install kubectl helm jq" },
-        { "kind": "cmd", "text": "deps install yq@v4.40.5" },
+        { "kind": "note", "text": "# list your tools in deps.yaml, then pin and install them" },
         { "kind": "cmd", "text": "deps lock" },
-        { "kind": "note", "text": "deps-lock.yaml records resolved versions and checksums for reproducible builds." }
+        { "kind": "cmd", "text": "deps install --check" },
+        { "kind": "note", "text": "# or install one tool at a version" },
+        { "kind": "cmd", "text": "deps install yq@v4.40.5" }
       ]
     },
     "chipsLabel": "Package sources",
@@ -231,13 +237,13 @@
     "steps": [
       {
         "title": "CLI",
-        "body": "Install multiple tools at once, pin versions, and generate a lock file for reproducible builds.",
-        "example": "deps install kubectl helm jq"
+        "body": "List your tools in deps.yaml. deps lock pins the version of each one, and deps install uses those versions.",
+        "example": "deps lock\ndeps install --check"
       },
       {
         "title": "GitHub Action",
         "body": "A native action with multi-platform support and intelligent caching.",
-        "example": "- uses: flanksource/deps@v1\n  with:\n    tools: |\n      yq\n      kubectl"
+        "example": "- uses: flanksource/deps@v1.0.65\n  with:\n    tools: |\n      yq\n      kubectl"
       },
       {
         "title": "Go library",
@@ -251,21 +257,20 @@
       { "title": "7+ package sources", "body": "GitHub (releases, tags, builds), GitLab, Apache, Maven and direct URLs with smart auto-detection." },
       { "title": "Runtime auto-installation", "body": "Auto-install and run Node.js, Python, Java and PowerShell scripts with dependency management." },
       { "title": "Built-in registry", "body": "Pre-configured defaults for 30+ popular tools such as kubectl, helm, jq, yq, kind, postgres and maven." },
-      { "title": "Lock files", "body": "Reproducible builds with deps-lock.yaml containing resolved versions and checksums." },
-      { "title": "Checksum verification", "body": "Multiple strategies including inline checksums, URL patterns and CEL expressions." },
+      { "title": "Lock files", "body": "deps-lock.yaml records the version, URL and checksum of each tool. Commit it, and everyone installs the same versions." },
+      { "title": "Checksum verification", "body": "Downloads are compared with the publisher’s checksum where there is one. --check also compares the installed file with your lock file." },
       { "title": "CEL post-processing and directory mode", "body": "Transform downloads with glob(), unarchive(), move() and chmod(), or install full applications with symlink management." }
     ],
     "closing": {
       "title": "Stop scripting curl and tar.",
-      "text": "Install deps, run deps install, and commit the lock file."
-    },
-    "license": "Open source"
+      "text": "List your tools in deps.yaml, run deps lock, and commit both files."
+    }
   },
   "captain": {
     "slug": "captain",
     "name": "captain",
     "title": "captain: run, record and verify AI agent prompts",
-    "description": "Package an agent in one .prompt file: task, setup, model, tools, permissions and checks. captain runs it on Claude, Codex or API models and records history and cost.",
+    "description": "Package an agent in one .prompt file: task, setup, model, tools, permissions and checks. captain runs it on Claude, Codex or API models and records every session.",
     "eyebrow": "CAPTAIN FOR AI AGENT RUNS",
     "headline": "Run, record and verify AI agent prompts.",
     "intro": "A .prompt file packages an agent: its task, setup, model, tools, permissions and the checks its work must pass. captain runs it on local agents or API models, and keeps every session in one history you can search, resume and chat with.",
@@ -330,12 +335,12 @@
       },
       {
         "icon": "checklist", "title": "Verify every turn",
-        "body": "Commands, fixtures or an LLM judge run after each turn. The verdict decides what’s next: a new turn with the failure, or your commit, push or follow-up.",
+        "body": "Commands, Gavel fixtures or an LLM judge run after each turn. The verdict decides what’s next: a new turn with the failure, or your commit, push or follow-up.",
         "example": "workflow:\n  verify:\n    commands: [go test ./...]\n    maxIterations: 3\n  commits:\n    - {on: agent, when: onVerify}"
       },
       {
         "icon": "history", "title": "One history for every session",
-        "body": "Claude Code, Codex and captain runs are in one list, across all your projects. Open any of them to see the conversation, tool calls, changes and cost.",
+        "body": "Claude Code, Codex and captain runs are in one list, across all your projects. Open any of them to see the conversation, tool calls and changes.",
         "example": "captain sessions list --all"
       },
       {
@@ -350,18 +355,23 @@
       }
     ],
     "featuresEyebrow": "What you get",
-    "featuresHeading": "Agent runs you can repeat, compare and cost.",
+    "featuresHeading": "Agent runs you can repeat and compare.",
     "features": [
       { "icon": "file", "title": "Agents as files", "body": "One .prompt file holds the task, setup, model, tools, permissions, budget and checks." },
       { "icon": "compare", "title": "Compare models", "body": "-M runs one prompt once per runtime in parallel, e.g. agent:sonnet beside cli:sonnet-5." },
-      { "icon": "shield", "title": "Verify every turn", "body": "Commands, LLM judges or fixtures give each turn a verdict, which starts a new turn or your next step. Run them yourself with captain verify." },
-      { "icon": "cost", "title": "History and cost", "body": "Search every Claude, Codex and captain session; group token cost by session, model, day or tool." },
+      { "icon": "shield", "title": "Verify every turn", "body": "Commands, LLM judges or Gavel fixtures give each turn a verdict, which starts a new turn or your next step. Run them yourself with captain verify." },
+      { "icon": "cost", "title": "History and cost", "body": "Search every Claude, Codex and captain session. For Claude sessions, captain cost groups tokens and cost by session, model, day or tool." },
       { "icon": "server", "title": "Local workbench", "body": "captain serve --open starts the prompt workbench, session browser and agent chat in your browser." },
       { "icon": "lock", "title": "Sandboxes and hooks", "body": "Generate container and sandbox configs; install Claude Code hooks for checks and monitoring." }
     ],
+    "setup": {
+      "commands": ["# macOS on Apple silicon. Change the file name for Linux or Intel.","curl -fsSL https://github.com/flanksource/captain/releases/latest/download/captain_darwin_arm64.tar.gz | tar -xz","sudo install captain /usr/local/bin/"],
+      "needs": "Local agents need their own command line tool, signed in. API models need a key. captain serve and saved sessions need PostgreSQL. Fixture checks need Gavel.",
+      "link": { "label": "All downloads", "href": "https://github.com/flanksource/captain/releases/latest" }
+    },
     "closing": {
       "title": "Run a prompt against this repository.",
-      "text": "Install the binary, check which runtimes are ready, and ask your agent to explain the code you are in."
+      "text": "Check which runtimes are ready with captain whoami, then ask your agent to explain the code you are in."
     }
   },
   "gavel-proxy": {
@@ -372,7 +382,7 @@
     "eyebrow": "GAVEL-PROXY FOR SHARED LINUX BUILDERS",
     "headline": "A ready workspace for any Git commit.",
     "intro": "Open a commit over SSH, run it with Docker or send it your tests. Each workspace is private and starts with the dependencies and caches your organization already has, so you wait only for what changed.",
-    "cta": { "label": "Talk to us about gavel-proxy", "href": "/contact?topic=gavel-proxy" },
+    "cta": { "label": "Request access", "href": "/contact?topic=gavel-proxy" },
     "secondary": { "text": "See how it starts", "href": "#journey" },
     "install": "gavel test --lint --remote=builder",
     "screen": {
@@ -395,9 +405,9 @@
       ]
     },
     "stat": {
-      "value": "≈120×",
-      "label": "Initial template setup vs. fresh workspace startup",
-      "detail": "Clicky UI pilot: preparing the template took 122.84 seconds and the first fresh workspace was ready in 1.07 seconds, reusing 1,087 installed packages. Dependencies were unchanged between the two. Startup covers Git preparation and input checks after the push; it excludes SSH latency and test execution."
+      "value": "1.07 s",
+      "label": "to start a fresh workspace from a prepared template",
+      "detail": "One measurement, from our Clicky UI pilot. Preparing the template first took 122.84 seconds. The workspace then started in 1.07 seconds, reusing 1,087 installed packages, with no dependency changes in between. Startup covers Git preparation and input checks after the push; it excludes SSH latency and test execution."
     },
     "chipsLabel": "Built on protocols your tools already support",
     "chips": [
@@ -412,7 +422,10 @@
       { "icon": "eye", "title": "Preview a template", "body": "Build a candidate, inspect its steps and timings, then promote it. Promote an older one to roll back." },
       { "icon": "diff", "title": "Find out why it reran", "body": "Compare two templates to see whether inputs, dependencies, environment or an earlier step caused a rebuild." },
       { "icon": "graph", "title": "See what the cache holds", "body": "Group usage by repository, package or pull request, and preview what a cleanup would remove." },
-      { "icon": "folder", "title": "Keep a named workspace", "body": "Reuse one private checkout across several commands when you don’t want a fresh one each time." }
+      { "icon": "folder", "title": "Keep a named workspace", "body": "Reuse one private checkout across several commands when you don’t want a fresh one each time." },
+      { "icon": "shield", "title": "Know what is isolated", "body": "Each test job has its own files, but jobs on one builder share its network. Use separate builders for teams that must not reach each other." },
+      { "icon": "github", "title": "Keep forks read-only", "body": "Give pull requests from forks their own key, without permission to publish caches or templates." },
+      { "icon": "server", "title": "What a builder needs", "body": "A dedicated Linux host with systemd, containerd 2 and its own Btrfs filesystem. Workspaces you reopen over SSH, and volumes for pods, need a Kubernetes cluster." }
     ],
     "closing": {
       "title": "Open your next commit on a builder.",
@@ -427,8 +440,8 @@
     "eyebrow": "GAVEL-CACHE FOR LOCAL GO BUILDS",
     "headline": "See what fills your Go build cache.",
     "intro": "Find out which project, package or AI agent used the space, then delete what you no longer need. It runs on your machine, with no server or account, and is part of the gavel-proxy command.",
-    "cta": { "label": "Install and track a build", "href": "https://flanksource.github.io/gavel-proxy/getting-started/" },
-    "secondary": { "text": "Share caches across a team", "href": "/gavel-proxy" },
+    "cta": { "label": "Request access", "href": "/contact?topic=gavel-cache" },
+    "secondary": { "text": "Read the guide", "href": "https://flanksource.github.io/gavel-proxy/getting-started/" },
     "install": "GOCACHEPROG=\"gavel-proxy track --reporter local:demo\" go test ./...",
     "screen": {
       "icon": "go",
@@ -490,15 +503,15 @@
   "uir": {
     "slug": "uir",
     "name": "UIR",
-    "title": "UIR - compare code and schema changes across languages",
-    "description": "UIR indexes code and relational schemas in a language-independent model so you can compare structural changes, query code and inspect revision history.",
+    "title": "UIR: compare code and schema changes by symbol",
+    "description": "UIR indexes Go code and relational schemas in a language-independent model so you can compare structural changes, query code and inspect revision history.",
     "eyebrow": "UNIVERSAL INTERMEDIATE REPRESENTATION",
     "headline": "Review code changes by symbol.",
     "intro": "Flanksource Software Factory uses UIR to give reviewers and agents a shared model of code and database schemas. See which functions moved, which signatures changed and which columns a migration added.",
     "repo": "https://github.com/flanksource/uir",
     "cta": { "label": "View on GitHub", "href": "https://github.com/flanksource/uir" },
     "secondary": { "text": "Read the guide", "href": "https://github.com/flanksource/uir/blob/HEAD/docs/diff.md" },
-    "install": "make -C uir install",
+    "install": "uir add .",
     "screen": {
       "icon": "tree",
       "title": "uir",
@@ -511,7 +524,8 @@
         { "out": [["plain", "    ├── 💻 Redirect  "], ["cyan", "body"], ["green", "  +1 "], ["red", "-1"]] },
         { "out": [["plain", "    ├── ✏️ Session  "], ["yellow", "signature"], ["green", "  +2 "], ["red", "-1"]] },
         { "out": [["plain", "    ├── ➕ Session.Expired  "], ["green", "added  +4"]] },
-        { "out": [["plain", "    ╰── 🎨 Session.User  "], ["dim", "format"]] },
+        { "out": [["plain", "    ├── 🎨 Session.User  "], ["dim", "format"]] },
+        { "out": [["dim", "    ╰── …"]] },
         { "out": "" },
         { "cmd": "uir query \"SELECT symbol.name FROM callers(func:normalize)\"" },
         { "out": [["plain", "╰── symbol.name="], ["green", "\"Login\""]] }
@@ -543,16 +557,21 @@
     "featuresEyebrow": "What it does",
     "featuresHeading": "One model for code and schemas.",
     "features": [
-      { "icon": "tree", "title": "Language-independent model", "body": "Code and relational schemas are indexed in the same representation, so one set of commands works across them." },
+      { "icon": "tree", "title": "Language-independent model", "body": "Go code and relational schemas are indexed directly. Other languages can be imported in the same format, so the same commands work on them." },
       { "icon": "compare", "title": "Structural diffs", "body": "Separate signature changes from edits to function bodies." },
       { "icon": "history", "title": "Revision history", "body": "Compare a commit with its parent or review a range of revisions." },
       { "icon": "eye", "title": "Every visibility level", "body": "Choose exported symbols, internal symbols or both." },
       { "icon": "files", "title": "Untracked changes", "body": "Include new files in a working tree comparison before staging them." },
       { "icon": "search", "title": "Query code", "body": "Ask questions of the indexed model instead of searching text." }
     ],
+    "setup": {
+      "commands": ["# macOS on Apple silicon. Change the file name for Linux or Intel.","curl -fsSL https://github.com/flanksource/uir/releases/latest/download/uir_darwin_arm64.tar.gz | tar -xz","sudo install uir /usr/local/bin/"],
+      "needs": "Run it inside a Git repository that contains a Go module.",
+      "link": { "label": "All downloads", "href": "https://github.com/flanksource/uir/releases/latest" }
+    },
     "closing": {
       "title": "Diff your last commit.",
-      "text": "Clone the UIR repository and run make install inside it. Then switch to your Go project and index the module."
+      "text": "Switch to your Go project, index it, then compare HEAD with its parent."
     }
   },
   "facet": {
@@ -600,7 +619,7 @@
     "stepsHeading": "From a template to a file.",
     "steps": [
       { "icon": "download", "title": "Install the CLI", "body": "It needs Node.js 24 or later, plus Chrome for PDF, image and Office output. facet doctor tells you if something is missing.", "example": "npm install -g @flanksource/facet-cli\nfacet doctor" },
-      { "icon": "react", "title": "Write a template", "body": "Start with the page, card, list and table components, then add your own.", "example": "<StatCard label=\"Uptime\" value=\"99.98%\" />" },
+      { "icon": "react", "title": "Write a template", "body": "Start with the page, card, list and table components, then add your own.", "example": "import { StatCard } from '@flanksource/facet';\n\n<StatCard label=\"Uptime\" value=\"99.98%\" />" },
       { "icon": "pdf", "title": "Render it", "body": "Pass a data file and choose a format.", "example": "facet pdf Report.tsx -d data.json" }
     ],
     "featuresEyebrow": "What it does",
@@ -625,7 +644,7 @@
     "intro": "Review a migration as a file, then apply exactly that. Change one SQL Server script, and the scripts that depend on it run again while the rest stay put. It’s one Go binary, built on a port of the sqlglot parser.",
     "repo": "https://github.com/flanksource/sqlglot-go",
     "cta": { "label": "View on GitHub", "href": "https://github.com/flanksource/sqlglot-go" },
-    "install": "go install github.com/flanksource/sqlglot-go/cmd/sqlglot@latest",
+    "install": "docker run --rm ghcr.io/flanksource/sqlglot-go:latest version",
     "screen": {
       "icon": "database",
       "title": "sqlglot",
@@ -669,8 +688,13 @@
       { "icon": "table", "title": "Migrate data from CSV", "body": "Preview the inserts, updates and deletes before you apply them to SQL Server." },
       { "icon": "eye", "title": "Watch live queries", "body": "Point your app at a local proxy and see each query it sends to PostgreSQL or SQL Server." }
     ],
-    "closing": { "title": "Plan a migration and read it first.", "text": "Install the command and run sqlglot migrate plan against a test database. Planning doesn’t run your scripts." },
-    "license": "Apache License 2.0. A port of sqlglot by Toby Mao."
+    "setup": {
+      "commands": ["docker run --rm ghcr.io/flanksource/sqlglot-go:latest version"],
+      "needs": "You can also download the binary for Linux, macOS or Windows.",
+      "link": { "label": "All downloads", "href": "https://github.com/flanksource/sqlglot-go/releases/latest" }
+    },
+    "closing": { "title": "Plan a migration and read it first.", "text": "Run sqlglot migrate plan against a test database. Planning doesn’t run your scripts." },
+    "license": "© Calvin Cheng, Apache License 2.0. A port of sqlglot by Toby Mao, MIT License."
   },
   "telltale": {
     "slug": "telltale",
@@ -688,7 +712,8 @@
       "title": "telltale",
       "lines": [
         { "kind": "cmd", "text": "telltale trace run --http-proxy --process -- ./server" },
-        { "kind": "cmd", "text": "telltale trace list --status failed --since 2h" },
+        { "kind": "note", "text": "# read HTTPS requests in full" },
+        { "kind": "cmd", "text": "telltale trace run --http-proxy-mode mitm -- curl -sS https://example.com" },
         { "kind": "cmd", "text": "telltale trace attach --sql --http --llm 4242" },
         { "kind": "note", "text": "# attach requires supported instrumentation" }
       ]
@@ -702,7 +727,7 @@
     "steps": [
       {
         "title": "Run under trace",
-        "body": "Start your program with HTTP proxying and process capture turned on.",
+        "body": "Record your program’s processes and the HTTP requests it sends. To read HTTPS requests too, add --http-proxy-mode mitm.",
         "example": "telltale trace run --http-proxy --process -- ./server"
       },
       {
@@ -719,8 +744,8 @@
     "featuresEyebrow": "What it does",
     "featuresHeading": "Follow a request across your stack.",
     "features": [
-      { "title": "Process trees", "body": "See which child processes a command starts and how each exits." },
-      { "title": "HTTP and SQL", "body": "Capture the requests a program makes and the queries it sends to databases." },
+      { "title": "Process trees", "body": "See which child processes a command starts, and when each one starts and ends." },
+      { "title": "HTTP and SQL", "body": "Capture the requests a program sends, and its queries when you turn on SQL capture." },
       { "title": "LLM and JVM", "body": "Include LLM calls and JVM activity alongside the rest of the run." },
       { "title": "Stream as NDJSON", "body": "--follow with --format ndjson streams events while a command runs, for example curl against a URL." },
       { "title": "Filter saved traces", "body": "Filter by --status, --since or --kind to find the failed run or the process traces." },
@@ -728,7 +753,7 @@
     ],
     "closing": {
       "title": "Trace your server once.",
-      "text": "Clone the Telltale repository and run make install inside it. Then trace your server and inspect failed runs."
+      "text": "Build it from source with Go, a JDK, Node.js, pnpm and Task; the repository’s guide lists the versions. Then trace your server and inspect failed runs."
     }
   }
 }

@@ -21,6 +21,7 @@ function ReleaseSummary() {
         </dd></span>
       </div>)}
     </dl>
+    <p className="m-0 border-0 border-t border-solid border-ink-700 pt-4 text-[13px] leading-relaxed text-ink-400">{summary.note}</p>
   </figure>;
 }
 

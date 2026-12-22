@@ -134,7 +134,7 @@ function Integrations() {
         <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink-100"><Icon className="h-8 w-8" /></span>{name}
       </div>)}
     </div>
-    <SiteLink className="self-start text-idp no-underline hover:text-white" href="/docs/integrations">View all 40+ integrations →</SiteLink>
+    <SiteLink className="self-start text-idp no-underline hover:text-white" href="/docs/integrations">View all integrations →</SiteLink>
   </Section>;
 }
 
@@ -143,7 +143,7 @@ function AgentContext() {
     <div className="flex flex-col items-start gap-4">
       <Eyebrow tone="idp">Model Context Protocol</Eyebrow>
       <Heading>Give agents the context behind an alert.</Heading>
-      <p className="m-0 text-lg leading-relaxed text-ink-400">Connect your AI assistant to the Mission Control MCP server. Scope access to the resources an agent needs, limit request rates and audit tool calls.</p>
+      <p className="m-0 text-lg leading-relaxed text-ink-400">Connect your AI assistant to the Mission Control MCP server. People sign in with OAuth, and an agent can use only the resources and actions their role allows.</p>
       <ButtonLink href="/docs/guide/mcp" variant="secondary">Set up MCP</ButtonLink>
     </div>
     <div className="flex flex-col gap-4 rounded-2xl border border-solid border-ink-700 bg-ink-925 p-6">
@@ -191,7 +191,7 @@ function Install() {
   return <Section grid innerClassName="flex flex-col items-center gap-6 text-center">
     <Eyebrow tone="idp">Get started</Eyebrow>
     <Heading>Install Mission Control with Helm.</Heading>
-    <p className="m-0 text-lg text-ink-400">Host it in your own cluster or explore SaaS and hybrid deployment options.</p>
+    <p className="m-0 max-w-3xl text-lg text-ink-400">The Helm chart is free to use outside production. For production, choose a <SiteLink href="/pricing" className="text-idp underline">paid plan</SiteLink>: our cloud with an agent in your cluster, or fully self-hosted.</p>
     <div className="w-full max-w-[720px] overflow-x-auto rounded-xl border border-solid border-ink-700 text-left [&_.mb-6]:mb-0 [&_.tailwind-reset]:!whitespace-pre-wrap [&_.tailwind-reset]:break-words">
       <TerminalOutput command={[
         'helm repo add flanksource https://flanksource.github.io/charts && \\',
