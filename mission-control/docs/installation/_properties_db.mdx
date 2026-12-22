@@ -19,12 +19,14 @@ In order to connect to an existing database the secret referenced by `db.secretK
 1. Create a new secret
     ```bash
     kubectl create secret generic incident-commander-postgres \
-      --from-literal=DB_URL=postgres://postgres:postgres@db/mission_control
-      --from-literal=SSLMODE=disable
-      --from-literal=POSTGRES_HOST=db
-      --from-literal=DATABASE=mission_control
-      --from-literal=POSTGRES_USER=postgres
-      --from-literal=POSTGRES_PASSWORD=postgres
+      --namespace mission-control \
+      --from-literal=DB_URL='postgres://USER:PASSWORD@HOST:5432/mission_control?sslmode=require' \
+      --from-literal=POSTGRES_HOST=HOST \
+      --from-literal=POSTGRES_PORT=5432 \
+      --from-literal=POSTGRES_USER=USER \
+      --from-literal=POSTGRES_PASSWORD=PASSWORD \
+      --from-literal=DATABASE=mission_control \
+      --from-literal=SSLMODE=require
     ```
     <p/>
     See [Postgres Connection Strings](https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-CONNSTRING) for a full list of parameters

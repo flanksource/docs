@@ -3,7 +3,27 @@ title: SMTP / Email
 sidebar_custom_props:
   icon: email
 ---
-An SMTP server is required for sending notifications, approvals, user invites and password resets.
+Mission Control sends two kinds of email, and each has its own SMTP settings:
+
+- **Notifications and approvals** use the `incident-commander-smtp` secret.
+- **User invites and password resets** are sent by Kratos and use the `kratos.kratos.config.courier` values.
+
+## Notifications
+
+Create a secret with your SMTP settings. To use a different name, set `smtp.secretRef.name` in your Helm values.
+
+```bash
+kubectl create secret generic incident-commander-smtp \
+  --namespace mission-control \
+  --from-literal=SMTP_HOST=smtp.example.com \
+  --from-literal=SMTP_PORT=587 \
+  --from-literal=SMTP_USER=USER \
+  --from-literal=SMTP_PASSWORD=PASSWORD
+```
+
+Restart Mission Control after you change the secret.
+
+## Invites and password resets
 
 The format of `connection_uri` is `smtp|smtps://USER:PASS@host:PORT[?param=value]`
 

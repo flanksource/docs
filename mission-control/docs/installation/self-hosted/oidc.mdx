@@ -54,22 +54,24 @@ See [Providers](https://www.ory.sh/docs/kratos/social-signin/overview) more deta
 
     ```yaml title="values.yaml"
     kratos:
-        selfservice:
+      kratos:
+        config:
+          selfservice:
             methods:
-                oidc:
-                    enabled: true
-                    config:
-                        providers:
-                            - id: microsoft
-                              provider: microsoft
-                              microsoft_tenant: # The Azure AD Tenant Id
-                              client_id: #...
-                              client_secret: #...
-                              mapper_url: base64:// #base64 encoded jsonnet schema
-                              scope:
-                                - email
-                                - openid
-                                - profile
+              oidc:
+                enabled: true
+                config:
+                  providers:
+                    - id: microsoft
+                      provider: microsoft
+                      microsoft_tenant: # The Azure AD Tenant Id
+                      client_id: #...
+                      client_secret: #...
+                      mapper_url: base64:// #base64 encoded jsonnet schema
+                      scope:
+                        - email
+                        - openid
+                        - profile
     ```
     <p/>
 

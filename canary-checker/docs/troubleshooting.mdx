@@ -62,10 +62,10 @@ To run a canary outside of its normal schedule add the `next-runtime` annotation
 
 ## Pausing a canary
 
-To pause a canary from running add a `suspend: true` annotation or set the `schedule` to `0` or `@never`
+To pause a canary from running add a `suspend: "true"` annotation, or set the `schedule` to `@never`
 
 ```bash
- kubectl annotate canary <canary> supend=true
+ kubectl annotate canary <canary> suspend=true
  ```
 
 

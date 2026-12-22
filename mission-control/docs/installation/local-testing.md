@@ -183,7 +183,7 @@ metadata:
 spec:
   interval: 30
   http:
-    - url: https://httpstat.us/200
+    - url: https://httpbin.flanksource.com/status/200
       name: 'httpstat healthy'
 ```
 
