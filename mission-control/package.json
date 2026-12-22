@@ -42,6 +42,7 @@
     "react-xarrows": "^2.0.2",
     "reactflow": "^11.11.4",
     "tailwindcss": "^3.4.3",
+    "three": "^0.188.0",
     "url": "^0.11.4",
     "url-loader": "4.1.1",
     "util": "^0.12.5"
@@ -57,6 +58,7 @@
     "@iconify/tailwind": "^1.1.3",
     "@signalwire/docusaurus-plugin-llms-txt": "^1.2.2",
     "@tailwindcss/typography": "^0.5.15",
+    "ajv": "^8.20.0",
     "babel-loader": "^10.0.0",
     "glob": "^10.0.0",
     "gray-matter": "^4.0.3",
@@ -69,7 +71,8 @@
     "stylelint-config-standard": "^36.0.1",
     "unified": "^11.0.0",
     "unist-util-visit": "^5.0.0",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "yaml": "^2.9.1"
   },
   "browserslist": {
     "production": [

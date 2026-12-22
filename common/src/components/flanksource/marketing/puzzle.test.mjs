@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { camera, DEPTH, HEIGHT, puzzle, sides, WIDTH } from './puzzle.mjs';
+import { ASSEMBLY_SECONDS, COUNT, HEIGHT, puzzle, ROOF, separation, WALL, WIDTH } from './puzzle.mjs';
 
 const area = outline => outline.reduce((total, [x, y], index) => {
   const [nextX, nextY] = outline[(index + 1) % outline.length];
@@ -18,23 +18,14 @@ it('fits the pieces together with no gap or overlap', () => {
     const shared = new Set(foundations[index - 1].map(key));
     expect(outline.filter(point => shared.has(key(point))).length).toBeGreaterThan(10);
   });
-  const knobs = foundations.reduce((total, outline) => total + area(outline), 0) - 4 * WIDTH * HEIGHT;
+  const knobs = foundations.reduce((total, outline) => total + area(outline), 0) - COUNT * WIDTH * HEIGHT;
   expect(knobs).toBeGreaterThan(0);
-  expect(area(factory) + knobs).toBeCloseTo(4 * WIDTH * 130 + 4 * (WIDTH * 46) / 2 + 36 * 34 + (36 * (70 + 106)) / 2 * (46 / WIDTH), 3);
+  expect(area(factory) + knobs).toBeCloseTo(COUNT * WIDTH * (WALL + ROOF / 2), 3);
 });
 
-it('shows only the sides that face the camera', () => {
-  const outline = [[0, 0], [10, 0], [10, 10], [0, 10]];
-  const seen = view => sides({ outline, view: camera({ centre: 5, ...view }) }).length;
-  expect([seen({ yaw: 0, pitch: 0 }), seen({ yaw: 0, pitch: 0.3 }), seen({ yaw: -0.4, pitch: 0.3 })]).toEqual([0, 1, 2]);
-});
-
-it('places labels where it projects the front of a piece', () => {
-  const view = camera({ yaw: -0.5, pitch: 0.3, centre: 300 });
-  const offset = [4, 5, 6];
-  const [a, b, c, d, e, f] = view.matrix(offset);
-  const [x, y] = [120, 40];
-  const [projectedX, projectedY] = view.project([x + offset[0], y + offset[1], offset[2]]);
-  expect([a * x + c * y + e, b * x + d * y + f]).toEqual([expect.closeTo(projectedX, 6), expect.closeTo(projectedY, 6)]);
-  expect(view.depth([0, 0, 0])).toBeGreaterThan(view.depth([0, 0, -DEPTH]));
+it('parts the pieces, then leaves them locked', () => {
+  expect([0, 1, ASSEMBLY_SECONDS, 60].map(separation)).toEqual([0, 1, 0, 0]);
+  const path = Array.from({ length: 241 }, (_, index) => separation((index * ASSEMBLY_SECONDS) / 240));
+  expect(path.every(value => value >= 0 && value <= 1)).toBe(true);
+  expect(Math.max(...path.slice(1).map((value, index) => Math.abs(value - path[index])))).toBeLessThan(0.08);
 });
