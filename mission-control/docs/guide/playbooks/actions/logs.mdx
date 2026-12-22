@@ -1,5 +1,6 @@
 ---
 title: Logs
+description: Fetch logs from several backends in a playbook, for debugging or to pass to later actions such as AI analysis.
 sidebar_custom_props:
   icon: logs
 
@@ -42,7 +43,7 @@ Every backend accepts the following fields to filter, parse and deduplicate logs
 <Fields rows={[
   {field: "dedupe.window", description: "Time window for deduplication (e.g., `5m`, `1h`). Logs with identical dedupe fields within this window are merged", scheme: "duration"},
   {field: "dedupe.fields", description: "Fields to use for identifying duplicate log entries (e.g., `['message', 'level']`). Two logs that have an empty value for a field are still deduped", scheme: "[]string"},
-  {field: "match", description: "CEL expressions to filter logs after retrieval. A log is kept if any of the expressions match", scheme: "[[]MatchExpression](/docs/reference/types#match-expression)"},
+  {field: "match", description: "CEL expressions to filter logs after retrieval. A log is kept if any of the expressions match", scheme: "[[]MatchExpression](/docs/reference/types#match-pattern)"},
   {field: "parse", description: "Log format to parse the message with", scheme: "`logfmt` | `klogfmt` | `json` | `syslog` | `autodetect`"},
   {field: "mapping.id", description: "Source field names for the unique log identifier", scheme: "[]string"},
   {field: "mapping.message", description: "Source field names for the log message content", scheme: "[]string"},
@@ -103,7 +104,7 @@ Fetch logs directly from Kubernetes pods using the Kubernetes API. Logs are fetc
   {field: "namespace", description: "Namespace of the resource", scheme: "string", required: true, templatable: true},
   {field: "name", description: "Name of the resource", scheme: "string", required: true, templatable: true},
   {field: "pods", description: "Include pods matching any of these selectors. Applies when fetching logs at a higher resource level, such as a deployment spanning multiple pods", scheme: "[[]ResourceSelector](/docs/reference/resource-selector)"},
-  {field: "containers", description: "Fetch logs from only these containers", scheme: "[[]MatchExpression](/docs/reference/types#match-expression)"}
+  {field: "containers", description: "Fetch logs from only these containers", scheme: "[[]MatchExpression](/docs/reference/types#match-pattern)"}
 ]}/>
 
 <details summary="Example">

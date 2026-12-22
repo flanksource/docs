@@ -21,9 +21,9 @@ The simplest approach: poll the Microsoft Graph API directly using the [HTTP scr
     <li>Works with any Entra ID P1/P2 tenant immediately</li>
   </ComparisonBox.Pros>
   <ComparisonBox.Cons>
-    <li>You need sub-minute latency (use <a href="./event-hub">Event Hub</a> instead)</li>
+    <li>You need sub-minute latency (use <a href="/docs/integrations/azure-ad/audit-logs/event-hub">Event Hub</a> instead)</li>
     <li>You have &gt;999 sign-ins per polling interval (no auto-pagination)</li>
-    <li>Logs are already forwarded to a backend (use <a href="./logs-scraper">Logs Scraper</a>)</li>
+    <li>Logs are already forwarded to a backend (use <a href="/docs/integrations/azure-ad/audit-logs/logs-scraper">Logs Scraper</a>)</li>
     <li>You're hitting Graph API rate limits across multiple scrapers</li>
   </ComparisonBox.Cons>
 </ComparisonBox>

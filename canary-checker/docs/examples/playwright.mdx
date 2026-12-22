@@ -45,7 +45,7 @@ touch /tmp/junit-results/done
 For a complete working example, see **[canary-checker-examples/playwright](https://github.com/flanksource/canary-checker-examples/tree/main/playwright)**
 
 <HealthCheck name="junit" edition="standard"  rows={[
-  {field: "spec", description: "Pod specification", scheme: '[Spec](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.20/#podspec-v1-core) ', required: true},
+  {field: "spec", description: "Pod specification", scheme: '[Spec](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.34/#podspec-v1-core) ', required: true},
   {field: "testResults", description: "Path to JUnit test results", scheme: 'string', required: true},
   {field: "timeout", description: " Timeout in minutes to wait for specified container to finish its job", scheme: 'int', default: '5'},
   {
