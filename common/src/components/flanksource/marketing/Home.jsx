@@ -1,22 +1,26 @@
 import SiteLink from '../SiteLink';
 import React from 'react';
 import content from './content.json';
+import FactoryPuzzle from './FactoryPuzzle';
 import { trackOipa, useOipaContact } from '../oipa/Links';
 import { ButtonLink, Command, Eyebrow, Heading, Logo, OipaMock, Section, isExternal, product } from './ui';
 
 function Hero() {
   return <section className="fs-grid border-0 border-b border-solid border-ink-line">
-    <div className="mx-auto flex max-w-[1240px] flex-col items-center gap-6 px-6 py-20 text-center md:py-24">
-      <h1 className="m-0 max-w-[1000px] text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] text-ink-100 md:text-[76px]">
+    <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-6 py-16 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className="flex min-w-0 flex-col items-center gap-6 text-center lg:items-start lg:text-left">
+      <h1 className="m-0 text-[44px] font-semibold leading-[1.02] tracking-[-0.04em] text-ink-100 md:text-[64px]">
         Flanksource<br /><span className="text-ide">Software Factory</span>
       </h1>
       <p className="m-0 max-w-[760px] text-lg leading-[1.55] text-ink-400 md:text-[19px]">
         Build, test and operate enterprise software with AI agents. Your team sets the acceptance criteria, controls what agents can change and reviews the test results before release.
       </p>
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
         <ButtonLink href="#workflow">See how it works</ButtonLink>
         <ButtonLink href="/oipa" variant="secondary">Explore the OIPA implementation</ButtonLink>
       </div>
+      </div>
+      <FactoryPuzzle />
     </div>
   </section>;
 }
