@@ -13,8 +13,8 @@ For Kubernetes installs, set properties under the chart `properties` map:
 
 ```yaml
 properties:
-  logs.disable: "true"
-  ai.disable: "true"
+  logs.disable: 'true'
+  ai.disable: 'true'
   dashboard.default.view: mission-control-dashboard
 ```
 
@@ -53,35 +53,35 @@ The UI fetches `/properties` and treats feature flags as properties named
 `<feature>.disable`. A feature is disabled only when the value is exactly the
 string `true`.
 
-| Property | Effect |
-| --- | --- |
-| `topology.disable` | Hide or disable topology UI surfaces. |
-| `health.disable` | Hide or disable health UI surfaces. |
-| `incidents.disable` | Hide or disable incident UI surfaces. |
-| `config.disable` | Hide or disable config UI surfaces. |
-| `logs.disable` | Hide or disable log UI surfaces. |
-| `playbooks.disable` | Hide or disable playbook UI surfaces. |
-| `applications.disable` | Hide or disable application UI surfaces. |
-| `views.disable` | Hide or disable custom view UI surfaces. |
-| `ai.disable` | Hide or disable AI actions and prompts in UI surfaces that check this flag. |
-| `agents.disable` | Hide or disable agent UI surfaces. |
-| `settings.connections.disable` | Hide or disable connection settings. |
-| `settings.users.disable` | Hide or disable user settings. |
-| `settings.teams.disable` | Hide or disable team settings. |
-| `settings.rules.disable` | Hide or disable rules settings. |
-| `settings.config_scraper.disable` | Hide or disable config scraper settings. Also disabled when `config.disable=true`. |
-| `settings.topology.disable` | Hide or disable topology settings. Also disabled when `topology.disable=true`. |
-| `settings.health.disable` | Hide or disable health settings. Also disabled when `health.disable=true`. |
-| `settings.job_history.disable` | Hide or disable job history settings. Also disabled when `health.disable=true`. |
-| `settings.feature_flags.disable` | Hide or disable the feature flags settings page. |
-| `settings.logging_backends.disable` | Hide or disable logging backend settings. |
-| `settings.event_queue_status.disable` | Hide or disable event queue status settings. |
-| `settings.organization_profile.disable` | Hide or disable organization profile settings. |
-| `settings.notifications.disable` | Hide or disable notification settings. |
-| `settings.playbooks.disable` | Hide or disable playbook settings. |
-| `settings.integrations.disable` | Hide or disable integration settings. |
-| `settings.permissions.disable` | Hide or disable permission settings. |
-| `settings.artifacts.disable` | Hide or disable artifact settings. |
+| Property                                | Effect                                                                             |
+| --------------------------------------- | ---------------------------------------------------------------------------------- |
+| `topology.disable`                      | Hide or disable topology UI surfaces.                                              |
+| `health.disable`                        | Hide or disable health UI surfaces.                                                |
+| `incidents.disable`                     | Hide or disable incident UI surfaces.                                              |
+| `config.disable`                        | Hide or disable config UI surfaces.                                                |
+| `logs.disable`                          | Hide or disable log UI surfaces.                                                   |
+| `playbooks.disable`                     | Hide or disable playbook UI surfaces.                                              |
+| `applications.disable`                  | Hide or disable application UI surfaces.                                           |
+| `views.disable`                         | Hide or disable custom view UI surfaces.                                           |
+| `ai.disable`                            | Hide or disable AI actions and prompts in UI surfaces that check this flag.        |
+| `agents.disable`                        | Hide or disable agent UI surfaces.                                                 |
+| `settings.connections.disable`          | Hide or disable connection settings.                                               |
+| `settings.users.disable`                | Hide or disable user settings.                                                     |
+| `settings.teams.disable`                | Hide or disable team settings.                                                     |
+| `settings.rules.disable`                | Hide or disable rules settings.                                                    |
+| `settings.config_scraper.disable`       | Hide or disable config scraper settings. Also disabled when `config.disable=true`. |
+| `settings.topology.disable`             | Hide or disable topology settings. Also disabled when `topology.disable=true`.     |
+| `settings.health.disable`               | Hide or disable health settings. Also disabled when `health.disable=true`.         |
+| `settings.job_history.disable`          | Hide or disable job history settings. Also disabled when `health.disable=true`.    |
+| `settings.feature_flags.disable`        | Hide or disable the feature flags settings page.                                   |
+| `settings.logging_backends.disable`     | Hide or disable logging backend settings.                                          |
+| `settings.event_queue_status.disable`   | Hide or disable event queue status settings.                                       |
+| `settings.organization_profile.disable` | Hide or disable organization profile settings.                                     |
+| `settings.notifications.disable`        | Hide or disable notification settings.                                             |
+| `settings.playbooks.disable`            | Hide or disable playbook settings.                                                 |
+| `settings.integrations.disable`         | Hide or disable integration settings.                                              |
+| `settings.permissions.disable`          | Hide or disable permission settings.                                               |
+| `settings.artifacts.disable`            | Hide or disable artifact settings.                                                 |
 
 Rows with `source=local` are shown read-only in the Feature Flags page.
 
@@ -92,11 +92,11 @@ snippet. The value must be a JavaScript function expression. The UI executes it
 once after the authenticated user is available and passes `{ user, organization }`.
 
 ```js
-({ user, organization }) => {
+;({ user, organization }) => {
   window.analytics?.identify(user?.id, {
     email: user?.email,
     organization: organization?.name
-  });
+  })
 }
 ```
 
@@ -106,15 +106,15 @@ the snippet hook.
 
 ## Dashboard Properties
 
-| Property | Effect |
-| --- | --- |
-| `dashboard.default.view` | Backend `/api/dashboard` view selector. Accepts `namespace/name` or name and defaults to `mission-control-dashboard`. |
-| `defaults.dashboard_view` | UI sidebar dashboard navigation selector. Accepts view UUID, `namespace/name`, or name. |
+| Property                  | Effect                                                                                                                |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `dashboard.default.view`  | Backend `/api/dashboard` view selector. Accepts `namespace/name` or name and defaults to `mission-control-dashboard`. |
+| `defaults.dashboard_view` | UI sidebar dashboard navigation selector. Accepts view UUID, `namespace/name`, or name.                               |
 
 ## Proxy Property
 
-| Property | Effect |
-| --- | --- |
+| Property        | Effect                                                                                                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `proxy.disable` | In Clerk auth mode, overrides the organization's `direct` metadata. When true, the UI bypasses the proxy and points API clients at the organization's `backend_url`. |
 
 ## Debug And Trace
