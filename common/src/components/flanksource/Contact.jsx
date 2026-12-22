@@ -1,303 +1,129 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { useLocation } from '@docusaurus/router';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import SiteLink from './SiteLink';
-import React, { useState } from 'react';
-import {
-  FaPhone,
-  FaEnvelope,
-  FaSlack,
-  FaBriefcase,
-  FaGithub,
-  FaLinkedin,
-  FaPaperPlane,
-  FaSpinner
-} from 'react-icons/fa';
-import Navigation from './Navigation';
+import { Heading } from './marketing/ui';
+import { EMAIL, mailto, sendEnquiry, topicFrom, TOPICS } from './enquiry.mjs';
 
-const Contact = () => {
-  const [formData, setFormData] = useState({
-    email: '',
-    name: '',
-    phone: '',
-    message: ''
-  });
+const PHONES = [
+  { country: 'United States', number: '+1 559 206 3928' },
+  { country: 'South Africa', number: '+27 87 250 0990' },
+  { country: 'Israel', number: '+972 50 709 3971' },
+  { country: 'United Kingdom', number: '+44 330 058 0206' },
+];
+const EMPTY = { name: '', email: '', phone: '', message: '' };
+const INPUT = 'box-border w-full rounded-lg border border-solid border-ink-600 bg-ink-950 px-3.5 py-3 font-inter text-base text-ink-100 placeholder:text-ink-400 focus:border-ide focus:outline-none focus:ring-2 focus:ring-ide/40 disabled:opacity-60';
+const TURNSTILE = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState(null); // 'success', 'error', or null
+function Field({ id, label, optional, children }) {
+  return <div className="flex min-w-0 flex-col gap-2">
+    <label htmlFor={id} className="text-sm font-medium text-ink-100">{label}{optional && <span className="text-ink-400"> (optional)</span>}</label>
+    {children}
+  </div>;
+}
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setSubmitStatus(null);
-
-    try {
-      // Create FormData object for multipart form submission
-      const formDataToSubmit = new FormData();
-      formDataToSubmit.append('email', formData.email);
-      formDataToSubmit.append('name', formData.name);
-      formDataToSubmit.append('phone', formData.phone);
-      formDataToSubmit.append('message', formData.message);
-      formDataToSubmit.append('timestamp', new Date().toISOString());
-      formDataToSubmit.append('source', window.location);
-
-      const response = await fetch('https://webhook.site/flanksource-email-contact', {
-        method: 'POST',
-        body: formDataToSubmit
-      });
-
-      console.log(response)
-
-      if (response.status == 302) {
-        setSubmitStatus('success');
-        setFormData({
-          email: '',
-          name: '',
-          phone: '',
-          message: ''
-        });
-      } else {
-        throw new Error('Failed to submit form');
+function SpamCheck({ siteKey, onToken, onError }) {
+  const container = useRef(null);
+  useEffect(() => {
+    let widget;
+    let stopped = false;
+    const render = () => {
+      if (stopped || widget) return;
+      widget = window.turnstile.render(container.current, { sitekey: siteKey, theme: 'dark', size: 'flexible', callback: onToken, 'expired-callback': () => onToken(''), 'error-callback': onError });
+    };
+    let script = document.querySelector(`script[src="${TURNSTILE}"]`);
+    if (window.turnstile) render();
+    else {
+      if (!script) {
+        script = Object.assign(document.createElement('script'), { src: TURNSTILE, async: true });
+        document.head.append(script);
       }
-    } catch (error) {
-      console.error('Form submission error:', error);
-      setSubmitStatus('error');
-    } finally {
-      setIsSubmitting(false);
+      script.addEventListener('load', render);
+      script.addEventListener('error', onError);
     }
+    return () => {
+      stopped = true;
+      script?.removeEventListener('load', render);
+      script?.removeEventListener('error', onError);
+      if (widget) window.turnstile.remove(widget);
+    };
+  }, [siteKey]);
+  return <div ref={container} className="min-h-[65px]" />;
+}
+
+function ContactForm({ endpoint, siteKey }) {
+  const { search } = useLocation();
+  const [enquiry, setEnquiry] = useState({ ...EMPTY, topic: 'general' });
+  const [token, setToken] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [state, setState] = useState({ status: 'editing' });
+  useEffect(() => setEnquiry(current => ({ ...current, topic: topicFrom(search) })), [search]);
+  const change = ({ target }) => setEnquiry(current => ({ ...current, [target.name]: target.value }));
+  const sending = state.status === 'sending';
+
+  const submit = async event => {
+    event.preventDefault();
+    setState({ status: 'sending' });
+    try {
+      await sendEnquiry({ endpoint, enquiry: { ...enquiry, topic: TOPICS[enquiry.topic], page: window.location.href, turnstileToken: token } });
+      setEnquiry(current => ({ ...EMPTY, topic: current.topic }));
+      setState({ status: 'sent' });
+    } catch (error) {
+      setState({ status: 'failed', reason: error.message });
+    }
+    // Each spam check token works once, so another message needs a new check.
+    setToken('');
+    setAttempt(current => current + 1);
   };
 
-  const contactInfo = [
-    {
-      type: 'phone',
-      icon: <FaPhone className="w-5 h-5" />,
-      items: [
-        {
-          label: 'United States',
-          value: '+1 559 206 3928',
-          href: 'tel:+15592063928',
-          flag: '🇺🇸',
-          timezone: 'PST/PDT'
-        },
-        {
-          label: 'South Africa',
-          value: '+27 87 250 0990',
-          href: 'tel:+27872500990',
-          flag: '🇿🇦',
-          timezone: 'SAST'
-        },
-        {
-          label: 'Israel',
-          value: '+972 050 709 3971',
-          href: 'tel:+9720507093971',
-          flag: '🇮🇱',
-          timezone: 'IST'
-        },
-        {
-          label: 'United Kingdom',
-          value: '+44 33 0058 0206',
-          href: 'tel:+443300580206',
-          flag: '🇬🇧',
-          timezone: 'GMT/BST'
-        }
-      ]
-    },
-    {
-      type: 'email',
-      icon: <FaEnvelope className="w-5 h-5" />,
-      items: [
-        { label: 'General Inquiries', value: 'hi@flanksource.com', href: 'mailto:hi@flanksource.com' }
-      ]
-    },
-    {
-      type: 'slack',
-      icon: <FaSlack className="w-5 h-5" />,
-      items: [
-        { label: 'Join our Community', value: 'flanksource.slack.com', href: 'https://flanksource.slack.com/' }
-      ]
-    }
-  ];
-
-  return (
-    <div className='bg-gray-50'>
-      <Navigation />
-      <div className='py-10'>        {/* Main Contact Section */}
-        <div className="relative isolate overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 rounded-xl shadow-2xl max-w-5xl mx-auto">
-
-
-          {/* Subtle overlay for depth */}
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-transparent to-blue-900/20"></div>
-
-          <div className="relative text-white items-center flex-col text-lg justify-center py-10 flex w-full">
-            <h2 className="text-white text-[2.50rem] leading-none font-bold mb-10">Get in Touch</h2>
-            <div className="w-full mt-0 mx-0 mb-3.5 px-8 md:px-10 sm:px-6">
-              <form onSubmit={handleSubmit} className="flex flex-row lg:flex-row gap-6">
-                <div className="w-full lg:w-1/2 text-white flex flex-col">
-                  <div className="w-full mb-5">
-                    <label className="font-medium mb-2 block text-lg text-white">
-                      Email
-                    </label>
-                    <input
-                      className="bg-white/10 border border-white/20 text-white placeholder-blue-200 cursor-text text-lg py-3 px-4 w-full rounded-xl focus:ring-2 focus:ring-white focus:border-white transition-all duration-200 shadow-sm backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      placeholder="your.email@company.com"
-                      type="email"
-                      disabled={isSubmitting}
-                      required
-                    />
-                  </div>
-                  <div className="w-full mb-5">
-                    <label className="font-medium mb-2 block text-lg text-white">
-                      Name
-                    </label>
-                    <input
-                      className="bg-white/10 border border-white/20 text-white placeholder-blue-200 cursor-text text-lg py-3 px-4 w-full rounded-xl focus:ring-2 focus:ring-white focus:border-white transition-all duration-200 shadow-sm backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      placeholder="Your full name"
-                      type="text"
-                      disabled={isSubmitting}
-                      required
-                    />
-                  </div>
-                  <div className="w-full mb-5">
-                    <label className="font-medium mb-2 block text-lg text-white">
-                      Phone Number
-                    </label>
-                    <input
-                      className="bg-white/10 border border-white/20 text-white placeholder-blue-200 cursor-text text-lg py-3 px-4 w-full rounded-xl focus:ring-2 focus:ring-white focus:border-white transition-all duration-200 shadow-sm backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      placeholder="+1 (555) 123-4567"
-                      type="tel"
-                      disabled={isSubmitting}
-                    />
-                  </div>
-                </div>
-                <div className="w-full lg:w-1/2 text-white flex flex-col">
-                  <div className="w-full mb-5 flex-1">
-                    <label className="font-medium mb-2 block text-lg text-white">
-                      Your message
-                    </label>
-                    <textarea
-                      className="bg-white/10 border border-white/20 text-white placeholder-blue-200 cursor-text text-lg py-3 h-full mb-5 px-4 resize-none w-full min-h-[180px] rounded-xl focus:ring-2 focus:ring-white focus:border-white transition-all duration-200 shadow-sm backdrop-blur-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                      name="message"
-                      rows="5"
-                      value={formData.message}
-                      onChange={handleInputChange}
-                      placeholder="Tell us about your project, questions, or how we can help..."
-                      disabled={isSubmitting}
-                      required
-                    />
-                  </div>
-                  <div className="mt-10 mb-10">
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className={`bg-white  text-blue-600 hover:text-blue-900 cursor-pointer font-bold text-lg py-3 px-6 text-center hover:bg-gray-100  w-full rounded-xl transition-all duration-200 shadow-sm ${isSubmitting ? 'opacity-75 cursor-not-allowed' : ''
-                        }`}
-                    >
-                      {isSubmitting ? (
-                        <span className="flex items-center justify-center">
-                          <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                          </svg>
-                          Sending...
-                        </span>
-                      ) : (
-                        'Send message'
-                      )}
-                    </button>
-
-                    {/* Success/Error Messages */}
-                    {submitStatus === 'success' && (
-                      <div className="mt-4 p-4 bg-green-500/20 border border-green-400/30 rounded-lg">
-                        <p className="text-green-100 text-center font-medium">
-                          ✓ Thank you! Your message has been sent successfully. We'll get back to you soon.
-                        </p>
-                      </div>
-                    )}
-
-                    {submitStatus === 'error' && (
-                      <div className="mt-4 p-4 bg-red-500/20 border border-red-400/30 rounded-lg">
-                        <p className="text-red-100 text-center font-medium">
-                          ✗ Sorry, there was an error sending your message. Please try again or contact us directly.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </form>
-              <div className="justify-center flex lg:flex-row md:flex-col sm:flex-col">
-                <div className="flex-col flex w-full lg:mt-10 md:mt-0 sm:mt-0">
-                  <div className="items-start justify-start flex mb-4">
-                    <img className="object-contain align-middle inline-block w-7 h-full max-w-full max-h-full mt-1 mr-3.5" src="https://cdn.prod.website-files.com/62c72370a0f3f0f10d12b623/62dfec9d0770945250d4a93c_Ellipse%201.svg" alt="US Flag" />
-                    <SiteLink className="text-white hover:text-blue-200 transition-colors duration-200" href="tel:+15592063928">
-                      +1 559 206 3928
-                    </SiteLink>
-                  </div>
-                  <div className="items-start justify-start flex mb-4">
-                    <img className="object-contain align-middle inline-block w-7 h-full max-w-full max-h-full mt-1 mr-3.5" src="https://cdn.prod.website-files.com/62c72370a0f3f0f10d12b623/62dfec9d126d120ed693c25b_Ellipse%202.svg" alt="South Africa Flag" />
-                    <SiteLink className="text-white hover:text-blue-200 transition-colors duration-200" href="tel:+27872500990">
-                      +27 87 250 0990
-                    </SiteLink>
-                  </div>
-                </div>
-                <div className="flex-col flex w-full lg:mt-10 md:mt-0 sm:mt-0">
-                  <div className="items-start justify-start flex mb-4">
-                    <img className="object-contain align-middle inline-block w-7 h-full max-w-full max-h-full mt-1 mr-3.5" src="https://cdn.prod.website-files.com/62c72370a0f3f0f10d12b623/62dfec9d077094bf87d4a93b_Ellipse%203.svg" alt="Israel Flag" />
-                    <SiteLink className="text-white hover:text-blue-200 transition-colors duration-200" href="tel:+9720507093971">
-                      +972 050 709 3971
-                    </SiteLink>
-                  </div>
-                  <div className="items-start justify-start flex mb-4">
-                    <img className="object-contain align-middle inline-block w-7 h-full max-w-full max-h-full mt-1 mr-3.5" src="https://cdn.prod.website-files.com/62c72370a0f3f0f10d12b623/62dfec9ec453647f46c29a92_eu.svg" alt="EU Flag" />
-                    <SiteLink className="text-white hover:text-blue-200 transition-colors duration-200" href="tel:+443300580206">
-                      +44 33 0058 0206
-                    </SiteLink>
-                  </div>
-                </div>
-                <div className="flex-col flex w-full lg:mt-10 md:mt-0 sm:mt-0">
-                  <div className="items-start justify-start flex mb-4">
-                    <img className="object-contain align-middle inline-block w-7 h-full max-w-full max-h-full mt-1 mr-3.5" src="https://cdn.prod.website-files.com/62c72370a0f3f0f10d12b623/62dfec9de48379637a5c721b_eva_email-outline.svg" alt="Email Icon" />
-                    <SiteLink className="text-white hover:text-blue-200 transition-colors duration-200" href="mailto:hi@flanksource.com">
-                      hi@flanksource.com
-                    </SiteLink>
-                  </div>
-                  <div className="items-start justify-start flex mb-4">
-                    <img className="object-contain align-middle inline-block w-7 h-full max-w-full max-h-full mt-1 mr-3.5" src="https://cdn.prod.website-files.com/62c72370a0f3f0f10d12b623/62dfec9dae912445222b0b17_akar-icons_slack-fill.svg" alt="Slack Icon" />
-                    <SiteLink className="text-white hover:text-blue-200 transition-colors duration-200" href="https://flanksource.slack.com">
-                      flanksource.slack.com
-                    </SiteLink>
-                  </div>
-                </div>
-              </div>
-              <div className="justify-center pt-5 flex text-[1.38rem] leading-7 text-white">
-                <div className="text-center w-[43.75rem] max-w-full">
-                  Looking for careers?{" "}
-                  <SiteLink className="text-blue-200 hover:text-white font-semibold underline transition-colors duration-200" href="/careers">
-                    View all job openings
-                  </SiteLink>
-                  .
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+  const field = (name, props) => <input id={`contact-${name}`} name={name} value={enquiry[name]} onChange={change} disabled={sending} className={INPUT} {...props} />;
+  return <form onSubmit={submit} className="grid gap-5 rounded-2xl border border-solid border-ink-700 bg-ink-900 p-6 md:grid-cols-2 md:p-8">
+    <Field id="contact-name" label="Name">{field('name', { type: 'text', autoComplete: 'name', maxLength: 120, required: true })}</Field>
+    <Field id="contact-email" label="Work email">{field('email', { type: 'email', autoComplete: 'email', maxLength: 254, required: true })}</Field>
+    <Field id="contact-phone" label="Phone" optional>{field('phone', { type: 'tel', autoComplete: 'tel', maxLength: 40 })}</Field>
+    <Field id="contact-topic" label="Topic">
+      <select id="contact-topic" name="topic" value={enquiry.topic} onChange={change} disabled={sending} className={INPUT}>
+        {Object.entries(TOPICS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+      </select>
+    </Field>
+    <div className="md:col-span-2"><Field id="contact-message" label="Message">
+      <textarea id="contact-message" name="message" rows={6} value={enquiry.message} onChange={change} disabled={sending} maxLength={5000} required className={`${INPUT} resize-y`} />
+    </Field></div>
+    <div className="flex flex-col gap-4 md:col-span-2">
+      <SpamCheck key={attempt} siteKey={siteKey} onToken={setToken} onError={() => setState({ status: 'failed', reason: 'The spam check could not load.' })} />
+      <button type="submit" disabled={sending || !token} className="w-full cursor-pointer rounded-[10px] border-0 bg-ink-100 px-6 py-3.5 font-inter text-base font-semibold text-ink-950 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60">
+        {sending ? 'Sending…' : 'Send message'}
+      </button>
+      <div aria-live="polite">
+        {state.status === 'sent' && <p className="m-0 rounded-lg border border-solid border-[#1F3D33] bg-[#0C1A15] p-4 text-[#A7F3D0]">Thanks. Your message is on its way, and we'll reply by email.</p>}
+        {state.status === 'failed' && <p className="m-0 rounded-lg border border-solid border-[#4A2A26] bg-[#1A0F0E] p-4 text-[#FFB4A3]">
+          Your message wasn't sent. {state.reason} You can try again, or <a href={mailto(enquiry)} className="text-white underline">send it from your email app</a>.
+        </p>}
       </div>
+      <p className="m-0 text-sm text-ink-400">We use these details only to answer you. See the <SiteLink href="/privacy" className="text-ink-300 underline hover:text-white">privacy policy</SiteLink>.</p>
     </div>
+  </form>;
+}
 
-  );
-};
-
-export default Contact;
+export default function Contact() {
+  const { endpoint, turnstileSiteKey } = useDocusaurusContext().siteConfig.customFields.contact;
+  const link = 'text-ink-100 no-underline hover:text-white hover:underline';
+  return <section className="mx-auto grid max-w-[1240px] gap-12 px-6 py-16 md:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="flex flex-col gap-8">
+      <Heading as="h1">Get in touch</Heading>
+      <p className="m-0 text-lg leading-relaxed text-ink-300">Ask about a product, a demo or pricing. You can also email us or call.</p>
+      <dl className="m-0 grid gap-x-6 gap-y-3 sm:grid-cols-[max-content_1fr]">
+        <dt className="text-ink-400">Email</dt><dd className="m-0"><a href={`mailto:${EMAIL}`} className={link}>{EMAIL}</a></dd>
+        <dt className="text-ink-400">Slack</dt><dd className="m-0"><SiteLink href="https://flanksource.slack.com" className={link}>flanksource.slack.com</SiteLink></dd>
+        {PHONES.map(({ country, number }) => <React.Fragment key={country}>
+          <dt className="text-ink-400">{country}</dt><dd className="m-0"><a href={`tel:${number.replaceAll(' ', '')}`} className={link}>{number}</a></dd>
+        </React.Fragment>)}
+      </dl>
+      <p className="m-0 text-ink-300">Looking for a job? <SiteLink href="/careers" className="text-ink-100 underline hover:text-white">See our open roles</SiteLink>.</p>
+    </div>
+    {/* Without its Turnstile key the form can't send, so the page offers email alone. */}
+    {turnstileSiteKey
+      ? <ContactForm endpoint={endpoint} siteKey={turnstileSiteKey} />
+      : <p className="m-0 self-start rounded-2xl border border-solid border-ink-700 bg-ink-900 p-8 text-lg text-ink-300">Email <a href={`mailto:${EMAIL}`} className="text-ink-100 underline">{EMAIL}</a> and we'll reply there.</p>}
+  </section>;
+}

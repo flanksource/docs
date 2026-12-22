@@ -40,6 +40,12 @@ export default async function createConfigAsync() {
     customFields: {
       oss: false,
       productName: 'Mission Control',
+      // Loaded by Consent.jsx, and only after the visitor accepts.
+      tagManager: 'GTM-KZHC2BXZ',
+      contact: {
+        endpoint: process.env.CONTACT_ENDPOINT ?? 'https://forms.flanksource.com/contact',
+        turnstileSiteKey: process.env.TURNSTILE_SITE_KEY ?? null,
+      },
       links: {
         authentication: '/docs/reference/env-var',
         secrets: '/docs/reference/env-var',
@@ -359,9 +365,6 @@ export default async function createConfigAsync() {
         'classic',
         /** @type {import('@docusaurus/preset-classic').Options} */
         ({
-          googleTagManager: {
-            containerId: 'GTM-KZHC2BXZ',
-          },
           docs: {
             // Documentation served under /docs/ subdirectory
             routeBasePath: '/docs',

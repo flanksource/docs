@@ -1,3 +1,4 @@
+import { CookieSettings } from './Consent';
 import SiteLink from './flanksource/SiteLink';
 export default function Footer() {
   return <footer className='site-footer'>
@@ -49,6 +50,7 @@ export default function Footer() {
             <SiteLink className="mb-3 secondary " href="/terms">
               Terms and Conditions
             </SiteLink>
+            <CookieSettings className="mb-3 text-white/[0.8] hover:text-white" />
           </div>
           <div className="items-center justify-start flex" >
             <SiteLink className="items-center flex-col justify-center flex max-w-full mr-7 secondary" href="https://github.com/flanksource" aria-label="Flanksource on GitHub" >

@@ -1,5 +1,6 @@
 import SiteLink from '../SiteLink';
 import React from 'react';
+import { CookieSettings } from '../../Consent';
 import { isExternal, product } from './ui';
 
 const COLUMNS = [
@@ -31,6 +32,7 @@ export default function SiteFooter() {
       <span>© {new Date().getFullYear()} Flanksource Inc.</span>
       <SiteLink href="/privacy" className="text-[#8A94A7] no-underline hover:text-white">Privacy</SiteLink>
       <SiteLink href="/terms" className="text-[#8A94A7] no-underline hover:text-white">Terms</SiteLink>
+      <CookieSettings className="text-[#8A94A7] hover:text-white" />
       <SiteLink href="https://www.linkedin.com/company/flanksource/" target="_blank" rel="noopener noreferrer" className="text-[#8A94A7] no-underline hover:text-white">LinkedIn</SiteLink>
     </div>
   </footer>;

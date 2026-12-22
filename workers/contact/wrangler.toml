@@ -1,0 +1,31 @@
+# Emails enquiries from the contact form at https://flanksource.com/contact. It stores nothing.
+#
+# Before the first deploy, set the Turnstile secret: pnpm wrangler secret put TURNSTILE_SECRET
+# Build the site with the matching public key in TURNSTILE_SITE_KEY.
+name = "flanksource-contact"
+main = "index.ts"
+compatibility_date = "2026-07-21"
+workers_dev = false
+preview_urls = false
+
+routes = [
+  { pattern = "forms.flanksource.com", custom_domain = true }
+]
+
+[vars]
+ALLOWED_ORIGINS = "https://flanksource.com,https://www.flanksource.com"
+EMAIL_FROM = "website@app.flanksource.com"
+EMAIL_TO = "hi@flanksource.com"
+
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["website@app.flanksource.com"]
+allowed_destination_addresses = ["hi@flanksource.com"]
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1101"
+simple = { limit = 5, period = 60 }
+
+[observability]
+enabled = true
