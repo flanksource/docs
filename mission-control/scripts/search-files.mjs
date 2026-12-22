@@ -1,21 +1,13 @@
 import { copyFileSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-
-// Canary Checker's scripting and secrets docs are also linked into the reference section, which is the address search engines should use.
-export function mainAddress(path) {
-  return path
-    .replace(/^\/docs\/guide\/canary-checker\/scripting(?=\/|$)/, '/docs/reference/scripting')
-    .replace(/^\/docs\/guide\/canary-checker\/concepts\/secret-management$/, '/docs/reference/env-var')
-    .replace(/^\/docs\/guide\/canary-checker\/types$/, '/docs/reference/types')
-    .replace(/^\/docs\/guide\/canary-checker\/concepts\/image-variants$/, '/docs/reference/image-variants');
-}
+import { canonicalUrl } from '../../common/src/components/canonicalUrl.mjs';
 
 // The sitemap must list the same addresses as each page's canonical link, where only docs section indexes end in a slash.
 export async function createSitemapItems({ defaultCreateSitemapItems, ...params }) {
   const items = await defaultCreateSitemapItems(params);
   return items
     .map(item => { const url = new URL(item.url); return { ...item, url: url.pathname === '/' || url.pathname.startsWith('/docs/') ? url.href : url.href.replace(/\/$/, '') }; })
-    .filter(({ url }) => { const { pathname } = new URL(url); return mainAddress(pathname) === pathname; });
+    .filter(({ url }) => canonicalUrl(url) === url);
 }
 
 export function addNoindex(html, name) {

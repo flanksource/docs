@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { addNoindex, createSitemapItems, mainAddress } from './search-files.mjs';
+import { addNoindex, createSitemapItems } from './search-files.mjs';
 
 describe('sitemap', () => {
-  it('matches the canonical links and lists a shared doc once', async () => {
+  it('matches the canonical links and leaves out copies of canarychecker.io', async () => {
     const urls = ['/', '/pricing/', '/docs/', '/docs/how-it-works', '/docs/guide/canary-checker/scripting/', '/docs/guide/canary-checker/scripting/cel', '/docs/reference/scripting/cel'];
     const items = await createSitemapItems({ defaultCreateSitemapItems: async () => urls.map(path => ({ url: `https://flanksource.com${path}` })) });
     expect(items.map(({ url }) => url)).toEqual(['', 'pricing', 'docs/', 'docs/how-it-works', 'docs/reference/scripting/cel'].map(path => `https://flanksource.com/${path}`));
-  });
-
-  it('only redirects the docs that exist twice', () => {
-    expect(['/docs/guide/canary-checker/scripting', '/docs/guide/canary-checker/scripting-tips', '/docs/guide/canary-checker/types'].map(mainAddress))
-      .toEqual(['/docs/reference/scripting', '/docs/guide/canary-checker/scripting-tips', '/docs/reference/types']);
   });
 });
 

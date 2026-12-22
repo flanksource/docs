@@ -6,7 +6,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-import { copyLlmsTxt, createSitemapItems, hideDiagramsFromSearch, mainAddress } from './scripts/search-files.mjs';
+import { copyLlmsTxt, createSitemapItems, hideDiagramsFromSearch } from './scripts/search-files.mjs';
 import PrismLight from './src/prismLight.ts';
 import PrismDark from './src/prismDark.ts';
 
@@ -56,10 +56,6 @@ export default async function createConfigAsync() {
       oss: false,
       productName: 'Mission Control',
       companyName: 'Flanksource',
-      // Docs that exist twice on this site, and the address search engines should use for each.
-      mainAddresses: Object.fromEntries(['/', '/cel', '/gotemplate', '/javascript'].map((page) => `/docs/guide/canary-checker/scripting${page}`)
-        .concat(['concepts/secret-management', 'concepts/image-variants', 'types'].map((page) => `/docs/guide/canary-checker/${page}`))
-        .map((path) => [path, mainAddress(path)])),
       // Loaded by Consent.jsx, and only after the visitor accepts.
       tagManager: 'GTM-KZHC2BXZ',
       contact: {
