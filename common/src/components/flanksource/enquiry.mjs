@@ -22,7 +22,7 @@ export async function sendEnquiry({ endpoint, enquiry, fetch = globalThis.fetch 
     .catch(cause => { throw new Error('The contact service didn\'t answer.', { cause }); });
   if (response.ok) return;
   const { error } = await response.json().catch(() => ({}));
-  throw new Error(`${error ?? `The contact service answered ${response.status}`}.`.replace('..', '.'));
+  throw new Error(`${(error ?? `The contact service answered ${response.status}`).replace(/\.$/, '')}.`);
 }
 
 export function mailto({ name, topic, message }) {

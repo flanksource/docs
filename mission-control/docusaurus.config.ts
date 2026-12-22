@@ -44,7 +44,8 @@ export default async function createConfigAsync() {
       tagManager: 'GTM-KZHC2BXZ',
       contact: {
         endpoint: process.env.CONTACT_ENDPOINT ?? 'https://forms.flanksource.com/contact',
-        turnstileSiteKey: process.env.TURNSTILE_SITE_KEY ?? null,
+        // This key is public. It only works on flanksource.com, so other builds offer email instead of the form.
+        turnstileSiteKey: process.env.TURNSTILE_SITE_KEY ?? (process.env.VERCEL_ENV === 'production' ? '0x4AAAAAAG8rMnhrQZTgSBqO' : null),
       },
       links: {
         authentication: '/docs/reference/env-var',
