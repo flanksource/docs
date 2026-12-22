@@ -7,13 +7,26 @@ sidebar_custom_props:
 
 After scraping we can choose to retain results on the basis of name, age, count and more.
 
+## Default retention periods
+
+Config DB cleanup jobs use the following retention periods by default:
+
+| Record          | Default period                 | Cleanup behavior                             |
+| --------------- | ------------------------------ | -------------------------------------------- |
+| Config item     | 7 days after soft deletion     | Permanently delete soft-deleted config items |
+| Config change   | 60 days after creation         | Delete changes not linked to evidence        |
+| Config analysis | 60 days after last observation | Delete analysis not linked to evidence       |
+
+The cleanup jobs run once per day. The `staleItemAge` field controls when Config DB soft-deletes an unseen config item; the 7-day default controls when Config DB permanently deletes that item.
+
 The retention rules are applied for each unique catalog item. If `changes` is specified with type `X` and count `20`, last 20 changes of `X` type would be kept for each catalog item
 
-| Field          | Description                                                        | Scheme                                     |
-| -------------- | ------------------------------------------------------------------ | ------------------------------------------ |
-| `types`        | Specify retention rules for config items                           | [`[]ConfigItem`](#config-items)            |
-| `changes`      | Specify retention rules for changes                                | [`[]Change`](#changes)                     |
-| `staleItemAge` | Config items that were last scraped after this age will be deleted | [Duration](/docs/reference/types#duration) |
+| Field              | Description                                                                                                                                | Scheme                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| `types`            | Specify retention rules for config items                                                                                                   | [`[]ConfigItem`](#config-items)            |
+| `changes`          | Specify retention rules for changes                                                                                                        | [`[]Change`](#changes)                     |
+| `staleItemAge`     | Config items that were last scraped after this age will be deleted                                                                         | [Duration](/docs/reference/types#duration) |
+| `staleAnalysisAge` | Age after which an analysis the scraper no longer observes is marked as resolved. Defaults to `48h`. Use `keep` to disable auto-resolution | [Duration](/docs/reference/types#duration) |
 
 ## Config Items
 
@@ -53,7 +66,7 @@ metadata:
   name: kubernetes-scraper
 spec:
   retention:
-  	//highlight-next-line
+    //highlight-next-line
     staleItemAge: 30m
   kubernetes:
     clusterName: local

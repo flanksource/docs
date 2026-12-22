@@ -326,6 +326,8 @@ ntlm
 Ntfy
 oauth
 OAuth
+CIMD
+DCR
 objectPath
 oneOf
 Opensearch
@@ -504,3 +506,8 @@ Alliel
 Istio
 Kyverno
 Mickael
+allowlist
+approvers
+JWTs
+loopback
+userinfo

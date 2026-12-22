@@ -1,46 +1,32 @@
 ---
 title: Report
 sidebar_custom_props:
-  icon: file-chart
+  icon: view-details
 
 ---
 import Templating from "@site/docs/reference/playbooks/context.mdx"
 
 <!-- Source: modules/mission-control/api/v1/playbook_actions.go#ReportAction -->
 
-# <Icon name="file-chart"/> Report Action
+# <Icon name="view-details"/> Report Action
 
-The Report action generates formatted output from Views or inline config catalog queries. Use it to produce JSON, CSV, HTML, PDF, Markdown, or Slack-formatted data for downstream actions like notifications or artifact storage.
+Report action renders a catalog report for a set of config items and saves it as an [artifact](/docs/installation/artifacts). A report gathers everything Mission Control knows about the selected config items — their changes, insights, relationships, access and access logs — and renders it as HTML, PDF, JSON, CSV, Markdown or Slack.
 
-```yaml title="weekly-report.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Playbook
-metadata:
-  name: weekly-compliance-report
-spec:
-  on:
-    schedule:
-      - schedule: "0 9 * * MON"
-  actions:
-    - name: generate-report
-      report:
-        view: default/compliance-summary
-        format: facet-pdf
-        facet:
-          connection: connection://facet/renderer
-          pdfOptions:
-            pageSize: A4
-            landscape: false
-        variables:
-          env: production
-    - name: send-report
-      notification:
-        connection: connection://smtp/company-email
-        title: "Weekly Compliance Report"
-        body: "Please find the weekly compliance report attached."
-        attachments:
-          - "$(actions.generate-report.artifacts[0])"
+The config items to report on come from one of three places, which are mutually exclusive:
+
+- `configsFromParams` — reuse the config items already resolved from a playbook parameter named `configs` of type `configs`. This avoids a second database query and guarantees the report covers exactly what the user selected.
+- `configs` — an inline resource selector.
+- `view` — an existing [View](/docs/guide/views).
+
+```yaml title="catalog-report.yaml" file=<rootDir>/modules/mission-control/fixtures/playbooks/catalog-report.yaml {107-134}
 ```
+
+This example:
+
+1. Uses a `configs` parameter of type `configs` so the operator picks the root config items in the UI.
+2. Uses `configsFromParams: true` to reuse those resolved config items instead of querying the selected IDs again.
+3. Uses `file.path` and `facet.connection` to render `CatalogReport.tsx` through a facet server, and `sections` to
+   choose what the report covers.
 
 <Action rows={[
     {field: "report", description: "Report Action", scheme: "[Report](#report)"},
@@ -48,133 +34,80 @@ spec:
 
 ## Report
 
-<Fields rows={[
-  {field: "view", description: "Reference an existing View by `namespace/name` or just `name`. Mutually exclusive with `configs`", scheme: "string", templateable: true},
-  {field: "configs", description: "Inline config catalog query as an alternative to `view`. Mutually exclusive with `view`", scheme: "[ResourceSelector](/docs/reference/resource-selector)"},
-  {field: "format", description: "Output format for the report", scheme: "`json` \\| `csv` \\| `html` \\| `pdf` \\| `markdown` \\| `slack` \\| `facet-html` \\| `facet-pdf`"},
-  {field: "variables", description: "Variables passed to the view queries", scheme: "map[string]string", templateable: true},
-  {field: "facet", description: "Facet rendering options, required for `facet-html` and `facet-pdf` formats", scheme: "[FacetOptions](#facet)"},
+<Fields oneOf={["configsFromParams", "configs", "view"]} rows={[
+  {field: "configsFromParams", description: "Use the config items resolved from the playbook parameter named `configs`. The playbook must declare a parameter with that name and the type `configs`", scheme: "bool"},
+  {field: "configs", description: "Inline selector for the config items to report on", scheme: "[ResourceSelector](/docs/reference/resource-selector)", templatable: true},
+  {field: "view", description: "Reference an existing view by `namespace/name` or just `name`", scheme: "string", templatable: true},
+  {field: "title", description: "Overrides the default report title", scheme: "string", templatable: true},
+  {field: "format", description: "Output format", scheme: "`html` | `pdf` | `json` | `csv` | `markdown` | `slack` | `facet-html` | `facet-pdf`", templatable: true},
+  {field: "file", description: "The TSX template that renders the report. When unset, Mission Control uses the embedded `CatalogReport.tsx`", scheme: "[File](#file)", templatable: true},
+  {field: "facet", description: "Rendering options for the `facet-html` and `facet-pdf` formats", scheme: "[Facet](#facet)", templatable: true},
+  {field: "variables", description: "Variables passed to the view queries", scheme: "map[string]string", templatable: true},
+  {field: "since", description: "Time range for changes, access logs and resolved insights e.g. `30d`. Defaults to `30d`", scheme: "duration", templatable: true},
+  {field: "recursive", description: "Include all descendant config items", scheme: "bool", templatable: true},
+  {field: "groupBy", description: "How descendant data is grouped. Defaults to `none`", scheme: "`none` | `merged` | `config`", templatable: true},
+  {field: "filters", description: "Filters that Mission Control appends to the report's own filters. Explicitly selected roots remain selected; filters only apply to recursive descendants", scheme: "[]string", templatable: true},
+  {field: "sections", description: "Which sections to include in the report", scheme: "[Sections](#sections)", templatable: true},
+  {field: "changeArtifacts", description: "Embed artifacts associated with the included config changes", scheme: "bool", templatable: true},
+  {field: "expandGroups", description: "Expand group-granted access into a row per active group member", scheme: "bool", templatable: true},
+  {field: "audit", description: "Include build details, effective settings, query logs, scrapers and groups", scheme: "bool", templatable: true}
 ]}/>
 
-## Facet
+:::note
+`recursive`, `changeArtifacts`, `expandGroups`, `audit` and every field under `sections` accept either a literal boolean or a template that renders to `true` or `false`. Mission Control decodes actions before it runs templates, so `'{{ .params.recursive }}'` is valid in all of them.
+:::
 
-Facet options configure remote HTML/PDF rendering via a [Facet connection](/docs/reference/connections/facet).
+### Sections
+
+Each section defaults to the report template's own setting.
 
 <Fields rows={[
-  {field: "connection", description: "Name of the Facet connection to use for rendering", scheme: "[Connection](/docs/reference/connections/facet)", templateable: true},
-  {field: "url", description: "Direct URL of the Facet rendering service, overrides the connection URL", scheme: "string", templateable: true},
-  {field: "pdfOptions.pageSize", description: "PDF page size (e.g. `A4`, `Letter`, `A3`)", scheme: "string"},
-  {field: "pdfOptions.landscape", description: "Render PDF in landscape orientation", scheme: "bool"},
-  {field: "pdfOptions.margins.top", description: "Top margin in mm", scheme: "int"},
-  {field: "pdfOptions.margins.bottom", description: "Bottom margin in mm", scheme: "int"},
-  {field: "pdfOptions.margins.left", description: "Left margin in mm", scheme: "int"},
-  {field: "pdfOptions.margins.right", description: "Right margin in mm", scheme: "int"},
-  {field: "header", description: "HTML content for the PDF header (rendered on every page)", scheme: "string", templateable: true},
-  {field: "footer", description: "HTML content for the PDF footer (rendered on every page)", scheme: "string", templateable: true},
-  {field: "timestampUrl", description: "RFC 3161 timestamp authority URL for cryptographic PDF signing", scheme: "string", templateable: true},
+  {field: "changes", description: "Include config changes", scheme: "bool", templatable: true},
+  {field: "insights", description: "Include config insights", scheme: "bool", templatable: true},
+  {field: "resolvedInsights", description: "Include recently resolved insights", scheme: "bool", templatable: true},
+  {field: "insightDetails", description: "Render each insight's message under the affected resource. Without it, insights are only grouped and counted", scheme: "bool", templatable: true},
+  {field: "relationships", description: "Include config relationships", scheme: "bool", templatable: true},
+  {field: "access", description: "Include RBAC access", scheme: "bool", templatable: true},
+  {field: "accessLogs", description: "Include access logs", scheme: "bool", templatable: true},
+  {field: "configJSON", description: "Include the raw config JSON", scheme: "bool", templatable: true}
 ]}/>
 
-## Output
+### File
 
-The report action produces a binary artifact accessible via `.actions.<name>.artifacts[0]` in subsequent actions.
+Selects the TSX template used to render the report, either from a local path or from a git repository.
 
-```yaml
-actions:
-  - name: build-report
-    report:
-      view: default/infra-summary
-      format: pdf
-  - name: notify
-    notification:
-      connection: connection://slack/ops
-      message: "Report ready: $(actions.build-report.artifacts[0])"
-```
+<Fields oneOf={["path", "git"]} rows={[
+  {field: "path", description: "Path to a local TSX file. A relative path is resolved against the working directory e.g. `report/CatalogReport.tsx`. The file's directory must contain the report scaffold", scheme: "string", templatable: true},
+  {field: "git", description: "A TSX file inside a git repository", scheme: "[Git](#git)", templatable: true}
+]}/>
 
-<details summary="Example: Inline configs query to JSON artifact">
+#### Git
 
-```yaml title="configs-json-report.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Playbook
-metadata:
-  name: export-unhealthy-configs
-spec:
-  actions:
-    - name: find-unhealthy
-      report:
-        configs:
-          health: unhealthy
-          types:
-            - Kubernetes::Deployment
-        format: json
-        variables:
-          cluster: production
-```
+<Fields rows={[
+  {field: "url", description: "URL of the git repository", scheme: "string", required: true, templatable: true},
+  {field: "file", description: "Path to the TSX file within the repository", scheme: "string", required: true, templatable: true},
+  {field: "connection", description: "Connection name used for credentials to the git repo", scheme: "string", templatable: true},
+  {field: "base", description: "Branch to clone. Defaults to `main`", scheme: "string", templatable: true}
+]}/>
 
-</details>
+### Facet
 
-<details summary="Example: View to HTML email report">
+The `facet-html` and `facet-pdf` formats render the report through a facet server.
 
-```yaml title="html-email-report.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Playbook
-metadata:
-  name: daily-html-report
-spec:
-  on:
-    schedule:
-      - schedule: "@every 24h"
-  actions:
-    - name: generate
-      report:
-        view: default/daily-summary
-        format: html
-        variables:
-          date: "$(now | date \"2006-01-02\")"
-    - name: email
-      notification:
-        connection: connection://smtp/alerts
-        title: "Daily Summary Report"
-        body: "$(actions.generate.artifacts[0])"
-```
-
-</details>
-
-<details summary="Example: Scheduled PDF report with facet rendering">
-
-```yaml title="scheduled-pdf-report.yaml"
-apiVersion: mission-control.flanksource.com/v1
-kind: Playbook
-metadata:
-  name: monthly-pdf-report
-spec:
-  on:
-    schedule:
-      - schedule: "0 8 1 * *"
-  actions:
-    - name: render-pdf
-      report:
-        view: default/monthly-metrics
-        format: facet-pdf
-        facet:
-          connection: connection://facet/renderer
-          pdfOptions:
-            pageSize: A4
-            landscape: true
-            margins:
-              top: 20
-              bottom: 20
-              left: 15
-              right: 15
-          header: |
-            <div style="font-size:10px;text-align:center">Monthly Report — $(now | date "January 2006")</div>
-          footer: |
-            <div style="font-size:8px;text-align:center">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>
-          timestampUrl: https://freetsa.org/tsr
-        variables:
-          month: "$(now | date \"2006-01\")"
-```
-
-</details>
+<Fields rows={[
+  {field: "connection", description: "Connection to the facet server e.g. `connection://mission-control/facet`", scheme: "string", templatable: true},
+  {field: "url", description: "URL of the facet server", scheme: "string", templatable: true},
+  {field: "timeout", description: "Timeout for the render e.g. `10m`. When unset the facet server's own render timeout applies", scheme: "duration", templatable: true},
+  {field: "header", description: "HTML rendered as the page header", scheme: "string", templatable: true},
+  {field: "footer", description: "HTML rendered as the page footer", scheme: "string", templatable: true},
+  {field: "timestampUrl", description: "RFC 3161 timestamp authority used to timestamp the rendered document", scheme: "string", templatable: true},
+  {field: "pageSize", description: "Page size e.g. `A4`, `Letter`", scheme: "string"},
+  {field: "landscape", description: "Render in landscape orientation", scheme: "bool"},
+  {field: "margins.top", description: "Top margin", scheme: "int"},
+  {field: "margins.bottom", description: "Bottom margin", scheme: "int"},
+  {field: "margins.left", description: "Left margin", scheme: "int"},
+  {field: "margins.right", description: "Right margin", scheme: "int"}
+]}/>
 
 ## Templating
 

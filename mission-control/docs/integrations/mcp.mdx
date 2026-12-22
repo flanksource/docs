@@ -6,51 +6,81 @@ sidebar_custom_props:
 
 import { Card, Cards } from '@site/../common/src/components/Card'
 import { CapabilityBadges, CapabilityBadge, CapabilityHeading } from '@site/../common/src/components/CapabilityBadges'
-import MCPDiagram from '@site/../common/src/components/MCPDiagram'
 
 <CapabilityBadges>
   <CapabilityBadge type="actions" />
 </CapabilityBadges>
 
-Mission Control provides an [MCP](https://modelcontextprotocol.io/) server that enables AI assistants to interact with your infrastructure. The server is built into Mission Control and available at the `/mcp` endpoint — no separate service is required.
+Mission Control provides an MCP (Model Context Protocol) server that enables AI assistants like Claude to interact with your infrastructure.
 
-<MCPDiagram />
+**Use cases:**
+- Query the config catalog and explore infrastructure relationships
+- List and inspect health checks across your environment
+- Execute playbooks to remediate issues or perform operations
+- Audit who has access to a resource and when it was last reviewed
+- Inspect notification history, playbook run artifacts, and background job runs
+- Enable AI-assisted troubleshooting and incident response
 
-## Available Tools
+## MCP Server
 
-Mission Control exposes **20+ tools** across these categories, plus **dynamic tools** generated from your playbooks and views:
+Mission Control exposes an MCP server endpoint that AI assistants can connect to for infrastructure interactions.
 
-| Category | Tools | Description |
-|----------|-------|-------------|
-| **Catalog** | 5 | Search config items, describe configs, find related items, list types, search changes |
-| **Health Checks** | 4 | Search checks, get status history, run checks, list all checks |
-| **Playbooks** | 4 + dynamic | List playbooks, view runs, get run steps, plus a per-playbook execution tool for each playbook |
-| **Views** | 1 + dynamic | List views, plus a per-view query tool synced hourly |
-| **Connections** | 1 | List configured connections |
-| **Artifacts** | 2 | Read artifact metadata and content |
-| **Notifications** | 2 | Get notification details and history for a resource |
-| **Templates** | 1 | Evaluate CEL expressions or Go templates |
+### Available Tools
 
-See the [complete tools reference](/docs/guide/mcp/tools) for the full list.
+| Tool | Description |
+|------|-------------|
+| **Catalog** | Query config items and their changes, and explore relationships |
+| **Access** | Audit who has access to a resource, their sign-ins, and access reviews |
+| **Health Checks** | Search health checks, view their history, and run them |
+| **Playbooks** | Run each permitted playbook as its own tool, and inspect past runs |
+| **Views** | Run each permitted view as its own tool |
+| **Connections** | List configured connections, without their settings or credentials |
+| **Artifacts** | Read artifacts produced by playbook runs and health checks |
+| **Notifications** | View the notifications sent for a resource |
+| **Templates** | Evaluate CEL expressions and Go templates |
+| **Jobs** | List scheduled jobs and inspect their run history |
 
-## Permissions
+See [MCP Tools](/docs/guide/mcp/tools) for each tool's parameters.
 
-Access requires the `mcp:run` permission. Admin users bypass this check. All data is filtered by Row-Level Security (RLS) — users only see resources matching their existing RBAC scopes.
+### Connecting Claude Desktop
 
-See [MCP Permissions](/docs/guide/mcp#permissions) for details.
+Add a custom connector that points at your Mission Control MCP URL. Claude discovers the authorization server and registers with CIMD or DCR.
 
-## Getting Started
+For client-specific setup, see [Client Setup](/docs/guide/mcp/client-setup).
 
-Create a token via the setup wizard (Settings → Setup MCP) and configure your AI client.
+### Authentication
+
+Mission Control authenticates MCP clients with OAuth. Compatible clients use Client ID Metadata Documents (CIMD). Clients that do not support CIMD fall back to Dynamic Client Registration (DCR).
+
+Point the client at the MCP server URL. The authenticating user needs the [`mcp:use`](/docs/reference/permissions/actions#actions-without-a-resource) action. A personal access token used for MCP also needs one of its Roles to allow `mcp:use`. Each tool then checks the caller's permissions on what it reads or runs, and playbooks need `mcp:run`. See [Permissions](/docs/guide/mcp/client-setup#permissions).
+
+### Example Interactions
+
+Once connected, you can ask Claude questions like:
+
+- "What health checks are failing right now?"
+- "Show me all Kubernetes deployments in the production namespace"
+- "Run the restart-pod playbook for the api-server deployment"
+- "What config changes happened in the last hour?"
+
+## Architecture
+
+```
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│  Claude/AI      │────▶│  MCP Server     │────▶│  Mission Control│
+│  Assistant      │◀────│  (HTTP)         │◀────│  API            │
+└─────────────────┘     └─────────────────┘     └─────────────────┘
+```
+
+The AI assistant decides which tool to call from your request and sends a structured tool call to the MCP server, which Mission Control serves at its `/mcp` endpoint. Mission Control authenticates the request, checks `mcp:use`, then runs the tool as you, with the same permission checks as the UI.
+
+## Next Steps
 
 <Cards>
-  <Card icon="getting-started" title="Client Setup" href="/docs/guide/mcp/client-setup">
-    Step-by-step setup for Claude Desktop, Claude Code, VS Code, and more
+  <Card icon="playbook" title="Playbooks" href="/docs/guide/playbooks">
+    Learn about automating operations with playbooks
   </Card>
-  <Card icon="vaadin:start-cog" title="Tools" href="/docs/guide/mcp/tools">
-    Complete reference of available MCP tools
-  </Card>
-  <Card icon="config-db" title="Resources" href="/docs/guide/mcp/resources">
-    MCP resource URI templates for direct data access
+  <Card icon="scraper" title="Config DB" href="/docs/guide/config-db">
+    Explore the configuration catalog
   </Card>
 </Cards>
