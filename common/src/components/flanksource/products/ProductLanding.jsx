@@ -5,6 +5,7 @@ import { Terminal as Screen } from '../marketing/Screens';
 import { Icon, IconTile } from '../marketing/icons';
 import { ButtonLink, Command, Eyebrow, Heading, Section, accent } from '../marketing/ui';
 import Gateway from './Gateway';
+import { softwareData } from '../structuredData.mjs';
 import content from './content.json';
 
 const AREA = {
@@ -227,7 +228,8 @@ export function ProductLanding({ id, explainer = null, nav = [] }) {
 export default function ProductPage({ id, explainer, nav }) {
   const product = content[id];
   if (!product) throw new Error(`Unknown product: ${id}`);
-  return <SiteShell title={product.title} description={product.description} canonical={`https://flanksource.com/${product.slug}`}>
+  const url = `https://flanksource.com/${product.slug}`;
+  return <SiteShell title={product.title} description={product.description} canonical={url} structuredData={softwareData({ ...product, url })}>
     <ProductLanding id={id} explainer={explainer} nav={nav} />
   </SiteShell>;
 }

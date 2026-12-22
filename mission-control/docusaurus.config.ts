@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,6 +6,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
+import { copyLlmsTxt, createSitemapItems, hideDiagramsFromSearch, mainAddress } from './scripts/search-files.mjs';
 import PrismLight from './src/prismLight.ts';
 import PrismDark from './src/prismDark.ts';
 
@@ -14,6 +15,19 @@ export default async function createConfigAsync() {
 
   const codeImport = await import('remark-code-import');
   const llmsIntroContent = readFileSync(join(__dirname, 'docs', 'llms-intro.md'), 'utf-8').trim();
+
+  const products = JSON.parse(readFileSync(join(__dirname, '../common/src/components/flanksource/products/content.json'), 'utf-8'));
+  // llms.txt covers the docs, so these point AI assistants to the rest of the site.
+  const productLinks = [
+    { title: 'Flanksource Software Factory', url: 'https://flanksource.com/', description: 'Tools that help teams and AI agents build, test, release and operate enterprise software.' },
+    { title: 'Mission Control', url: 'https://flanksource.com/mission-control', description: 'Internal developer portal for Kubernetes and cloud: catalog, health checks and playbooks.' },
+    { title: 'Mission Control for OIPA', url: 'https://flanksource.com/oipa', description: 'Mission Control fully integrated with Oracle Insurance Policy Administration.' },
+    { title: 'Canary Checker', url: 'https://flanksource.com/canary-checker', description: 'Open source, Kubernetes-native health check platform.' },
+    { title: 'Pricing', url: 'https://flanksource.com/pricing', description: 'Starter, Standard and Enterprise plans for Mission Control.' },
+    ...Object.values(products).map(({ name, slug, description }) => ({ title: name, url: `https://flanksource.com/${slug}`, description })),
+    { title: 'Blog', url: 'https://flanksource.com/blog', description: 'Engineering posts and Canary Checker releases.' },
+    { title: 'Contact', url: 'https://flanksource.com/contact', description: 'Ask about demos, pricing and access.' },
+  ];
 
   return {
     title: 'Mission Control',
@@ -31,8 +45,9 @@ export default async function createConfigAsync() {
     organizationName: 'flanksource', // Usually your GitHub org/user name.
     projectName: 'docs', // Usually your repo name.
     favicon: 'img/flanksource-icon.png',
-    onBrokenLinks: 'warn',
-    onBrokenMarkdownLinks: 'warn',
+    onBrokenLinks: 'throw',
+    onBrokenAnchors: 'throw',
+    markdown: { hooks: { onBrokenMarkdownLinks: 'throw' } },
     // scripts: [
     //   "https://cdn.tailwindcss.com",
     // ],
@@ -40,6 +55,11 @@ export default async function createConfigAsync() {
     customFields: {
       oss: false,
       productName: 'Mission Control',
+      companyName: 'Flanksource',
+      // Docs that exist twice on this site, and the address search engines should use for each.
+      mainAddresses: Object.fromEntries(['/', '/cel', '/gotemplate', '/javascript'].map((page) => `/docs/guide/canary-checker/scripting${page}`)
+        .concat(['concepts/secret-management', 'concepts/image-variants', 'types'].map((page) => `/docs/guide/canary-checker/${page}`))
+        .map((path) => [path, mainAddress(path)])),
       // Loaded by Consent.jsx, and only after the visitor accepts.
       tagManager: 'GTM-KZHC2BXZ',
       contact: {
@@ -68,6 +88,10 @@ export default async function createConfigAsync() {
             {
               to: '/oipa/',
               from: ['/enterprise-ide', '/solutions/oipa'],
+            },
+            {
+              to: '/docs/comparison/overview',
+              from: '/docs/comparison/crossplane',
             },
             // The services page was removed
             {
@@ -206,59 +230,50 @@ export default async function createConfigAsync() {
 
         }],
 
-      ['@signalwire/docusaurus-plugin-llms-txt', {
-        siteTitle: 'Mission Control',
-        siteDescription: llmsIntroContent,
-        onRouteError: 'warn',
-        content: {
-          enableMarkdownFiles: true,
-          enableLlmsFullTxt: false,
-          includeDocs: true,
-          includeBlog: false,
-          includePages: false,
-          includeVersionedDocs: false,
-          excludeRoutes: [
-            '/search',
-            '/404.html',
-            '/tags',
-            '/tags/**',
-            '/docs/tags',
-            '/docs/tags/**',
-            '/blog/tags',
-            '/blog/tags/**',
-            '/blog/archive',
-            '/blog/authors',
-            '/blog/authors/**',
-            '/docs/**/modules/**',
-            '/docs/modules/**',
-            '/modules/**',
-          ],
-        },
-      }],
-
-      // Maintain backwards compatibility for existing consumers expecting /docs/llms.txt
-      async function llmsCompatibilityPlugin() {
+      // Docusaurus runs every plugin's postBuild at once, so the copy has to happen inside this one.
+      async function llmsTxt(context) {
+        const { default: createPlugin } = await import('@signalwire/docusaurus-plugin-llms-txt');
+        const plugin = createPlugin(context, {
+            siteTitle: 'Mission Control',
+            siteDescription: llmsIntroContent,
+            onRouteError: 'warn',
+            content: {
+              enableMarkdownFiles: true,
+              enableLlmsFullTxt: false,
+              includeDocs: true,
+              includeBlog: false,
+              includePages: false,
+              includeVersionedDocs: false,
+              excludeRoutes: [
+                '/search',
+                '/404.html',
+                '/tags',
+                '/tags/**',
+                '/docs/tags',
+                '/docs/tags/**',
+                '/blog/tags',
+                '/blog/tags/**',
+                '/blog/archive',
+                '/blog/authors',
+                '/blog/authors/**',
+                '/docs/**/modules/**',
+                '/docs/modules/**',
+                '/modules/**',
+              ],
+            },
+          optionalLinks: productLinks,
+        });
         return {
-          name: 'llms-compatibility-plugin',
-          async postBuild({ outDir }) {
-            const source = join(outDir, 'llms.txt');
-            const target = join(outDir, 'docs', 'llms.txt');
-
-            for (let attempt = 0; attempt < 20; attempt++) {
-              if (existsSync(source)) {
-                const docsDir = join(outDir, 'docs');
-
-                mkdirSync(docsDir, { recursive: true });
-                copyFileSync(source, target);
-                return;
-              }
-
-              await new Promise((resolve) => setTimeout(resolve, 250));
-            }
-
-            console.warn(`[llms-compatibility-plugin] Failed to copy llms.txt from ${source} to ${target}; source was not found after 20 attempts.`);
+          ...plugin,
+          async postBuild(props) {
+            await plugin.postBuild(props);
+            copyLlmsTxt(props.outDir);
           },
         };
+      },
+
+      function searchVisibility() {
+        return { name: 'search-visibility', async postBuild({ outDir }) { hideDiagramsFromSearch(outDir); } };
       },
 
       // async function myPlugin(context, options) {
@@ -401,7 +416,7 @@ export default async function createConfigAsync() {
             showReadingTime: true,
             blogTitle: 'Flanksource Blog',
             remarkPlugins: [codeImport],
-            // blogDescription: 'A Docusaurus powered blog!',
+            blogDescription: 'Engineering notes from Flanksource on Kubernetes health checks, state-based alerting, GitOps testing, Go and Rust, plus Canary Checker releases.',
             postsPerPage: 'ALL',
             blogSidebarTitle: 'All posts',
             blogSidebarCount: 0,
@@ -419,6 +434,14 @@ export default async function createConfigAsync() {
             },
           },
 
+          sitemap: {
+            changefreq: null,
+            priority: null,
+            // Lists of links, the search box and the application form aren't useful search results.
+            ignorePatterns: ['/search', '/blog/archive', '/blog/authors', '/blog/authors/**', '/blog/tags', '/blog/tags/**', '/docs/tags', '/docs/tags/**', '/careers/*/apply', '/careers/*/apply/'],
+            createSitemapItems,
+          },
+
           theme: {
             customCss: ['./src/css/out.css', './src/css/mission-control.css']
           }
@@ -431,8 +454,7 @@ export default async function createConfigAsync() {
     themeConfig:
       /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
       ({
-        // Replace with your project's social card
-        image: 'img/flanksource-icon.png',
+        image: 'img/social-card.png',
         home: 'docs/index.md',
         themes: [["docusaurus-json-schema-plugin", {}]],
         navbar: {
