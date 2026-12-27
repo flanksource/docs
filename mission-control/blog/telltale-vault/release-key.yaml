@@ -25,6 +25,8 @@ spec:
   vaults: hardened-cloud
   # The vaults that may put the key together, for one operation at a time.
   executors: {trust: hardened-cloud, members: [aws-prod, aws-security]}
+  # The vaults that must have signed the ledger. More than half of them have to.
+  witnesses: {need: 2, members: [aws-security, aws-backup]}
   operations:
     - name: github-token
       kind: issue             # Gives the caller a short-lived token, never the key.

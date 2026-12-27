@@ -64,8 +64,8 @@ export default {
   },
   ledger: {
     eyebrow: 'Ledger', heading: 'Every step is signed.', muted: 'And nobody can edit it quietly.',
-    intro: 'The ledger is a list that only grows. One hash covers all of it, and witnesses outside your accounts sign that hash each time it changes.',
-    note: 'Sharing a secret with a partner? Each organization keeps its own ledger, and entries that aren’t for you show only who they’re for and a digest. To change who shares the secret, every organization that shares it today has to sign, and so does every one on the new list.',
+    intro: 'The ledger is a list that only grows. One hash covers all of it, and the vaults that you pick as witnesses sign that hash each time it changes.',
+    note: 'Sharing a secret with a partner? Each organization keeps its own ledger, and only the other’s vaults count as its witnesses. Entries that aren’t for you show only who they’re for and a digest. To change who shares the secret, every organization that shares it today has to sign, and so does every one on the new list.',
   },
   recovery: {
     eyebrow: 'Recovery', heading: 'Losing phones isn’t losing the secret.', muted: 'Your lawyer has a spare.',

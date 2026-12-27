@@ -15,7 +15,7 @@ export const ENTRIES = [
 
 export const ROOTS = ['IFU+mS0b', 'PaIx+DHp', '1JXeQ8FR', 'd3o6t5ap', 'SoogWWSg', 'NaCNCZDa', 'ZJJ6dYUY', 'PhFWEi9B'];
 
-export const WITNESSES = [{ id: 'first', name: 'Witness 1' }, { id: 'second', name: 'Witness 2' }];
+export const WITNESSES = [{ id: 'aws-security', name: 'Security vault' }, { id: 'aws-backup', name: 'Backup vault' }];
 
 export const HOLDERS = [
   { id: 'alice', name: 'Alice', icon: 'person' }, { id: 'carol', name: 'Carol', icon: 'person' },
@@ -28,7 +28,7 @@ export const follow = {
   id: 'follow', label: 'Follow a request', icon: 'history', title: 'One request, entry by entry',
   steps: [
     { icon: 'comment', size: 1, seal: 'waiting', title: 'A deploy job asks', detail: 'It signs a statement of exactly what it wants. That’s entry 40, and it doesn’t count yet.' },
-    { icon: 'eye', size: 1, seal: 'signed', title: 'Witnesses sign the whole log', detail: 'One hash, the root, covers every entry so far. A witness signs it only if everything it signed before is still there.' },
+    { icon: 'eye', size: 1, seal: 'signed', title: 'Witnesses sign the whole log', detail: 'One hash, the root, covers every entry so far. The policy names two vaults for this. Each signs only if everything it signed before is still there.' },
     { icon: 'key', size: 2, seal: 'signed', title: 'A vault makes an offer', detail: 'It records a one-time key, with proof of the code that it runs. The root changes, and the witnesses sign again.' },
     { icon: 'files', size: 2, seal: 'signed', holders: all('match'), title: 'Each holder checks its own copy', detail: 'Phones and vaults keep every entry. They work out the root themselves, then read the evidence and decide.' },
     { icon: 'lock', size: 6, seal: 'signed', holders: all('gave'), title: 'Two people and two vaults agree', detail: 'The share goes to the vault, sealed. The ledger gets only its hash, so there is nothing in it to steal.' },
@@ -44,9 +44,9 @@ export const tamper = {
   steps: [
     { icon: 'server', size: 8, seal: 'signed', holders: all('match'), title: 'They own the server', detail: 'They have its disk and its signing key. Now they want nobody to know what entry 40 asked for.' },
     { icon: 'bug', size: 8, seal: 'waiting', tampered: 'changed', title: 'They rewrite entry 40', detail: 'Its digest changes. So does each hash between it and the root. No other entry has to move.' },
-    { icon: 'eye', size: 8, seal: 'refused', tampered: 'changed', title: 'The witnesses refuse', detail: 'Each of them signed another root for 48 entries, and remembers it. They run somewhere else, with their own keys.' },
+    { icon: 'eye', size: 8, seal: 'refused', tampered: 'changed', title: 'The witnesses refuse', detail: 'Each of them signed another root for 48 entries, and remembers it. They run in other accounts, with their own keys.' },
     { icon: 'files', size: 8, seal: 'refused', tampered: 'changed', holders: all('refused'), title: 'So do the holders', detail: 'Without the witnesses, the new root counts for nothing. And their own copies still have the old entry.' },
     { icon: 'search', size: 8, seal: 'signed', tampered: 'withheld', holders: all('match'), title: 'They hide it instead', detail: 'The hashes still fit, but every holder has the entry already. A new phone sees that it’s for Acme, and refuses a ledger that keeps it back.' },
   ],
-  result: 'The attacker can stop the ledger, and then nobody gives a share. They can’t change it without being seen, as long as enough witnesses are out of their reach. More than half of them always have to sign. Here it’s both.',
+  result: 'The attacker can stop the ledger, and then nobody gives a share. They can’t change it without being seen, as long as one of the two witnesses is out of their reach. You pick the witnesses in the policy, and more than half of them have to sign. Here it’s both.',
 };

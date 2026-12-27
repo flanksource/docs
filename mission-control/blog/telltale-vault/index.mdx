@@ -67,7 +67,7 @@ Each phone and each cloud vault reads the ledger and decides for itself. No serv
 
 ### Try to rewrite it
 
-Say an attacker tricks two people into an approval, and wants to leave no trace. They go after the server that keeps the ledger. Witnesses are the answer: other parties that sign each new root, and remember the last one.
+Say an attacker tricks two people into an approval, and wants to leave no trace. They go after the server that keeps the ledger. Witnesses are the answer: vaults in other accounts that sign each new root, and remember the last one. They’re optional, and the policy names them.
 
 <LedgerBoard story="tamper" />
 
@@ -81,7 +81,7 @@ An attacker with administrator rights cannot change that code without changing t
 
 1. An observer sends the vault a random challenge.
 2. The vault answers with its signed document, and an identity token from AWS that contains the challenge.
-3. The observer gets 15 minutes of read-only access, and asks AWS about the key policy, the logs and the bucket.
+3. The observer gets an hour of read-only access, and asks AWS about the key policy, the logs and the bucket.
 4. It signs what it saw, and records it in the ledger.
 
 The observer takes the names of accounts, keys and buckets from the policy. A hijacked vault could point to a clean copy. An answer of "access denied" counts as a failed check. After a failed check, nobody gives that vault a share.
