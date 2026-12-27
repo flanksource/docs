@@ -1,0 +1,42 @@
+apiVersion: telltale.flanksource.com/v1alpha1
+kind: VaultPolicy
+metadata: {name: release-key}
+spec:
+  revision: 1                 # Counts up. The highest signed revision is in force.
+  organizations: [acme]
+  secrets: [github-app-key]
+  # Every group has to agree, with `need` of its members.
+  groups:
+    - {name: people, need: 2, members: [alice-iphone, bob-iphone, carol-iphone, lawyer-iphone]}
+    - {name: clouds, need: 2, members: [aws-prod, aws-security, aws-backup]}
+  acceptSingleProvider: true  # All three cloud vaults are on AWS.
+  # What observers must have seen before a cloud vault gets a share.
+  trust:
+    - name: hardened-cloud
+      checks: [identity, measurements, key-policy, worm, log-integrity, canaries]
+      measurements:           # The software releases that may run, by their hashes.
+        - release: v1.0.0
+          pcrs:
+            "4": "a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4"
+            "12": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2"
+      minRetention: 8760h     # Nobody can delete the logs for a year.
+      observers: {need: 2, independent: 0}
+      maxAge: 10m             # Older observations don't count.
+  vaults: hardened-cloud
+  # The vaults that may put the key together, for one operation at a time.
+  executors: {trust: hardened-cloud, members: [aws-prod, aws-security]}
+  operations:
+    - name: github-token
+      kind: issue             # Gives the caller a short-lived token, never the key.
+      github:
+        api: https://api.github.com
+        appId: "1234"
+        installationId: "5678"
+        permissions: {contents: read}
+      # Cedar rule: only for the deploy repository.
+      policy: |
+        @id("deploy-repo-only")
+        permit (principal, action, resource)
+        when { context has repository && context.repository == "deploy" };
+    # New shares for new members. The request is public for at least 20 minutes first.
+    - {name: reshare, kind: reshare, settle: 20m}

@@ -1,0 +1,139 @@
+---
+title: "Telltale Vault: keys that survive a break-in"
+slug: telltale-vault
+tags: [security, secrets, aws, telltale]
+description: How Telltale Vault splits a key between phones and cloud accounts, so that one hacked account, server, laptop or phone is not enough, and how you recover.
+authors: [moshe]
+hide_table_of_contents: false
+date: 2026-12-27T10:00
+---
+
+import { Terminal } from '@site/../common/src/components/flanksource/marketing/Screens'
+import KeyTabs from '@site/../common/src/components/flanksource/products/telltale/KeyTabs'
+import LedgerBoard from '@site/../common/src/components/flanksource/products/telltale/LedgerBoard'
+import ShareBoard from '@site/../common/src/components/flanksource/products/telltale/ShareBoard'
+import { refused, valid } from './screens.mjs'
+
+Pick the key you least want to lose. It might sign your releases, or open every repository you own. Now list the places that can read it.
+
+There is the cloud account that runs your secrets manager, and everybody who administers it. There is the CI runner that uses the key, and the server that loads it at startup. There is the laptop of the developer who set it up two years ago.
+
+An attacker needs one of them. [Telltale Vault](/telltale-vault) is built so that one is not enough. This post explains how it works, and how you get back in when you lose your own devices.
+
+{/* truncate */}
+
+## Split the key
+
+Shamir's secret sharing splits a key into shares, so that any three of five can rebuild it. The word "any" is the problem. If three shares are in the cloud, an attacker with your cloud accounts needs no person at all.
+
+Telltale Vault splits the key twice. The first split is between two groups, people and cloud vaults, and **both are required**. The second split is inside each group, where any two members are enough.
+
+<ShareBoard story="split" />
+
+Each share is sealed, and only the hardware of its owner can open it. Copying a disk or a backup gives an attacker nothing to use. The details depend on the device or cloud:
+
+<KeyTabs />
+
+## Count what an attacker has
+
+Assume that a break-in succeeds. The question is what it is worth.
+
+<ShareBoard story="attack" />
+
+Servers and laptops do better than one share: they have none. They ask for a result, and never load the key.
+
+That works because the vault has no command that returns a secret. It has four operations:
+
+| Operation | What comes out                                      |
+| --------- | --------------------------------------------------- |
+| `sign`    | A signature                                         |
+| `issue`   | A short-lived credential, such as a GitHub token    |
+| `call`    | The answer to one HTTP request that uses the secret |
+| `reshare` | New shares, for new members                         |
+
+`call` needs care. The service at the other end receives the secret, so the policy has to name a service that you trust with it.
+
+An attacker on a CI runner can still ask. Two people then see a request that they did not expect. If both approve it anyway, the attacker gets one token, for one repository, for one hour.
+
+## Follow one request
+
+A deployment needs a GitHub token. The request goes in a ledger first: an append-only log of signed statements. Each step after it is an entry too.
+
+<LedgerBoard story="follow" />
+
+The lines on the right are a Merkle tree. Each entry has a hash, each pair of hashes has a hash, and so on, up to one root. Change one entry, and the root changes.
+
+Each phone and each cloud vault reads the ledger and decides for itself. No server says "approved" on their behalf. They seal their shares to a key that exists for this one request, so nobody else can read them.
+
+### Try to rewrite it
+
+Say an attacker tricks two people into an approval, and wants to leave no trace. They go after the server that keeps the ledger. Witnesses are the answer: other parties that sign each new root, and remember the last one.
+
+<LedgerBoard story="tamper" />
+
+A policy can also move a secret to other organizations. That takes signatures from those that share it today, as well as those on the new list.
+
+## Do not trust the cloud vault
+
+Something has to put the shares together. That is a cloud vault: a small program on a machine that can prove which code it runs. AWS Nitro signs a document with measurements of the software, and KMS gives the vault its share only if they match.
+
+An attacker with administrator rights cannot change that code without changing the measurements. They can change other things, such as the key policy or the logs. So **observers** in a different account check each vault from outside:
+
+1. An observer sends the vault a random challenge.
+2. The vault answers with its signed document, and an identity token from AWS that contains the challenge.
+3. The observer gets 15 minutes of read-only access, and asks AWS about the key policy, the logs and the bucket.
+4. It signs what it saw, and records it in the ledger.
+
+The observer takes the names of accounts, keys and buckets from the policy. A hijacked vault could point to a clean copy. An answer of "access denied" counts as a failed check. After a failed check, nobody gives that vault a share.
+
+Each vault also has canaries: bait secrets that nothing should touch. An untouched canary looks the same as broken logging. So the observer touches a test canary on purpose, and waits for that event to arrive.
+
+## Get back in
+
+A vault that keeps attackers out can keep you out too. Phones break, and people leave.
+
+The fix is a spare share, held by somebody outside your company who keeps things safe for a living. A lawyer or an accountant suits this well. They run no servers, and they have nothing to do from day to day.
+
+<ShareBoard story="recover" />
+
+One share is one approval. A dishonest lawyer, or a thief in their office, has the same as somebody who steals one phone: not enough.
+
+## Write a policy
+
+One file describes all of this. The file below is a complete policy for the diagrams above. The measurements are placeholders. Create `release-key.yaml` with this content:
+
+```yaml title="release-key.yaml" file=./release-key.yaml
+
+```
+
+Three parts deserve a closer look:
+
+- `lawyer-iphone` is in the `people` group, beside your own team. You enrol it in your own organization.
+- `acceptSingleProvider` admits a weakness. The three cloud vaults are in separate accounts, but all of them are on AWS. The policy has to say so.
+- `settle` delays an operation. Resharing waits at least 20 minutes, so people have time to see it in the ledger. It also waits for the cloud logs to cover the request, and on AWS that can take over an hour.
+
+The next command checks the file. It runs on your computer, and needs no vault or cloud account:
+
+<Terminal screen={valid} />
+
+It prints the groups that must agree. If you change `issue` to `reveal`, it refuses:
+
+<Terminal screen={refused} />
+
+## Common pitfalls
+
+**Cloud accounts that share an administrator.** Three accounts behind one login are one account. Use separate administrators, and run the observers somewhere else.
+
+**One key for two jobs.** A GitHub App proves who it is by signing a small message with its private key. If the same key can also `sign` for a release, then a person who may sign can get a token without the repository limit. Telltale Vault refuses a policy that has both `sign` and `issue`. Give each key its own policy.
+
+**Two devices for one person.** Alice's phone and Alice's laptop are one person. List one device for each person in a group.
+
+**Resharing after a leak.** New shares do not help if somebody has the secret. Replace the secret itself.
+
+**The wrong secret.** Telltale Vault adds people and minutes to each use. It does not suit a database password that an application reads on each start. For time-limited access to a system, look at [Telltale Access](/telltale-access).
+
+## Start with one key
+
+Most security work tries to stop the break-in. Telltale Vault asks a second question: when it happens, what does it cost you? The answer should not be every key you own.
+
+Pick the key from the start of this post, and write a policy for it. [The guide](https://github.com/flanksource/telltale/blob/main/docs/vault.md) covers the setup, and [the product page](/telltale-vault) shows the checks. To plan it with somebody, [get in touch](/contact?topic=telltale-vault).
