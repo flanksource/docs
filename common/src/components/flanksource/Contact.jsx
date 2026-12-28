@@ -93,16 +93,16 @@ function ContactForm({ endpoint, siteKey }) {
     </Field></div>
     <div className="flex flex-col gap-4 md:col-span-2">
       <SpamCheck key={attempt} siteKey={siteKey} onToken={setToken} onError={() => setState({ status: 'failed', reason: 'The spam check could not load.' })} />
-      <button type="submit" disabled={sending || !token} className="w-full cursor-pointer rounded-[10px] border-0 bg-ink-100 px-6 py-3.5 font-inter text-base font-semibold text-ink-950 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60">
+      <button type="submit" disabled={sending || !token} className="w-full cursor-pointer rounded-[10px] border-0 bg-ink-100 px-6 py-3.5 font-inter text-base font-semibold text-ink-950 hover:bg-ink-50 disabled:cursor-not-allowed disabled:opacity-60">
         {sending ? 'Sending…' : 'Send message'}
       </button>
       <div aria-live="polite">
-        {state.status === 'sent' && <p className="m-0 rounded-lg border border-solid border-[#1F3D33] bg-[#0C1A15] p-4 text-[#A7F3D0]">Thanks. Your message is on its way, and we'll reply by email.</p>}
-        {state.status === 'failed' && <p className="m-0 rounded-lg border border-solid border-[#4A2A26] bg-[#1A0F0E] p-4 text-[#FFB4A3]">
-          Your message wasn't sent. {state.reason} You can try again, or <a href={mailto(enquiry)} className="text-white underline">send it from your email app</a>.
+        {state.status === 'sent' && <p className="m-0 rounded-lg border border-solid border-ok-line bg-ok-bg p-4 text-ok">Thanks. Your message is on its way, and we'll reply by email.</p>}
+        {state.status === 'failed' && <p className="m-0 rounded-lg border border-solid border-bad-line bg-bad-bg p-4 text-bad">
+          Your message wasn't sent. {state.reason} You can try again, or <a href={mailto(enquiry)} className="text-ink-50 underline">send it from your email app</a>.
         </p>}
       </div>
-      <p className="m-0 text-sm text-ink-400">We use these details only to answer you. See the <SiteLink href="/privacy" className="text-ink-300 underline hover:text-white">privacy policy</SiteLink>.</p>
+      <p className="m-0 text-sm text-ink-400">We use these details only to answer you. See the <SiteLink href="/privacy" className="text-ink-300 underline hover:text-ink-50">privacy policy</SiteLink>.</p>
     </div>
   </form>;
 }
@@ -112,7 +112,7 @@ export default function Contact() {
   const { search } = useLocation();
   const isBrowser = useIsBrowser();
   const request = isBrowser ? guideRequest(search, oipa.downloads) : '';
-  const link = 'text-ink-100 no-underline hover:text-white hover:underline';
+  const link = 'text-ink-100 no-underline hover:text-ink-50 hover:underline';
   return <section className="mx-auto grid max-w-[1240px] gap-12 px-6 py-16 md:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
     <div className="flex flex-col gap-8">
       <Heading as="h1">{request ? 'Request a guide' : 'Get in touch'}</Heading>
@@ -124,7 +124,7 @@ export default function Contact() {
           <dt className="text-ink-400">{country}</dt><dd className="m-0"><a href={`tel:${number.replaceAll(' ', '')}`} className={link}>{number}</a></dd>
         </React.Fragment>)}
       </dl>
-      <p className="m-0 text-ink-300">Looking for a job? <SiteLink href="/careers" className="text-ink-100 underline hover:text-white">See our open roles</SiteLink>.</p>
+      <p className="m-0 text-ink-300">Looking for a job? <SiteLink href="/careers" className="text-ink-100 underline hover:text-ink-50">See our open roles</SiteLink>.</p>
     </div>
     {/* Without its Turnstile key the form can't send, so the page offers email alone. */}
     {turnstileSiteKey

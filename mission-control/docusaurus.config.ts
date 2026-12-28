@@ -463,7 +463,8 @@ export default async function createConfigAsync() {
           title: '',
           logo: {
             alt: 'Flanksource Mission Control',
-            src: 'img/mission-control-logo.svg'
+            src: 'img/mission-control-logo.svg',
+            srcDark: 'img/mission-control-logo-dark.svg'
           },
           items: [
             {
@@ -559,8 +560,9 @@ export default async function createConfigAsync() {
         },
         colorMode: {
           defaultMode: 'light',
-          disableSwitch: true,
-          respectPrefersColorScheme: false
+          // Visitors start on their system setting. The navbar button cycles system, light and dark.
+          disableSwitch: false,
+          respectPrefersColorScheme: true
         },
         footer: {
           style: 'dark',

@@ -28,7 +28,7 @@ export const Card = ({
     icon = <Icon name={icon} />
   }
   const cardContent = (
-    <div className={clsx(height, "flex rounded-lg", bordered && "border border-slate-200 border-solid hover:border-slate-300 hover:shadow-lg", padded && size == "md" && "p-2 sm:p-5", padded && size == "sm" && "p-1 sm:p-2", size)}>
+    <div className={clsx(height, "flex rounded-lg", bordered && "border border-slate-200 dark:border-slate-700 border-solid hover:border-slate-300 dark:hover:border-slate-500 hover:shadow-lg", padded && size == "md" && "p-2 sm:p-5", padded && size == "sm" && "p-1 sm:p-2", size)}>
       <div className="items-start flex-col flex-grow justify-around flex">
         <span className="flex flex-row items-center space-x-1 ">
           {icon && icon}<span className={clsx(size == "md" && 'text-2xl', size == "sm" && "text-xl")}>{title}</span>
@@ -47,7 +47,7 @@ export const Card = ({
 };
 export const Cards = ({ columns = 3, gap = 'gap-x-4 gap-y-4', children }) => {
   return (
-    <div className={clsx("text-slate-900 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3", gap)}>
+    <div className={clsx("text-slate-900 dark:text-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3", gap)}>
       {children}
     </div>
   );

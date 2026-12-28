@@ -1,4 +1,6 @@
 module.exports = {
+  // The site is always light, so shared dark: styles must not follow the visitor's system setting.
+  darkMode: ['selector', '[data-theme="dark"]'],
   content: ['./src/**/*.{js,jsx,ts,tsx}', '../common/src/**/*.{js,jsx,ts,tsx}', './docs/**/*.{md,mdx}', '../common/snippets/**/*.{md,mdx}'],
   theme: {
     extend: {

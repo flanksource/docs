@@ -46,7 +46,7 @@ function Lights() {
 }
 
 export function Terminal({ screen, step = 0, steps = 1, playing }) {
-  return <div className="min-w-0 overflow-hidden rounded-xl border border-solid border-ink-600 bg-[#0B0E14] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]">
+  return <div className="fs-screen min-w-0 overflow-hidden rounded-xl border border-solid border-ink-600 bg-[#0B0E14] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]">
     <div className="flex items-center gap-3 border-0 border-b border-solid border-ink-700 bg-[#161B26] px-4 py-2.5">
       <Lights />
       <span className="flex min-w-0 items-center gap-2 truncate font-fira text-xs text-ink-300"><Icon name={screen.icon} size={14} />{screen.title}</span>
@@ -63,7 +63,7 @@ export function Yaml({ text }) {
 
 // Marks the workflow lines that are running at this step.
 export function Workflow({ screen, step }) {
-  return <div className="min-w-0 overflow-hidden rounded-xl border border-solid border-ink-600 bg-[#0B0E14]">
+  return <div className="fs-screen min-w-0 overflow-hidden rounded-xl border border-solid border-ink-600 bg-[#0B0E14]">
     <p className="m-0 flex items-center gap-2 border-0 border-b border-solid border-ink-700 bg-[#161B26] px-4 py-2.5 font-fira text-xs text-ink-300"><Icon name="actions" size={14} />{screen.title}</p>
     <pre tabIndex={0} aria-label={`${screen.title}, example workflow`} className="fs-focus m-0 overflow-x-auto rounded-none bg-transparent py-4 font-fira text-[13px] leading-6">
       <code className="block w-max min-w-full border-0 bg-transparent p-0">
@@ -85,7 +85,7 @@ export function Chip({ children }) {
 
 // A list of findings that fills in as the steps play. Later rows keep their space, so the page does not move.
 export function Board({ screen, step, playing }) {
-  return <div className="min-w-0 overflow-hidden rounded-xl border border-solid border-ide-line bg-[#0B0E14] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]">
+  return <div className="fs-screen min-w-0 overflow-hidden rounded-xl border border-solid border-ide-line bg-[#0B0E14] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]">
     <div className="flex items-center gap-3 border-0 border-b border-solid border-ink-700 bg-[#161B26] px-4 py-2.5">
       <Lights /><span className="flex min-w-0 items-center gap-2 truncate font-fira text-xs text-ink-300"><Icon name={screen.icon} size={14} />{screen.title}</span>
     </div>
@@ -108,7 +108,7 @@ export function Board({ screen, step, playing }) {
 export function Browser({ screen, step }) {
   const commented = step >= screen.commentAt;
   const fixed = step >= screen.fixedAt;
-  return <div className="min-w-0 overflow-hidden rounded-xl border border-solid border-[#454746] bg-[#1F1F1F] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]">
+  return <div className="fs-screen min-w-0 overflow-hidden rounded-xl border border-solid border-[#454746] bg-[#1F1F1F] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]">
     <div className="flex items-center gap-4 px-4 pt-2.5"><Lights /><span className="flex items-center gap-2 rounded-t-lg bg-[#3C3C3C] px-4 py-2 text-xs text-[#E3E3E3]"><Icon name="chrome" size={13} />{screen.tab}</span></div>
     <div className="bg-[#3C3C3C] px-4 py-2"><p className="m-0 truncate rounded-full bg-[#282828] px-4 py-1.5 text-xs text-[#C7C7C7]">{screen.url}</p></div>
     <div className="flex flex-col gap-4 bg-[#F8FAFC] p-5 text-slate-900 md:p-7">
@@ -167,7 +167,7 @@ function Explorer({ screen }) {
 }
 
 export function Vscode({ screen, step, steps, playing }) {
-  return <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-solid border-[#454545] bg-[#1E1E1E] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]">
+  return <div className="fs-screen flex min-w-0 flex-col overflow-hidden rounded-xl border border-solid border-[#454545] bg-[#1E1E1E] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]">
     <div className="flex items-center gap-3 bg-[#3C3C3C] px-4 py-2.5">
       <Lights />
       <span className="mx-auto flex min-w-0 items-center gap-2 truncate text-xs text-[#CCCCCC]"><Icon name="vscode" size={14} />{screen.title}</span>

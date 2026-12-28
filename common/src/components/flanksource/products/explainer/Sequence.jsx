@@ -1,6 +1,6 @@
 import React from 'react';
 import { Board, Browser, Terminal, Vscode, Workflow } from '../../marketing/Screens';
-import { Icon, IconTile } from '../../marketing/icons';
+import { Icon, IconTile, shade } from '../../marketing/icons';
 import Aside from './Asides';
 import Controls from './Controls';
 import usePlayback from './usePlayback';
@@ -12,7 +12,7 @@ function Wire({ step, index, current, parties }) {
   const from = parties.findIndex(party => party.id === step.from);
   const to = parties.findIndex(party => party.id === step.to);
   const center = lane => ((lane + 0.5) / parties.length) * 100;
-  const color = TONES[parties[from].tone];
+  const color = shade(TONES[parties[from].tone]);
   const active = index === current;
   const code = <span className="inline-flex items-center gap-1.5 rounded bg-ink-925 px-1.5 py-0.5 font-fira text-xs" style={{ color }}>{from === to && <Icon name={step.icon} size={13} />}{step.code}</span>;
   const row = `relative h-[62px] transition-opacity duration-300 ${index <= current ? 'opacity-100' : 'opacity-[0.18]'}`;
@@ -45,7 +45,7 @@ function Lanes({ sequence, current }) {
     <div className="grid" style={columns}>
       {parties.map(party => <div key={party.id} className="px-1.5">
         <div className="flex h-full flex-col items-center gap-0.5 rounded-[10px] border border-solid bg-ink-900 px-2 py-3 text-center transition-colors duration-300"
-          style={{ borderColor: active.includes(party.id) ? TONES[party.tone] : '#1C2332' }}>
+          style={{ borderColor: active.includes(party.id) ? shade(TONES[party.tone]) : 'rgb(var(--ink-700))' }}>
           <Icon name={party.icon} size={22} className="mb-1" />
           <b className="text-sm font-semibold text-ink-100">{party.name}</b>
           <span className="text-xs text-ink-400">{party.note}</span>

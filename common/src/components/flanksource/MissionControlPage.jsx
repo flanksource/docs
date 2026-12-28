@@ -134,7 +134,7 @@ function Integrations() {
         <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink-100"><Icon className="h-8 w-8" /></span>{name}
       </div>)}
     </div>
-    <SiteLink className="self-start text-idp no-underline hover:text-white" href="/docs/integrations">View all integrations →</SiteLink>
+    <SiteLink className="self-start text-idp no-underline hover:text-ink-50" href="/docs/integrations">View all integrations →</SiteLink>
   </Section>;
 }
 
@@ -175,7 +175,7 @@ function Architecture() {
       <div role="group" aria-label="Choose a diagram" className="flex flex-wrap gap-2">
         {Object.keys(diagrams).map(name => <button type="button" key={name} aria-pressed={view === name}
           onClick={() => setView(name)}
-          className={`cursor-pointer rounded-lg border border-solid px-3 py-2 font-inter text-sm ${view === name ? 'border-idp bg-ink-850 text-idp' : 'border-ink-600 bg-ink-900 text-ink-300 hover:text-white'}`}>
+          className={`cursor-pointer rounded-lg border border-solid px-3 py-2 font-inter text-sm ${view === name ? 'border-idp bg-ink-850 text-idp' : 'border-ink-600 bg-ink-900 text-ink-300 hover:text-ink-50'}`}>
           {name}
         </button>)}
       </div>

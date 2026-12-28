@@ -82,7 +82,7 @@ const OpenAPISchema = ({ schema, rootSchema }) => {
         <div className="border pl-2 rounded-lg ">
 
           {/* {schema.title && <h4 className="font-bold">{schema.title}</h4>} */}
-          {schema.description && !schema.description.includes("yaml-language-server:") && <p className="text-sm text-gray-600 mb-2">{description(schema.description)}</p>}
+          {schema.description && !schema.description.includes("yaml-language-server:") && <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{description(schema.description)}</p>}
           <ul className="list-disc pl-5">
             {Object.entries(schema.properties || {}).map(([key, value]) => (
               <li key={key} className="mb-1">
@@ -93,12 +93,12 @@ const OpenAPISchema = ({ schema, rootSchema }) => {
                   {/* {value.required  && <span className="text-red-500">*</span>} */}
                 </span>
                 : {renderSchema(value, schema, key || schema.title)}
-                {value.description && <span className="text-gray-600 description"> - {description(value.description)}</span>}
+                {value.description && <span className="text-gray-600 dark:text-gray-300 description"> - {description(value.description)}</span>}
                 {/* {value.default !== undefined && value.default != "" && <span className="text-gray-500"> (default: {JSON.stringify(value.default)})</span>} */}
-                {value.enum && <span className="text-purple-600"> (enum: {value.enum.join(', ')})</span>}
+                {value.enum && <span className="text-purple-600 dark:text-purple-300"> (enum: {value.enum.join(', ')})</span>}
                 {value.pattern && <span className="text-orange-600"> (pattern: {value.pattern})</span>}
-                {value.minimum !== undefined && <span className="text-green-600"> (min: {value.minimum})</span>}
-                {value.maximum !== undefined && <span className="text-green-600"> (max: {value.maximum})</span>}
+                {value.minimum !== undefined && <span className="text-green-600 dark:text-green-400"> (min: {value.minimum})</span>}
+                {value.maximum !== undefined && <span className="text-green-600 dark:text-green-400"> (max: {value.maximum})</span>}
               </li>
             ))}
           </ul>
@@ -119,10 +119,10 @@ const OpenAPISchema = ({ schema, rootSchema }) => {
       return (
         <div className="border pl-2 rounded-lg ">
           {schema.title && schema.title != key && <h4 className="font-bold">{schema.title}</h4>}
-          {schema.description && <p className="text-sm text-gray-600 mb-2 description">{description(schema.description)}</p>}
+          {schema.description && <p className="text-sm text-gray-600 dark:text-gray-300 mb-2 description">{description(schema.description)}</p>}
           <div className="pl-5">
-            {schema.minItems && <div className="text-sm text-gray-600">Min items: {schema.minItems}</div>}
-            {schema.maxItems && <div className="text-sm text-gray-600">Max items: {schema.maxItems}</div>}
+            {schema.minItems && <div className="text-sm text-gray-600 dark:text-gray-300">Min items: {schema.minItems}</div>}
+            {schema.maxItems && <div className="text-sm text-gray-600 dark:text-gray-300">Max items: {schema.maxItems}</div>}
             {child}
           </div>
         </div>
@@ -133,10 +133,10 @@ const OpenAPISchema = ({ schema, rootSchema }) => {
           <span className="text-blue-500">
             {schema.type} {schema.format ? `(${schema.format})` : ''}
           </span>
-          {schema.enum && <span className="text-purple-600"> (enum: {schema.enum.join(', ')})</span>}
+          {schema.enum && <span className="text-purple-600 dark:text-purple-300"> (enum: {schema.enum.join(', ')})</span>}
           {schema.pattern && <span className="text-orange-600"> (pattern: {schema.pattern})</span>}
-          {schema.minimum !== undefined && <span className="text-green-600"> (min: {schema.minimum})</span>}
-          {schema.maximum !== undefined && <span className="text-green-600"> (max: {schema.maximum})</span>}
+          {schema.minimum !== undefined && <span className="text-green-600 dark:text-green-400"> (min: {schema.minimum})</span>}
+          {schema.maximum !== undefined && <span className="text-green-600 dark:text-green-400"> (max: {schema.maximum})</span>}
           {schema.default !== undefined && schema.default != "" && <span className="text-gray-500"> (default: {JSON.stringify(schema.default)})</span>}
         </span>
       );

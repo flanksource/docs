@@ -18,12 +18,12 @@ export default function Step({ name, step, children, style = "tutorial", anchor,
   return <MDXContent >
 
     <span className="step-anchor" id={anchor} />
-    <span className="flex flex-row items-center gap-2 my-2 p-2 rounded-md bg-zinc-100 step-container">
+    <span className="flex flex-row items-center gap-2 my-2 p-2 rounded-md bg-zinc-100 dark:bg-zinc-800 step-container">
       <span className="flex flex-row items-center gap-2">
         <span className="badge-dark-gray">{(from || 0) + step}</span>
 
       </span>
-      <span className={style == "tutorial" ? "text-lg text-gray-700 " : "text-md text-gray-700 "}>{name}{anchor &&
+      <span className={style == "tutorial" ? "text-lg text-gray-700 dark:text-gray-200 " : "text-md text-gray-700 dark:text-gray-200 "}>{name}{anchor &&
         <a href={`#${anchor}`} class="hash-link" />
       }</span>
 

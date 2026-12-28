@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icon, IconTile } from '../../marketing/icons';
+import { Icon, IconTile, shade, tint } from '../../marketing/icons';
 import Controls from '../explainer/Controls';
 import usePlayback from '../explainer/usePlayback';
 import { TONES } from '../explainer/timeline.mjs';
@@ -13,9 +13,10 @@ function tag(column, block) {
 function Block({ column, block, step }) {
   const present = step >= block[column.id];
   const label = tag(column, block);
-  const color = label === 'added' ? TONES.private : TONES.storage;
+  const tone = label === 'added' ? TONES.private : TONES.storage;
+  const color = shade(tone);
   return <li className={`m-0 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 transition-opacity duration-500 ${label === 'shared' ? 'border-dashed' : 'border-solid'} ${present ? 'opacity-100' : 'opacity-[0.12]'} ${step === block[column.id] ? 'fs-pop' : ''}`}
-    style={{ borderColor: color, backgroundColor: `${color}14` }}>
+    style={{ borderColor: color, backgroundColor: tint(tone, 8) }}>
     <Icon name={block.icon} size={20} />
     <span className="mr-auto flex min-w-0 flex-col">
       <span className="text-sm text-ink-100">{block.name}</span>
@@ -49,8 +50,8 @@ export default function OrgCache({ sharing }) {
         <Controls state={state} dispatch={dispatch} label="organization cache" />
       </div>
       <div className="grid gap-4 md:grid-cols-3">
-        {sharing.columns.map(column => <section key={column.id} aria-label={column.name} className={`flex min-w-0 flex-col gap-3 rounded-xl border border-solid p-4 ${column.id === 'org' ? 'bg-[#0B1713]' : 'bg-ink-900'}`}
-          style={{ borderColor: column.id === 'org' ? `${TONES.storage}80` : '#1C2332' }}>
+        {sharing.columns.map(column => <section key={column.id} aria-label={column.name} className={`flex min-w-0 flex-col gap-3 rounded-xl border border-solid p-4 ${column.id === 'org' ? 'bg-ok-bg' : 'bg-ink-900'}`}
+          style={{ borderColor: column.id === 'org' ? tint(TONES.storage, 50) : 'rgb(var(--ink-700))' }}>
           <div className="flex items-center gap-3">
             <Icon name={column.icon} size={24} />
             <span className="flex flex-col">

@@ -3,7 +3,7 @@ import { GoCheckCircleFill, GoChevronRight } from 'react-icons/go';
 
 // Looks like a job page on GitHub. It leaves out durations because no run has been timed.
 export default function JobRun({ job, settled }) {
-  return <div className="overflow-hidden rounded-xl border border-solid border-[#30363D] bg-[#0D1117]">
+  return <div className="fs-screen overflow-hidden rounded-xl border border-solid border-[#30363D] bg-[#0D1117]">
     <div className="flex items-center gap-2.5 border-0 border-b border-solid border-[#30363D] px-4 py-3">
       <GoCheckCircleFill size={16} color="#3FB950" aria-hidden="true" />
       <b className="text-sm font-semibold text-[#E6EDF3]">test</b>

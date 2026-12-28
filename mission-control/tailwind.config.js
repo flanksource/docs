@@ -1,6 +1,10 @@
 const { addIconSelectors, addDynamicIconSelectors } = require('@iconify/tailwind');
 
+const token = name => `rgb(var(--${name}) / <alpha-value>)`;
+const shades = (name, keys) => Object.fromEntries(keys.map(key => [key, token(`${name}-${key}`)]));
+
 module.exports = {
+  darkMode: ['selector', '[data-theme="dark"]'],
   content: [
     './src/**/*.{js,jsx,ts,tsx}', '../common/src/**/*.{js,jsx,ts,tsx}', '../common/snippets/**/*.{md,mdx}',
     './docs/**/*.{md,mdx}', '!./docs/modules/**', '../canary-checker/docs/**/*.{md,mdx}', './blog/**/*.{md,mdx}',
@@ -16,14 +20,15 @@ module.exports = {
     extend: {
       colors: {
         "cta": "#0053f8",
-        ink: {
-          950: "#07090E", 925: "#0A0D18", 900: "#0D1119", 850: "#11161F", 800: "#141A26",
-          line: "#161C28", 700: "#1C2332", 600: "#2A3346", 500: "#828CA1", 400: "#9AA4B8", 300: "#C3CAD8", 100: "#E6EAF2"
-        },
-        ide: { DEFAULT: "#7C93FF", soft: "#B7C3FF", line: "#26305A", bg: "#0C1022", deep: "#10173A" },
-        agentic: "#F59E5B",
-        idp: "#2DD4BF",
-        link: "#7FB0FF"
+        // Light and dark values are in common/src/css/custom.css.
+        ink: shades('ink', [50, 100, 300, 400, 500, 600, 700, 'line', 800, 850, 900, 925, 950]),
+        ide: { DEFAULT: token('ide'), ...shades('ide', ['soft', 'line', 'bg', 'deep']) },
+        ok: { DEFAULT: token('ok'), ...shades('ok', ['strong', 'line', 'bg']) },
+        bad: { DEFAULT: token('bad'), ...shades('bad', ['strong', 'line', 'bg']) },
+        wait: token('wait'),
+        agentic: token('agentic'),
+        idp: token('idp'),
+        link: token('link')
       }
     },
     fontFamily: {

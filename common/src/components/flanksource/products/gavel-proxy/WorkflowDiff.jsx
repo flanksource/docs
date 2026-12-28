@@ -5,14 +5,14 @@ import usePlayback from '../explainer/usePlayback';
 import JobRun from './JobRun';
 
 const CHANGE = {
-  remove: { sign: '−', name: 'Removed: ', className: 'fs-removed bg-[#1A0F0E] text-[#FFB4A3]' },
-  add: { sign: '+', name: 'Added: ', className: 'bg-[#0C1A15] text-[#A7F3D0]' },
+  remove: { sign: '−', name: 'Removed: ', className: 'fs-removed bg-bad-bg text-bad' },
+  add: { sign: '+', name: 'Added: ', className: 'bg-ok-bg text-ok' },
 };
 
 function Panel({ file, workflow, settled }) {
   const changed = workflow.lines.filter(([, change]) => change).length;
   const verb = workflow.lines.some(([, change]) => change === 'remove') ? 'to delete' : 'new or changed';
-  return <section aria-label={`${workflow.label}: ${workflow.title}`} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-solid border-ink-700 bg-ink-925">
+  return <section aria-label={`${workflow.label}: ${workflow.title}`} className="fs-screen flex min-w-0 flex-col overflow-hidden rounded-2xl border border-solid border-ink-700 bg-ink-925">
     <div className="flex flex-wrap items-baseline justify-between gap-2 border-0 border-b border-solid border-ink-700 px-5 py-4">
       <h3 className="m-0 text-lg font-semibold text-ink-100"><span className="font-normal text-ink-400">{workflow.label}:</span> {workflow.title}</h3>
       <span className="font-fira text-xs text-ink-400">{changed} lines {verb}</span>
