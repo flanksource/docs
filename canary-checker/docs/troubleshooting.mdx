@@ -5,6 +5,8 @@ sidebar_custom_props:
   icon: troubleshoot
 ---
 
+import ThemedImage from '@theme/ThemedImage'
+
 import Install from '@site/docs/snippets/_install.mdx'
 
 
@@ -98,7 +100,13 @@ spec:
 
 which results in an output similar to the below:
 
-![Terminal output of a canary-checker run showing the HTTP request, TLS details, response headers, and body](/img/trace-screenshot.png)
+<ThemedImage
+  alt="Terminal output of a canary-checker run showing the HTTP request, TLS details, response headers, and body"
+  sources={{
+    light: "/img/trace-screenshot-light.png",
+    dark: "/img/trace-screenshot.png",
+  }}
+/>
 
 :::danger Sensitive Data & Excessive Logging
 Trace level logging returns the HTTP response body which may contain sensitive data (The authorization headers are sanitized)

@@ -23,7 +23,8 @@ const FEATURES = [
 
 function Feature({ title, text, image, size, alt, href }) {
   return <li className="flex flex-col overflow-hidden rounded-2xl border border-solid border-ink-700 bg-ink-900">
-    <img src={`/img/${image}`} alt={alt} width={size[0]} height={size[1]} loading="lazy" className="block h-[240px] w-full bg-white object-contain" />
+    {[[image, 'hidden dark:block'], [image.replace('.png', '-light.png'), 'block dark:hidden']].map(([file, shown]) =>
+      <img key={file} src={`/img/${file}`} alt={alt} width={size[0]} height={size[1]} loading="lazy" className={`h-[240px] w-full object-contain ${shown}`} />)}
     <div className="p-6">
       <h3 className="m-0 text-lg font-semibold"><SiteLink href={href} className="no-underline hover:text-ink-50 hover:underline">{title}</SiteLink></h3>
       <p className="mt-2 leading-relaxed text-ink-400">{text}</p>
@@ -64,7 +65,7 @@ export default function CanaryChecker() {
         <Heading>More than 25 check types included</Heading>
         <p className="mt-5 text-lg leading-relaxed text-ink-400">Canary Checker is a single binary. Most checks are built in and need nothing else installed.</p>
       </div>
-      <div className="rounded-2xl bg-ink-100 p-8"><Integrations /></div>
+      <div className="rounded-2xl border border-solid border-ink-700 bg-ink-900 p-8 dark:border-transparent dark:bg-ink-100"><Integrations /></div>
     </Section>
     <Section>
       <Heading>Write a check, then use its result anywhere</Heading>

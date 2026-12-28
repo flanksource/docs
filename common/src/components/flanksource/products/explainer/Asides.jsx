@@ -80,7 +80,7 @@ function Job({ aside, step }) {
 }
 
 function Source({ aside }) {
-  return <div className="fs-screen min-w-0 overflow-hidden rounded-xl border border-solid border-ink-600 bg-[#1E1E1E]">
+  return <div className="fs-screen [--fs-lift:1.13] min-w-0 overflow-hidden rounded-xl border border-solid border-ink-600 bg-[#1E1E1E]">
     <p className="m-0 flex items-center gap-2 border-0 border-b border-solid border-[#454545] bg-[#252526] px-4 py-2.5 font-fira text-xs text-[#CCCCCC]"><Icon name={aside.icon} size={14} />{aside.title}</p>
     <Code code={aside.code.join('\n')} language={aside.language} changed={aside.changed} className="py-3" />
   </div>;

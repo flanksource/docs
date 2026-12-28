@@ -131,7 +131,7 @@ function Integrations() {
     </div>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {integrations.map(([name, Icon]) => <div key={name} className="flex flex-col items-center gap-3 rounded-xl border border-solid border-ink-700 bg-ink-900 p-4 text-sm text-ink-300">
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink-100"><Icon className="h-8 w-8" /></span>{name}
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-solid border-ink-700 bg-ink-950 dark:border-transparent dark:bg-ink-100"><Icon className="h-8 w-8" /></span>{name}
       </div>)}
     </div>
     <SiteLink className="self-start text-idp no-underline hover:text-ink-50" href="/docs/integrations">View all integrations →</SiteLink>

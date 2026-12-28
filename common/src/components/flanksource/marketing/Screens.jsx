@@ -40,7 +40,7 @@ export function TerminalLines({ screen, step, steps, playing = false, className 
 }
 
 function Lights() {
-  return <span className="flex gap-2" aria-hidden="true">
+  return <span className="fs-keep flex gap-2" aria-hidden="true">
     {['#FF5F57', '#FEBC2E', '#28C840'].map(color => <i key={color} className="h-3 w-3 rounded-full" style={{ backgroundColor: color }} />)}
   </span>;
 }
@@ -80,7 +80,7 @@ const ROW = {
 
 // The number a story follows from screen to screen.
 export function Chip({ children }) {
-  return <span className="inline-block whitespace-nowrap rounded-md bg-[#2652D9] px-2 py-0.5 font-fira text-sm font-medium text-white">{children}</span>;
+  return <span className="fs-keep inline-block whitespace-nowrap rounded-md bg-[#2652D9] px-2 py-0.5 font-fira text-sm font-medium text-white">{children}</span>;
 }
 
 // A list of findings that fills in as the steps play. Later rows keep their space, so the page does not move.
@@ -108,10 +108,10 @@ export function Board({ screen, step, playing }) {
 export function Browser({ screen, step }) {
   const commented = step >= screen.commentAt;
   const fixed = step >= screen.fixedAt;
-  return <div className="fs-screen min-w-0 overflow-hidden rounded-xl border border-solid border-[#454746] bg-[#1F1F1F] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]">
+  return <div className="fs-screen [--fs-lift:1.13] min-w-0 overflow-hidden rounded-xl border border-solid border-[#454746] bg-[#1F1F1F] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]">
     <div className="flex items-center gap-4 px-4 pt-2.5"><Lights /><span className="flex items-center gap-2 rounded-t-lg bg-[#3C3C3C] px-4 py-2 text-xs text-[#E3E3E3]"><Icon name="chrome" size={13} />{screen.tab}</span></div>
     <div className="bg-[#3C3C3C] px-4 py-2"><p className="m-0 truncate rounded-full bg-[#282828] px-4 py-1.5 text-xs text-[#C7C7C7]">{screen.url}</p></div>
-    <div className="flex flex-col gap-4 bg-[#F8FAFC] p-5 text-slate-900 md:p-7">
+    <div className="fs-keep flex flex-col gap-4 bg-[#F8FAFC] p-5 text-slate-900 md:p-7">
       <b className="text-lg">{screen.heading}</b>
       {screen.fields.map(([label, value]) => <div key={label} className="flex max-w-md flex-col gap-1 text-sm"><span className="text-slate-600">{label}</span><span className="rounded-md border border-solid border-slate-300 bg-white px-3 py-2">{value}</span></div>)}
       <div className="flex flex-wrap items-start gap-4">
@@ -167,7 +167,7 @@ function Explorer({ screen }) {
 }
 
 export function Vscode({ screen, step, steps, playing }) {
-  return <div className="fs-screen flex min-w-0 flex-col overflow-hidden rounded-xl border border-solid border-[#454545] bg-[#1E1E1E] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]">
+  return <div className="fs-screen [--fs-lift:1.13] flex min-w-0 flex-col overflow-hidden rounded-xl border border-solid border-[#454545] bg-[#1E1E1E] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)]">
     <div className="flex items-center gap-3 bg-[#3C3C3C] px-4 py-2.5">
       <Lights />
       <span className="mx-auto flex min-w-0 items-center gap-2 truncate text-xs text-[#CCCCCC]"><Icon name="vscode" size={14} />{screen.title}</span>
@@ -191,7 +191,7 @@ export function Vscode({ screen, step, steps, playing }) {
         </div>
       </div>
     </div>
-    <div className="flex items-center gap-4 bg-[#007ACC] pr-3 text-xs text-white">
+    <div className="fs-keep flex items-center gap-4 bg-[#007ACC] pr-3 text-xs text-white">
       <span aria-hidden="true" className="flex bg-[#16825D] px-2.5 py-1.5"><VscRemote size={13} /></span>
       <span className="flex items-center gap-1"><VscSourceControl size={13} aria-hidden="true" />{screen.branch}{screen.changed.length > 0 && '*'}</span>
       <span aria-hidden="true" className="flex items-center gap-1"><VscError size={13} />0<VscWarning size={13} className="ml-1" />0</span>
