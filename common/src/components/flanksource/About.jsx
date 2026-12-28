@@ -42,7 +42,7 @@ function Person({ name, role, location, linkedin, image }) {
       <p className="text-sm text-ink-300">{role}</p>
       {location && <p className="text-sm text-ink-400">{location}</p>}
     </div>
-    {linkedin && <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${name} on LinkedIn`} className="p-2 text-ink-400 hover:text-white"><FaLinkedin size={20} aria-hidden="true" /></a>}
+    {linkedin && <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${name} on LinkedIn`} className="p-2 text-ink-400 hover:text-ink-50"><FaLinkedin size={20} aria-hidden="true" /></a>}
   </li>;
 }
 

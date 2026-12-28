@@ -24,7 +24,7 @@ export function BuilderExplainer() {
     <Topic id="journey" copy={journey} grid><CommitJourney cases={journey.cases} /></Topic>
     <Topic id="cache" copy={sharing}>
       <OrgCache sharing={sharing} />
-      <p className="m-0 text-[15px] text-ink-400">Looking for the Go cache on your own machine? <SiteLink href="/gavel-cache" className="text-agentic underline hover:text-white">See gavel-cache</SiteLink>.</p>
+      <p className="m-0 text-[15px] text-ink-400">Looking for the Go cache on your own machine? <SiteLink href="/gavel-cache" className="text-agentic underline hover:text-ink-50">See gavel-cache</SiteLink>.</p>
     </Topic>
     <Topic id="github-actions" copy={workflow} grid><WorkflowDiff workflow={workflow} /></Topic>
   </>;

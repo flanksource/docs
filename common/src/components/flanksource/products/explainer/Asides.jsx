@@ -1,11 +1,11 @@
 import React from 'react';
 import { GoCheckCircleFill, GoCircle, GoDotFill } from 'react-icons/go';
 import { Code } from '../../marketing/Screens';
-import { Icon } from '../../marketing/icons';
+import { Icon, shade, tint } from '../../marketing/icons';
 import { jobStatus, visibleLines } from '../../marketing/shell.mjs';
 import { TONES } from './timeline.mjs';
 
-const CELL = { empty: '#1C2332', shared: TONES.storage, changed: TONES.private };
+const CELL = { empty: 'rgb(var(--ink-700))', shared: shade(TONES.storage), changed: shade(TONES.private) };
 
 function Legend({ items }) {
   return <p className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-400">
@@ -35,7 +35,7 @@ function Volumes({ aside, step }) {
         </div>
       </div>)}
     </div>
-    <p className="m-0 font-fira text-xs text-[#7DD3FC]">{aside.status[step]}</p>
+    <p className="m-0 font-fira text-xs text-link">{aside.status[step]}</p>
     <Legend items={[[CELL.shared, 'Shared with the template'], [CELL.changed, 'Changed in this workspace']]} />
   </Panel>;
 }
@@ -45,9 +45,10 @@ function Layers({ aside, step }) {
     <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
       {aside.layers.map(layer => {
         const done = step >= layer.at;
-        const color = layer.have ? TONES.storage : TONES.proxy;
+        const tone = layer.have ? TONES.storage : TONES.proxy;
+        const color = shade(tone);
         return <li key={layer.name} className={`m-0 flex items-center gap-2.5 rounded-lg border border-solid px-3 py-2 text-sm transition-opacity duration-500 ${step >= aside.listAt ? '' : 'opacity-20'}`}
-          style={{ borderColor: done ? color : '#2A3346', backgroundColor: done ? `${color}14` : 'transparent' }}>
+          style={{ borderColor: done ? color : 'rgb(var(--ink-600))', backgroundColor: done ? tint(tone, 8) : 'transparent' }}>
           <Icon name={layer.icon} /><span className="text-ink-100">{layer.name}</span>
           <span className={`ml-auto font-fira text-xs ${done ? '' : 'invisible'}`} style={{ color }}>{layer.have ? 'on disk' : 'pulled'}</span>
         </li>;
@@ -66,7 +67,7 @@ function Status({ value, size }) {
 function Job({ aside, step }) {
   const { steps, log = [] } = aside;
   const finished = steps.every(item => jobStatus(item, step) === 'done');
-  return <div className="min-w-0 overflow-hidden rounded-xl border border-solid border-[#30363D] bg-[#0D1117]">
+  return <div className="fs-screen min-w-0 overflow-hidden rounded-xl border border-solid border-[#30363D] bg-[#0D1117]">
     <p className="m-0 flex items-center gap-2.5 border-0 border-b border-solid border-[#30363D] px-4 py-2.5 text-sm font-semibold text-[#E6EDF3]"><Status value={finished ? 'done' : 'running'} size={16} />{aside.title}</p>
     <ul className="m-0 flex list-none flex-col gap-1 p-3">
       {steps.map(item => <li key={item.name} className="m-0 flex items-center gap-2 py-1 text-[13px] text-[#E6EDF3]"><Status value={jobStatus(item, step)} size={14} />{item.name}</li>)}
@@ -79,7 +80,7 @@ function Job({ aside, step }) {
 }
 
 function Source({ aside }) {
-  return <div className="min-w-0 overflow-hidden rounded-xl border border-solid border-ink-600 bg-[#1E1E1E]">
+  return <div className="fs-screen min-w-0 overflow-hidden rounded-xl border border-solid border-ink-600 bg-[#1E1E1E]">
     <p className="m-0 flex items-center gap-2 border-0 border-b border-solid border-[#454545] bg-[#252526] px-4 py-2.5 font-fira text-xs text-[#CCCCCC]"><Icon name={aside.icon} size={14} />{aside.title}</p>
     <Code code={aside.code.join('\n')} language={aside.language} changed={aside.changed} className="py-3" />
   </div>;
@@ -123,7 +124,7 @@ export function UsageBars({ usage }) {
       {usage.rows.map(row => <li key={row.name} className="m-0 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 md:grid-cols-[230px_minmax(0,1fr)_64px]">
         <span className="flex min-w-0 items-center gap-2 font-fira text-[13px] text-ink-100"><Icon name={row.icon} color={row.color} /><span className="truncate">{row.name}</span></span>
         <span className="text-right font-fira text-[13px] text-ink-300 md:order-3">{row.gb}G</span>
-        <span aria-hidden="true" className="col-span-2 h-3 overflow-hidden rounded-r bg-ink-850 md:col-span-1"><i className="block h-full rounded-r" style={{ width: `${(row.gb / largest) * 100}%`, backgroundColor: row.color }} /></span>
+        <span aria-hidden="true" className="col-span-2 h-3 overflow-hidden rounded-r bg-ink-850 md:col-span-1"><i className="block h-full rounded-r" style={{ width: `${(row.gb / largest) * 100}%`, backgroundColor: shade(row.color) }} /></span>
       </li>)}
     </ul>
     <figcaption className="text-sm leading-relaxed text-ink-400">{usage.caption}</figcaption>

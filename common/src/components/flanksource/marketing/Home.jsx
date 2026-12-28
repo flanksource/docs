@@ -32,7 +32,7 @@ function Cycle() {
       <Heading>Follow a change from specification to production.</Heading>
     </div>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-      {content.cycle.map((step, index) => <div key={step.step} className="flex flex-col gap-2 rounded-xl border border-solid border-ide-line bg-[#0B0F1E] p-[22px]">
+      {content.cycle.map((step, index) => <div key={step.step} className="flex flex-col gap-2 rounded-xl border border-solid border-ide-line bg-ide-bg p-[22px]">
         <span className="font-fira text-xs text-ide">{String(index + 1).padStart(2, '0')} · {step.step}</span>
         <b className="text-[17px] font-semibold text-ink-100">{step.title}</b>
         <span className="text-sm leading-normal text-ink-400">{step.text}</span>
@@ -57,7 +57,7 @@ function Editions() {
           <span className="flex items-center gap-2.5">
             {edition.logo && <Logo src={edition.logo} size={30} />}
             <b className="text-[19px] font-semibold text-ink-100">{edition.name}</b>
-            <span className={`ml-auto rounded-full px-2 py-0.5 font-fira text-[11px] ${available ? 'bg-[#1A2350] text-ide-soft' : 'border border-solid border-ink-600 text-ink-400'}`}>{edition.status}</span>
+            <span className={`ml-auto rounded-full px-2 py-0.5 font-fira text-[11px] ${available ? 'bg-ide-line text-ide-soft' : 'border border-solid border-ink-600 text-ink-400'}`}>{edition.status}</span>
           </span>
           <span className={`text-[15px] leading-normal ${available ? 'text-ink-300' : 'text-ink-400'}`}>{edition.text}</span>
           <span className={`text-sm ${available ? 'text-ide' : 'text-link'}`}>{edition.link} →</span>
@@ -97,7 +97,7 @@ function IdpBand() {
       <p className="m-0 flex items-center gap-2.5 font-fira text-[13px] text-idp"><Logo src={mc.logo} size={20} />Mission Control IDP</p>
       <h2 className="m-0 text-[28px] font-semibold leading-[1.15] tracking-[-0.03em] text-ink-100 md:text-[34px]">{mc.summary}</h2>
       <p className="m-0 text-base leading-relaxed text-ink-400">One catalog of every Kubernetes and cloud resource, failures linked to the changes behind them, playbooks to fix them.</p>
-      <SiteLink href={mc.href} className="text-[15px] text-idp no-underline hover:text-white">Explore Mission Control →</SiteLink>
+      <SiteLink href={mc.href} className="text-[15px] text-idp no-underline hover:text-ink-50">Explore Mission Control →</SiteLink>
     </div>
     <div className="flex flex-[1_1_420px] flex-wrap gap-4">
       {content.idpStats.map(stat => <div key={stat.value} className="flex-[1_1_180px] rounded-xl border border-solid border-ink-700 bg-ink-900 p-6">
@@ -115,7 +115,7 @@ function Closing({ demoHref }) {
       <span className="font-fira text-xs text-ink-500">BUILT WITH OUR OWN TOOLS</span>
       {['clicky', 'uir', 'facet', 'sqlglot-go', 'telltale'].map(id => {
         const item = product(id);
-        return <SiteLink key={id} href={item.href} className="flex items-center gap-1.5 text-ink-400 no-underline hover:text-white"
+        return <SiteLink key={id} href={item.href} className="flex items-center gap-1.5 text-ink-400 no-underline hover:text-ink-50"
           {...(isExternal(item.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><Logo src={item.logo} size={20} />{item.name}</SiteLink>;
       })}
     </div>

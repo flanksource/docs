@@ -1,7 +1,7 @@
 import React from 'react';
 import { Terminal } from '../../marketing/Screens';
 import Tabs from '../../marketing/Tabs';
-import { IconTile } from '../../marketing/icons';
+import { IconTile, shade } from '../../marketing/icons';
 import Controls from '../explainer/Controls';
 import usePlayback from '../explainer/usePlayback';
 import { TONES } from '../explainer/timeline.mjs';
@@ -24,13 +24,14 @@ function Case({ item }) {
     <Terminal screen={item.screen} />
     <ol className="fs-steps m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-6">
       {item.nodes.map((node, index) => {
-        const { label, color } = STATE[node.state];
+        const { label, color: tone } = STATE[node.state];
+        const color = shade(tone);
         const reached = index <= state.step;
         return <li key={node.title} className="relative m-0 flex">
-          {index > 0 && <i aria-hidden="true" className="absolute -left-3 top-1/2 hidden h-0.5 w-3 lg:block" style={{ backgroundColor: reached ? color : '#1C2332' }} />}
+          {index > 0 && <i aria-hidden="true" className="absolute -left-3 top-1/2 hidden h-0.5 w-3 lg:block" style={{ backgroundColor: reached ? color : 'rgb(var(--ink-700))' }} />}
           <button type="button" onClick={() => dispatch({ type: 'seek', step: index })} aria-current={index === state.step ? 'step' : undefined}
             className={`fs-focus flex w-full cursor-pointer flex-col items-start gap-2 rounded-xl border bg-ink-900 p-4 !pb-4 text-left font-inter transition-colors duration-300 ${node.state === 'missing' ? 'border-dashed' : 'border-solid'} ${index === state.step && state.playing ? 'fs-pulse' : ''}`}
-            style={{ borderColor: reached ? color : '#1C2332', color }}>
+            style={{ borderColor: reached ? color : 'rgb(var(--ink-700))', color }}>
             <IconTile name={node.icon} />
             <b className="text-base font-semibold text-ink-100">{node.title}</b>
             <span className="text-sm leading-snug text-ink-400">{node.body}</span>

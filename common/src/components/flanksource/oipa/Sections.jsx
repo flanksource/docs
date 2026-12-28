@@ -20,7 +20,7 @@ export function OipaNav({ current }) {
     <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3 text-sm">
       <span className="flex items-center gap-2 font-semibold text-ink-100"><Logo src={product('mc-oipa').logo} size={20} />Mission Control for OIPA</span>
       {PAGES.map(([label, href]) => <SiteLink key={href} href={href} aria-current={href === current ? 'page' : undefined}
-        className={`fs-focus no-underline hover:text-white ${href === current ? 'text-ide underline underline-offset-8' : 'text-ink-300'}`}>{label}</SiteLink>)}
+        className={`fs-focus no-underline hover:text-ink-50 ${href === current ? 'text-ide underline underline-offset-8' : 'text-ink-300'}`}>{label}</SiteLink>)}
     </div>
   </nav>;
 }
@@ -72,7 +72,7 @@ export function Problems() {
           <h3 className="m-0 text-[19px] font-semibold text-ink-100">{problem.title}</h3>
           <p className="m-0 text-sm leading-normal text-ink-400">{problem.text}</p>
           <p className="m-0 text-sm leading-normal text-ink-300">{problem.outcome}</p>
-          <SiteLink href={href} className="fs-focus mt-auto pt-2 text-sm font-medium text-ide-soft hover:text-white">{action} →</SiteLink>
+          <SiteLink href={href} className="fs-focus mt-auto pt-2 text-sm font-medium text-ide-soft hover:text-ink-50">{action} →</SiteLink>
         </article>;
       })}
     </div>

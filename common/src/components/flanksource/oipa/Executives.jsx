@@ -8,7 +8,7 @@ import { faqs, hero, limits, measures, people, questions, summary, trial } from 
 import { OipaCTA, Resources, trackOipa, useOipaContact } from './Links';
 import { FAQ, Intro, OipaDiagram, OipaHero, OipaNav } from './Sections';
 
-const STATE = { '': 'text-ink-100', ok: 'text-[#86EFAC]', wait: 'text-[#FCD34D]' };
+const STATE = { '': 'text-ink-100', ok: 'text-ok', wait: 'text-wait' };
 
 function ReleaseSummary() {
   return <figure className="m-0 rounded-2xl border border-solid border-ide-line bg-ink-925 p-6">

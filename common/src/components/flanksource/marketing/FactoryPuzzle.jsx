@@ -63,7 +63,7 @@ export default function FactoryPuzzle() {
     <ul className="m-0 flex list-none flex-wrap justify-center gap-2 p-0">
       {TOOLS.map(({ id, name, href, color }) => <li key={id} className="m-0">
         <SiteLink href={href} onPointerEnter={() => setActive(id)} onPointerLeave={() => setActive(null)} onFocus={() => setActive(id)} onBlur={() => setActive(null)}
-          className={`flex items-center gap-2 rounded-full border border-solid px-3.5 py-1.5 text-sm no-underline transition-colors ${active === id ? 'border-ink-400 bg-ink-800 text-white' : 'border-ink-600 text-ink-300 hover:text-white'}`}>
+          className={`flex items-center gap-2 rounded-full border border-solid px-3.5 py-1.5 text-sm no-underline transition-colors ${active === id ? 'border-ink-400 bg-ink-800 text-ink-50' : 'border-ink-600 text-ink-300 hover:text-ink-50'}`}>
           <i className="h-2 w-2 rounded-full" style={{ background: color }} />{name}
         </SiteLink>
       </li>)}

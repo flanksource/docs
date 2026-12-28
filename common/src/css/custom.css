@@ -7,10 +7,90 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Matches the dark pages, so no white shows before or around them. */
-html.fs-dark-page,
-html.fs-dark-page body {
-  background-color: #07090e;
+/* The marketing palette, used through mission-control/tailwind.config.js. "ink" runs from the strongest text (50) to the page background (950). */
+:root {
+  --ink-50: 0 0 0;
+  --ink-100: 16 23 40;
+  --ink-300: 52 61 82;
+  --ink-400: 78 88 110;
+  --ink-500: 96 106 128;
+  --ink-600: 186 196 214;
+  --ink-700: 214 221 233;
+  --ink-line: 226 231 240;
+  --ink-800: 228 234 244;
+  --ink-850: 236 240 248;
+  --ink-900: 246 248 252;
+  --ink-925: 248 250 254;
+  --ink-950: 255 255 255;
+  --ide: 67 88 224;
+  --ide-soft: 47 64 178;
+  --ide-line: 196 205 248;
+  --ide-bg: 241 244 255;
+  --ide-deep: 226 232 255;
+  --agentic: 180 80 15;
+  --idp: 11 118 106;
+  --link: 29 95 208;
+  --ok: 6 95 70;
+  --ok-strong: 21 128 61;
+  --ok-line: 167 230 205;
+  --ok-bg: 236 253 245;
+  --bad: 153 40 24;
+  --bad-strong: 194 52 26;
+  --bad-line: 245 200 190;
+  --bad-bg: 255 243 240;
+  --wait: 146 84 0;
+  --fs-shade: 38%;
+}
+
+/* .fs-screen marks pictures of terminals, editors and job logs, which stay dark in light mode. */
+[data-theme='dark'],
+.fs-screen {
+  --ink-50: 255 255 255;
+  --ink-100: 230 234 242;
+  --ink-300: 195 202 216;
+  --ink-400: 154 164 184;
+  --ink-500: 130 140 161;
+  --ink-600: 42 51 70;
+  --ink-700: 28 35 50;
+  --ink-line: 22 28 40;
+  --ink-800: 20 26 38;
+  --ink-850: 17 22 31;
+  --ink-900: 13 17 25;
+  --ink-925: 10 13 24;
+  --ink-950: 7 9 14;
+  --ide: 124 147 255;
+  --ide-soft: 183 195 255;
+  --ide-line: 38 48 90;
+  --ide-bg: 12 16 34;
+  --ide-deep: 16 23 58;
+  --agentic: 245 158 91;
+  --idp: 45 212 191;
+  --link: 127 176 255;
+  --ok: 167 243 208;
+  --ok-strong: 74 222 128;
+  --ok-line: 31 61 51;
+  --ok-bg: 12 26 21;
+  --bad: 255 180 163;
+  --bad-strong: 251 116 87;
+  --bad-line: 74 42 38;
+  --bad-bg: 26 15 14;
+  --wait: 252 211 77;
+  --fs-shade: 0%;
+}
+
+.fs-screen {
+  color-scheme: dark;
+  color: rgb(var(--ink-100));
+}
+
+[data-theme='light'] .fs-logo {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Matches the marketing pages, so no other colour shows before or around them. */
+html.fs-page-root,
+html.fs-page-root body {
+  background-color: rgb(var(--ink-950));
 }
 
 :root {
@@ -123,7 +203,7 @@ a.breadcrumbs__link {
 }
 
 hr {
-  @apply border-solid border-t-0 border-x-0 border-zinc-200;
+  @apply border-solid border-t-0 border-x-0 border-zinc-200 dark:border-zinc-700;
 }
 
 .site-footer {
@@ -151,7 +231,7 @@ hr {
 }
 
 .blog-post-page footer .avatar {
-  @apply border-solid border-slate-200 shadow-sm rounded-lg p-5;
+  @apply border-solid border-slate-200 dark:border-slate-700 shadow-sm rounded-lg p-5;
 }
 
 .blog-list-page, .blog-authors-posts-page, .blog-tags-post-list-page {
@@ -490,11 +570,15 @@ details table thead {
   background: #f7f7f7;
 }
 
+[data-theme='dark'] details table thead {
+  background: #1c2332;
+}
+
 details table tbody {
-  background: white;
+  background: var(--white);
 }
 details table code {
-  background: white;
+  background: var(--white);
 }
 
 div.language-terminal,
@@ -513,7 +597,7 @@ div.sub-step pre {
 }
 
 .badge {
-  @apply bg-gray-200 font-bold !important;
+  @apply bg-gray-200 dark:bg-gray-700 font-bold !important;
   display: inline-block;
   border-radius: 50%;
   height: 1.7em;
@@ -541,8 +625,54 @@ div.sub-step pre {
   --docusaurus-highlighted-code-line-bg: rgb(229, 229, 229);
 }
 
-[data-theme='dark'] {
+html[data-theme='dark'] {
+  --gray-50: #030712;
+  --gray-100: #111827;
+  --gray-200: #1f2937;
+  --gray-300: #374151;
+  --gray-400: #6b7280;
+  --gray-500: #9ca3af;
+  --gray-600: #d1d5db;
+  --gray-700: #e5e7eb;
+  --gray-800: #f3f4f6;
+  --gray-900: #f9fafb;
+  --gray-950: #ffffff;
+  --white: #07090e;
+  --sl-color-white: hsl(0, 0%, 100%);
+  --sl-color-gray-1: hsl(224, 20%, 94%);
+  --sl-color-gray-2: hsl(224, 6%, 77%);
+  --sl-color-gray-3: hsl(224, 6%, 56%);
+  --sl-color-gray-4: hsl(224, 7%, 36%);
+  --sl-color-gray-5: hsl(224, 10%, 28%);
+  --sl-color-gray-6: hsl(224, 14%, 16%);
+  --sl-color-gray-7: hsl(224, 10%, 10%);
+  --ifm-background-color: var(--white);
+  --ifm-background-surface-color: #0d1119;
+  --ifm-navbar-background-color: var(--white);
+  --ifm-font-color-base: #c3cad8;
+  --ifm-heading-color: #e6eaf2;
+  --ifm-link-color: #7fb0ff;
+  --ifm-color-primary-light: #7fb0ff;
+  --docsearch-hit-active-color: #7fb0ff;
   --docusaurus-highlighted-code-line-bg: rgb(53, 53, 53);
+}
+
+/* "all: initial" on ol also resets its text to black. */
+[data-theme='dark'] ol {
+  color: inherit;
+  color-scheme: inherit;
+}
+
+/* Black icons follow the text colour. Diagrams are left alone, because their boxes stay light. */
+[data-theme='dark'] :is(.menu, .markdown :is(h1, h2, h3, h4, h5, h6, p, li, td, th, a)) {
+  svg:not([fill]),
+  svg [fill='rgb(0%, 0%, 0%)'] {
+    fill: currentColor;
+  }
+
+  svg [stroke='rgb(0%, 0%, 0%)'] {
+    stroke: currentColor;
+  }
 }
 
 .step-anchor {
@@ -555,13 +685,13 @@ div.sub-step pre {
 li.beta > a::after {
   content: 'beta';
 
-  @apply inline-flex items-center rounded-md bg-purple-100 px-1 py-0.5 text-xs font-medium text-purple-700 ml-2;
+  @apply inline-flex items-center rounded-md bg-purple-100 dark:bg-purple-950 px-1 py-0.5 text-xs font-medium text-purple-700 dark:text-purple-300 ml-2;
 }
 
 li.popular > a::after {
   content: 'popular';
 
-  @apply inline-flex items-center rounded-md bg-blue-100 px-1 py-0.5 text-xs font-medium text-blue-700 ml-2;
+  @apply inline-flex items-center rounded-md bg-blue-100 dark:bg-blue-950 px-1 py-0.5 text-xs font-medium text-blue-700 dark:text-blue-300 ml-2;
 }
 
 .theme-code-block {
@@ -615,7 +745,7 @@ a {
 }
 
 .markdown a:not(.unstyled) {
-  @apply text-gray-900 border-b-sky-500  border-0 border-b  font-semibold border-solid;
+  @apply text-gray-900 dark:text-gray-100 border-b-sky-500  border-0 border-b  font-semibold border-solid;
 }
 
 .markdown a.unstyled {
@@ -746,7 +876,7 @@ div.white {
   margin-right: -15px;
   padding-left: 15px;
   padding-right: 15px;
-  background-color: white;
+  background-color: var(--white);
 }
 
 .diagonal-box {
@@ -987,20 +1117,19 @@ html[data-theme='dark'] .header-github-link:before {
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1)) brightness(1.05);
 }
 
-/* Dark marketing pages (common/src/components/flanksource/marketing): Infima styles links, headings and paragraphs through these variables. */
-.fs-dark {
+/* Marketing pages (common/src/components/flanksource/marketing): Infima styles links, headings and paragraphs through these variables. */
+.fs-page {
   --ifm-link-color: currentColor;
   --ifm-link-hover-color: currentColor;
   --ifm-link-hover-decoration: none;
   --ifm-heading-color: currentColor;
   --ifm-heading-margin-bottom: 0;
   --ifm-paragraph-margin-bottom: 0;
-  --ifm-font-color-base: #e6eaf2;
-  color-scheme: dark;
+  --ifm-font-color-base: rgb(var(--ink-100));
 }
 
 .fs-grid {
-  background-image: linear-gradient(#11161f 1px, transparent 1px), linear-gradient(90deg, #11161f 1px, transparent 1px);
+  background-image: linear-gradient(rgb(var(--ink-850)) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--ink-850)) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 

@@ -201,7 +201,7 @@ function PeriodSwitch({ period, onChange }) {
   return <fieldset className="m-0 inline-flex rounded-xl border border-solid border-ink-700 bg-ink-900 p-1">
     <legend className="sr-only">Billing period</legend>
     {Object.entries(PERIODS).map(([value, label]) => <button key={value} type="button" aria-pressed={period === value} onClick={() => onChange(value)}
-      className={`cursor-pointer rounded-lg border-0 px-4 py-2.5 font-inter text-sm font-medium ${period === value ? 'bg-ink-100 text-ink-950' : 'bg-transparent text-ink-300 hover:text-white'}`}>
+      className={`cursor-pointer rounded-lg border-0 px-4 py-2.5 font-inter text-sm font-medium ${period === value ? 'bg-ink-100 text-ink-950' : 'bg-transparent text-ink-300 hover:text-ink-50'}`}>
       {label}{value === 'annual' && ' · 2 months free'}
     </button>)}
   </fieldset>;
@@ -230,7 +230,7 @@ function Plan({ plan, period }) {
 
 function Included({ value }) {
   return <td className="border-0 px-2 py-4 text-center align-top">
-    {value ? <FaCheck aria-hidden="true" className="inline h-4 w-4 text-[#4ADE80]" /> : <FaMinus aria-hidden="true" className="inline h-3 w-3 text-ink-500" />}
+    {value ? <FaCheck aria-hidden="true" className="inline h-4 w-4 text-ok-strong" /> : <FaMinus aria-hidden="true" className="inline h-3 w-3 text-ink-500" />}
     <span className="sr-only">{value ? 'Included' : 'Not included'}</span>
   </td>;
 }

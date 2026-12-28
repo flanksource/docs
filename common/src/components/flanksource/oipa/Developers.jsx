@@ -21,9 +21,9 @@ function RejectedForm() {
       {fields.map(([label, value]) => <div key={label} className="flex flex-col gap-1 rounded-lg border border-solid border-ink-700 bg-ink-950 px-4 py-3">
         <dt className="text-[13px] text-ink-400">{label}</dt><dd className="m-0 font-fira text-xl text-ink-100">{value}</dd>
       </div>)}
-      <div className="flex flex-col gap-1.5 rounded-lg border border-solid border-[#4A2A26] bg-[#1A0F0E] px-4 py-3"><dt className="text-[13px] text-[#FFB4A3]">Net premium</dt><dd className="m-0"><Chip>{money(net)}</Chip></dd></div>
+      <div className="flex flex-col gap-1.5 rounded-lg border border-solid border-bad-line bg-bad-bg px-4 py-3"><dt className="text-[13px] text-bad">Net premium</dt><dd className="m-0"><Chip>{money(net)}</Chip></dd></div>
     </dl>
-    <p className="m-0 flex items-center gap-2.5 rounded-lg border border-solid border-[#FB7457] bg-[#1A0F0E] px-4 py-3.5 font-medium text-[#FFB4A3]"><Icon name="bug" size={18} />{errors[0]}</p>
+    <p className="m-0 flex items-center gap-2.5 rounded-lg border border-solid border-bad-strong bg-bad-bg px-4 py-3.5 font-medium text-bad"><Icon name="bug" size={18} />{errors[0]}</p>
   </figure>;
 }
 

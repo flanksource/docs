@@ -42,7 +42,7 @@ export default function BlogPostItemFooter() {
             lastUpdatedBy={lastUpdatedBy}
           />
         )}
-        <span className='margin-top--lg flex text-slate-500 font-light uppercase'>Written By</span>
+        <span className='margin-top--lg flex text-slate-500 dark:text-slate-400 font-light uppercase'>Written By</span>
         <BlogPostItemHeaderAuthors short={false} compact />
         {tagsExists && (
           <TagsListInline tags={tags} />

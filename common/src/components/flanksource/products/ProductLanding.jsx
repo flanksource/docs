@@ -23,12 +23,12 @@ const AREA = {
 };
 
 const KIND_STYLE = {
-  test: 'text-[#86EFAC] border-[#1F3D33]',
-  lint: 'text-agentic border-[#4A3426]',
+  test: 'text-ok border-ok-line',
+  lint: 'text-agentic border-agentic/30',
   fixture: 'text-ide-soft border-ide-line',
 };
 
-const LINE_STYLE = { note: 'text-ink-500', cmd: 'text-ink-100', out: 'text-[#86EFAC]' };
+const LINE_STYLE = { note: 'text-ink-500', cmd: 'text-ink-100', out: 'text-ok' };
 
 function area(id) {
   const value = AREA[id];
@@ -37,7 +37,7 @@ function area(id) {
 }
 
 function Terminal({ terminal }) {
-  return <figure className="m-0 w-full min-w-0 overflow-hidden rounded-[14px] border border-solid border-ink-700 bg-ink-925" aria-label={`${terminal.title} example`}>
+  return <figure className="fs-screen m-0 w-full min-w-0 overflow-hidden rounded-[14px] border border-solid border-ink-700 bg-ink-925" aria-label={`${terminal.title} example`}>
     <div className="flex items-center gap-2 border-0 border-b border-solid border-ink-700 px-4 py-3" aria-hidden="true">
       <i className="h-2.5 w-2.5 rounded-full bg-ink-600" /><i className="h-2.5 w-2.5 rounded-full bg-ink-600" /><i className="h-2.5 w-2.5 rounded-full bg-ink-600" />
       <span className="ml-3 font-fira text-xs text-ink-500">{terminal.title}</span>
@@ -61,8 +61,8 @@ function SubNav({ product, tone, label, nav }) {
         product.gateway && [product.commandLine.eyebrow, 'command-line'],
         ['Features', 'features'],
         product.setup && ['Install', 'install'],
-      ].filter(Boolean).map(([text, id]) => <a key={id} href={`#${id}`} className="text-ink-300 no-underline hover:text-white">{text}</a>)}
-      {product.repo && <a href={product.repo} target="_blank" rel="noopener noreferrer" className="ml-auto font-fira text-xs text-ink-400 no-underline hover:text-white">{product.repo.replace('https://', '')}</a>}
+      ].filter(Boolean).map(([text, id]) => <a key={id} href={`#${id}`} className="text-ink-300 no-underline hover:text-ink-50">{text}</a>)}
+      {product.repo && <a href={product.repo} target="_blank" rel="noopener noreferrer" className="ml-auto font-fira text-xs text-ink-400 no-underline hover:text-ink-50">{product.repo.replace('https://', '')}</a>}
     </div>
   </div>;
 }
