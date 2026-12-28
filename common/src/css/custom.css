@@ -39,7 +39,7 @@ html {
   --bad-line: 245 200 190;
   --bad-bg: 255 243 240;
   --wait: 146 84 0;
-  --fs-shade: 38%;
+  --fs-shade: 52%;
 }
 
 /* .fs-screen marks pictures of terminals, editors and job logs. They are drawn dark, then flipped below in light mode. */
@@ -93,7 +93,7 @@ html {
   filter: invert(1) hue-rotate(180deg) brightness(var(--fs-lift, 1.03));
 }
 
-[data-theme='light'] .fs-keep {
+[data-theme='light'] :is(.fs-screen, .fs-flip) .fs-keep {
   filter: brightness(calc(1 / var(--fs-lift, 1.03))) hue-rotate(180deg) invert(1);
 }
 
