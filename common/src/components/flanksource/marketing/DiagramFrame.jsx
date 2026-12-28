@@ -36,7 +36,7 @@ function FacetFrame({ src, width, title, className = '' }) {
 
   return <div ref={wrapperRef} className={`w-full overflow-hidden rounded-2xl border border-solid border-ink-700 ${className}`} style={{ height: height * scale || undefined }}>
     <iframe ref={frameRef} src={src} title={title} sandbox="allow-same-origin" onLoad={measure} scrolling="no" loading="lazy"
-      className="block border-0" style={{ width, height: height || 600, transform: `scale(${scale})`, transformOrigin: '0 0' }} />
+      className="fs-flip block border-0" style={{ width, height: height || 600, transform: `scale(${scale})`, transformOrigin: '0 0' }} />
   </div>;
 }
 

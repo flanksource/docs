@@ -4,6 +4,8 @@ sidebar_custom_props:
   icon: dashboard-line
 ---
 
+import ThemedImage from '@theme/ThemedImage'
+
 
 Canary Checker works well with Prometheus and exports metrics for every check, the standard metrics included are:
 
@@ -84,7 +86,13 @@ Default grafana dashboards are available. After you deploy Grafana, these dashbo
 --set grafanaDashboards=true --set serviceMonitor=true
 ```
 
-![Grafana dashboard with check status, check history, and duration and response histograms](/img/grafana-dashboard.png)
+<ThemedImage
+  alt="Grafana dashboard with check status, check history, and duration and response histograms"
+  sources={{
+    light: "/img/grafana-dashboard-light.png",
+    dark: "/img/grafana-dashboard.png",
+  }}
+/>
 
 
 ## Stateful Metrics

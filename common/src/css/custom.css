@@ -42,7 +42,7 @@ html {
   --fs-shade: 38%;
 }
 
-/* .fs-screen marks pictures of terminals, editors and job logs, which stay dark in light mode. */
+/* .fs-screen marks pictures of terminals, editors and job logs. They are drawn dark, then flipped below in light mode. */
 [data-theme='dark'],
 .fs-screen {
   --ink-50: 255 255 255;
@@ -81,6 +81,20 @@ html {
 .fs-screen {
   color-scheme: dark;
   color: rgb(var(--ink-100));
+}
+
+/*
+ * Turns something drawn dark into a light version: lightness flips and hues stay.
+ * .fs-flip is for dark diagrams.
+ * --fs-lift brightens the result, for drawings whose background is grey rather than near black.
+ * .fs-keep undoes it for a part whose colours are the same in both modes. Pale colours come back a little darker.
+ */
+[data-theme='light'] :is(.fs-screen, .fs-flip) {
+  filter: invert(1) hue-rotate(180deg) brightness(var(--fs-lift, 1.03));
+}
+
+[data-theme='light'] .fs-keep {
+  filter: brightness(calc(1 / var(--fs-lift, 1.03))) hue-rotate(180deg) invert(1);
 }
 
 [data-theme='light'] .fs-logo {
